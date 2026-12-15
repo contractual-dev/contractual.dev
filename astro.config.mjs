@@ -31,6 +31,19 @@ export default defineConfig({
   integrations: [
     starlight({
       title: 'Contractual',
+      head: [
+        {
+          tag: 'script',
+          attrs: {
+            async: true,
+            src: 'https://www.googletagmanager.com/gtm.js?id=GTM-KVG5HRMM',
+          },
+        },
+        {
+          tag: 'script',
+          content: 'window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag(\'js\', new Date());',
+        },
+      ],
       logo: {
         src: './src/assets/logo.svg',
         replacesTitle: true,

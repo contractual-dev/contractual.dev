@@ -1,5 +1,5 @@
 [build]
-  command = "npm install && npm run build"
+  command = "pnpm exec playwright install chromium && pnpm run build"
   publish = "dist"
 
 [build.environment]
