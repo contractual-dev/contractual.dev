@@ -1,0 +1,1108 @@
+---
+// LifecycleSimulator.astro
+// Interactive walkthrough of the Contractual developer lifecycle
+---
+
+<div class="lifecycle-simulator">
+  <!-- Progress Bar -->
+  <div class="lifecycle-progress">
+    <div class="progress-section" data-section="local">
+      <span class="progress-label">Local</span>
+      <div class="progress-dots">
+        <button class="progress-dot" data-phase="0" title="Init">1</button>
+        <button class="progress-dot" data-phase="1" title="Edit spec">2</button>
+        <button class="progress-dot" data-phase="2" title="Lint">3</button>
+        <button class="progress-dot" data-phase="3" title="Breaking">4</button>
+        <button class="progress-dot" data-phase="4" title="Changeset">5</button>
+      </div>
+    </div>
+    <div class="progress-connector"></div>
+    <div class="progress-section" data-section="pr">
+      <span class="progress-label">PR</span>
+      <div class="progress-dots">
+        <button class="progress-dot" data-phase="5" title="PR Check">6</button>
+        <button class="progress-dot" data-phase="6" title="Merge">7</button>
+      </div>
+    </div>
+    <div class="progress-connector"></div>
+    <div class="progress-section" data-section="release">
+      <span class="progress-label">Release</span>
+      <div class="progress-dots">
+        <button class="progress-dot" data-phase="7" title="Version PR">8</button>
+        <button class="progress-dot" data-phase="8" title="Publish">9</button>
+        <button class="progress-dot" data-phase="9" title="Done">10</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content Area -->
+  <div class="lifecycle-content">
+    <!-- Phase Title -->
+    <div class="phase-header">
+      <span class="phase-number"></span>
+      <h3 class="phase-title"></h3>
+      <p class="phase-description"></p>
+    </div>
+
+    <!-- Terminal Simulation -->
+    <div class="terminal-sim">
+      <div class="terminal-header">
+        <span class="terminal-dot terminal-dot-red"></span>
+        <span class="terminal-dot terminal-dot-yellow"></span>
+        <span class="terminal-dot terminal-dot-green"></span>
+        <span class="terminal-title">terminal</span>
+        <button class="terminal-replay" title="Replay animation">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M1 4v6h6M23 20v-6h-6"/>
+            <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"/>
+          </svg>
+        </button>
+      </div>
+      <div class="terminal-body">
+        <div class="terminal-output"></div>
+      </div>
+    </div>
+
+    <!-- File Tree -->
+    <div class="file-tree-container">
+      <div class="file-tree-header">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+        </svg>
+        <span>Project files</span>
+      </div>
+      <div class="file-tree"></div>
+    </div>
+
+    <!-- PR Mockup (shown only during PR phases) -->
+    <div class="pr-mockup-container" style="display: none;">
+      <div class="pr-mockup">
+        <div class="pr-header">
+          <span class="pr-bot-badge">contractual-bot</span>
+          <span class="pr-meta">commented on this PR</span>
+        </div>
+        <div class="pr-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <div class="lifecycle-nav">
+    <button class="nav-btn nav-prev" disabled>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M15 18l-6-6 6-6"/>
+      </svg>
+      Previous
+    </button>
+    <div class="nav-info">
+      <span class="current-phase">1</span> / <span class="total-phases">10</span>
+    </div>
+    <button class="nav-btn nav-next">
+      Next
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M9 18l6-6-6-6"/>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<script>
+  // Phase data
+  const phases = [
+    {
+      id: 'init',
+      number: '01',
+      title: 'Initialize Contractual',
+      description: 'Run contractual init to scan a repo and create the configuration.',
+      section: 'local',
+      terminal: {
+        command: 'contractual init',
+        output: `Scanning for contracts...
+
+  Found schemas/order.schema.json  → JSON Schema
+
+Scaffolding contractual.yaml...   done
+Scaffolding .contractual/         done
+
+  .contractual/snapshots/   versioned snapshots
+  .contractual/changesets/  pending changesets
+  .contractual/versions.json
+
+Run \`contractual lint\` to validate contracts.`
+      },
+      files: [
+        { path: 'schemas/', status: 'none' },
+        { path: '  order.schema.json', status: 'none' },
+        { path: 'contractual.yaml', status: 'added' },
+        { path: '.contractual/', status: 'added' },
+        { path: '  snapshots/', status: 'added' },
+        { path: '    order-schema/', status: 'added' },
+        { path: '      0.1.0.json', status: 'added' },
+        { path: '  changesets/', status: 'added' },
+        { path: '  versions.json', status: 'added' },
+      ]
+    },
+    {
+      id: 'edit',
+      number: '02',
+      title: 'Edit a spec',
+      description: 'Make changes to the schema file. Remove a field, add a new one.',
+      section: 'local',
+      terminal: {
+        command: 'cat schemas/order.schema.json',
+        output: `{
+  "type": "object",
+  "required": ["id", "status", "amount"],
+  "properties": {
+    "id": { "type": "string" },
+    "status": { "type": "string" },
+    "amount": { "type": "number" },    // Changed: string → number
+    "shipping": { "type": "string" }   // Added: new field
+    // Removed: "notes" field
+  }
+}`
+      },
+      files: [
+        { path: 'schemas/', status: 'none' },
+        { path: '  order.schema.json', status: 'modified' },
+        { path: 'contractual.yaml', status: 'none' },
+        { path: '.contractual/', status: 'none' },
+        { path: '  snapshots/', status: 'none' },
+        { path: '  changesets/', status: 'none' },
+        { path: '  versions.json', status: 'none' },
+      ]
+    },
+    {
+      id: 'lint',
+      number: '03',
+      title: 'Validate with lint',
+      description: 'Check that the schema is structurally valid before diffing.',
+      section: 'local',
+      terminal: {
+        command: 'contractual lint',
+        output: `Linting contracts...
+
+  ✓ order-schema   schemas/order.schema.json
+
+All contracts passed lint.`
+      },
+      files: [
+        { path: 'schemas/', status: 'none' },
+        { path: '  order.schema.json', status: 'modified' },
+        { path: 'contractual.yaml', status: 'none' },
+        { path: '.contractual/', status: 'none' },
+      ]
+    },
+    {
+      id: 'breaking',
+      number: '04',
+      title: 'Detect breaking changes',
+      description: 'Compare changes against the last released snapshot.',
+      section: 'local',
+      terminal: {
+        command: 'contractual breaking',
+        output: `Checking for breaking changes...
+
+  ✗ order-schema   schemas/order.schema.json
+
+    BREAKING  /properties/amount/type
+              Changed type: string → number
+
+    BREAKING  /properties/notes
+              Removed required field
+
+    MINOR     /properties/shipping
+              Added optional field
+
+2 breaking changes, 1 non-breaking change.
+Exit code: 1`
+      },
+      files: [
+        { path: 'schemas/', status: 'none' },
+        { path: '  order.schema.json', status: 'modified' },
+      ]
+    },
+    {
+      id: 'changeset',
+      number: '05',
+      title: 'Create a changeset',
+      description: 'Generate a changeset file that documents the changes for release.',
+      section: 'local',
+      terminal: {
+        command: 'contractual changeset --no-interactive',
+        output: `Generating changeset...
+
+  order-schema  MAJOR  (breaking changes detected)
+
+Created .contractual/changesets/brave-tigers-fly.md
+
+Review and edit the changeset before committing.`
+      },
+      files: [
+        { path: 'schemas/', status: 'none' },
+        { path: '  order.schema.json', status: 'modified' },
+        { path: '.contractual/', status: 'none' },
+        { path: '  changesets/', status: 'none' },
+        { path: '    brave-tigers-fly.md', status: 'added' },
+      ]
+    },
+    {
+      id: 'pr-check',
+      number: '06',
+      title: 'PR check runs',
+      description: 'Push a branch. The GitHub Action runs lint and breaking checks.',
+      section: 'pr',
+      terminal: {
+        command: 'git push origin feature/update-order-schema',
+        output: `Enumerating objects: 5, done.
+Counting objects: 100% (5/5), done.
+Writing objects: 100% (3/3), 412 bytes | 412.00 KiB/s, done.
+
+remote: Create a pull request for 'feature/update-order-schema':
+remote:   https://github.com/acme-org/acme-repo/pull/new/feature/update-order-schema
+
+To github.com:acme-org/acme-repo.git
+ * [new branch]      feature/update-order-schema`
+      },
+      files: [
+        { path: 'schemas/', status: 'none' },
+        { path: '  order.schema.json', status: 'modified' },
+        { path: '.contractual/', status: 'none' },
+        { path: '  changesets/', status: 'none' },
+        { path: '    brave-tigers-fly.md', status: 'added' },
+      ],
+      prComment: `<div class="pr-title">Contractual Report</div>
+<div class="pr-section">
+  <div class="pr-section-title">order-schema - 2 breaking changes</div>
+  <table class="pr-table">
+    <tr><td><span class="badge-breaking">BREAKING</span></td><td>Changed type of <code>amount</code>: string → number</td></tr>
+    <tr><td><span class="badge-breaking">BREAKING</span></td><td>Removed field <code>notes</code></td></tr>
+    <tr><td><span class="badge-minor">MINOR</span></td><td>Added optional field <code>shipping</code></td></tr>
+  </table>
+</div>
+<div class="pr-footer">
+  <strong>Version impact:</strong> 0.1.0 → 1.0.0<br/>
+  <span class="pr-changeset">Changeset: brave-tigers-fly.md</span>
+</div>`
+    },
+    {
+      id: 'merge',
+      number: '07',
+      title: 'Merge to main',
+      description: 'After review, merge the PR. The changeset lands on main but versions are not bumped yet.',
+      section: 'pr',
+      terminal: {
+        command: '# PR merged via GitHub UI',
+        output: `Pull request #42 merged.
+
+Changeset brave-tigers-fly.md is now on main.
+Versions will be bumped when the Version PR is merged.`
+      },
+      files: [
+        { path: 'schemas/', status: 'none' },
+        { path: '  order.schema.json', status: 'none' },
+        { path: '.contractual/', status: 'none' },
+        { path: '  changesets/', status: 'none' },
+        { path: '    brave-tigers-fly.md', status: 'none' },
+        { path: '  snapshots/', status: 'none' },
+        { path: '  versions.json', status: 'none' },
+      ]
+    },
+    {
+      id: 'version-pr',
+      number: '08',
+      title: 'Version PR opens',
+      description: 'The GitHub Action detects changesets and opens a "Version Contracts" PR automatically.',
+      section: 'release',
+      terminal: {
+        command: '# GitHub Action: contractual version',
+        output: `Consuming changesets...
+
+  order-schema
+    0.1.0 → 1.0.0  (major from brave-tigers-fly.md)
+
+Opening "Version Contracts" PR...
+
+Created PR #43: Version Contracts
+  - Updated .contractual/versions.json
+  - Updated .contractual/snapshots/order-schema/1.0.0.json
+  - Updated CHANGELOG.md
+  - Deleted brave-tigers-fly.md`
+      },
+      files: [
+        { path: 'schemas/', status: 'none' },
+        { path: '  order.schema.json', status: 'none' },
+        { path: '.contractual/', status: 'none' },
+        { path: '  changesets/', status: 'none' },
+        { path: '  snapshots/', status: 'none' },
+        { path: '    order-schema/', status: 'none' },
+        { path: '      1.0.0.json', status: 'added' },
+        { path: '  versions.json', status: 'modified' },
+        { path: 'CHANGELOG.md', status: 'modified' },
+      ],
+      prComment: `<div class="pr-title">Version Contracts</div>
+<div class="pr-section">
+  <div class="pr-section-title">order-schema: 0.1.0 → 1.0.0</div>
+  <ul class="pr-changes">
+    <li><span class="text-breaking">BREAKING</span> Changed type of <code>amount</code>: string → number</li>
+    <li><span class="text-breaking">BREAKING</span> Removed field <code>notes</code></li>
+    <li><span class="text-minor">minor</span> Added optional field <code>shipping</code></li>
+  </ul>
+</div>
+<div class="pr-footer">
+  Merge this PR to release version 1.0.0
+</div>`
+    },
+    {
+      id: 'publish',
+      number: '09',
+      title: 'Publish release',
+      description: 'Merge the Version PR. The action tags the release and optionally runs generators.',
+      section: 'release',
+      terminal: {
+        command: '# GitHub Action: after Version PR merge',
+        output: `Version PR merged.
+
+Running post-release tasks...
+
+  ✓ Created git tag: order-schema@1.0.0
+  ✓ Created GitHub Release
+  ✓ Running generators (if configured)
+
+Release complete.`
+      },
+      files: [
+        { path: 'schemas/', status: 'none' },
+        { path: '  order.schema.json', status: 'none' },
+        { path: '.contractual/', status: 'none' },
+        { path: '  snapshots/', status: 'none' },
+        { path: '    order-schema/', status: 'none' },
+        { path: '      1.0.0.json', status: 'none' },
+        { path: '  versions.json', status: 'none' },
+        { path: 'CHANGELOG.md', status: 'none' },
+      ]
+    },
+    {
+      id: 'done',
+      number: '10',
+      title: 'Ready for next cycle',
+      description: 'The snapshot is updated. Running breaking again shows no changes.',
+      section: 'release',
+      terminal: {
+        command: 'contractual breaking',
+        output: `Checking for breaking changes...
+
+  ✓ order-schema   schemas/order.schema.json
+
+No changes detected. Spec matches snapshot at version 1.0.0.`
+      },
+      files: [
+        { path: 'schemas/', status: 'none' },
+        { path: '  order.schema.json', status: 'none' },
+        { path: '.contractual/', status: 'none' },
+        { path: '  snapshots/', status: 'none' },
+        { path: '    order-schema/', status: 'none' },
+        { path: '      1.0.0.json', status: 'none' },
+        { path: '  versions.json', status: 'none' },
+      ]
+    }
+  ];
+
+  let currentPhase = 0;
+  let typingTimeout: ReturnType<typeof setTimeout> | null = null;
+
+  // DOM elements
+  const progressDots = document.querySelectorAll('.progress-dot');
+  const phaseNumber = document.querySelector('.phase-number');
+  const phaseTitle = document.querySelector('.phase-title');
+  const phaseDescription = document.querySelector('.phase-description');
+  const terminalOutput = document.querySelector('.terminal-output');
+  const fileTree = document.querySelector('.file-tree');
+  const prMockupContainer = document.querySelector('.pr-mockup-container') as HTMLElement;
+  const prBody = document.querySelector('.pr-body');
+  const prevBtn = document.querySelector('.nav-prev') as HTMLButtonElement;
+  const nextBtn = document.querySelector('.nav-next') as HTMLButtonElement;
+  const currentPhaseSpan = document.querySelector('.current-phase');
+  const replayBtn = document.querySelector('.terminal-replay');
+
+  function typeText(element: Element, text: string, callback?: () => void) {
+    if (typingTimeout) clearTimeout(typingTimeout);
+
+    let index = 0;
+    element.innerHTML = '';
+
+    function type() {
+      if (index < text.length) {
+        // Handle newlines
+        if (text[index] === '\n') {
+          element.innerHTML += '<br>';
+        } else {
+          element.innerHTML += text[index];
+        }
+        index++;
+        typingTimeout = setTimeout(type, 8); // Fast typing
+      } else if (callback) {
+        callback();
+      }
+    }
+
+    type();
+  }
+
+  function renderTerminal(phase: typeof phases[0]) {
+    if (!phase.terminal || !terminalOutput) return;
+
+    const commandLine = `<span class="terminal-prompt">$</span> <span class="terminal-command">${phase.terminal.command}</span>`;
+    terminalOutput.innerHTML = commandLine + '<br><br>';
+
+    // Type out the output
+    const outputContainer = document.createElement('span');
+    outputContainer.className = 'terminal-output-text';
+    terminalOutput.appendChild(outputContainer);
+
+    typeText(outputContainer, phase.terminal.output);
+  }
+
+  function renderFileTree(phase: typeof phases[0]) {
+    if (!phase.files || !fileTree) return;
+
+    fileTree.innerHTML = phase.files.map((file, index, arr) => {
+      const statusClass = file.status !== 'none' ? `file-${file.status}` : '';
+      const isFolder = file.path.trim().endsWith('/');
+      const spaces = file.path.match(/^(\s*)/)?.[1].length || 0;
+      const indent = Math.floor(spaces / 2);
+      const name = file.path.trim();
+
+      // Build tree prefix
+      let prefix = '';
+      for (let i = 0; i < indent; i++) {
+        prefix += '<span class="tree-indent"></span>';
+      }
+      if (indent > 0) {
+        prefix += '<span class="tree-branch">└─</span>';
+      }
+
+      const folderIcon = `<svg class="file-icon folder-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>`;
+      const fileIcon = `<svg class="file-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm-1 2l5 5h-5V4zM6 20V4h6v6h6v10H6z"/></svg>`;
+      const statusDot = file.status === 'added' ? '<span class="status-dot status-added"></span>' :
+                        file.status === 'modified' ? '<span class="status-dot status-modified"></span>' :
+                        file.status === 'deleted' ? '<span class="status-dot status-deleted"></span>' : '';
+      return `<div class="file-entry ${statusClass}">
+        ${prefix}
+        ${isFolder ? folderIcon : fileIcon}
+        <span class="file-name">${name}</span>
+        ${statusDot}
+      </div>`;
+    }).join('');
+  }
+
+  function renderPRMockup(phase: typeof phases[0]) {
+    if (!prMockupContainer || !prBody) return;
+
+    if (phase.prComment) {
+      prMockupContainer.style.display = 'block';
+      prBody.innerHTML = phase.prComment;
+    } else {
+      prMockupContainer.style.display = 'none';
+    }
+  }
+
+  function updatePhase(index: number) {
+    currentPhase = index;
+    const phase = phases[index];
+
+    // Update progress dots
+    progressDots.forEach((dot, i) => {
+      dot.classList.toggle('active', i === index);
+      dot.classList.toggle('completed', i < index);
+    });
+
+    // Update header
+    if (phaseNumber) phaseNumber.textContent = phase.number;
+    if (phaseTitle) phaseTitle.textContent = phase.title;
+    if (phaseDescription) phaseDescription.textContent = phase.description;
+    if (currentPhaseSpan) currentPhaseSpan.textContent = String(index + 1);
+
+    // Update content
+    renderTerminal(phase);
+    renderFileTree(phase);
+    renderPRMockup(phase);
+
+    // Update nav buttons
+    if (prevBtn) prevBtn.disabled = index === 0;
+    if (nextBtn) nextBtn.disabled = index === phases.length - 1;
+  }
+
+  // Event listeners
+  progressDots.forEach((dot, index) => {
+    dot.addEventListener('click', () => updatePhase(index));
+  });
+
+  prevBtn?.addEventListener('click', () => {
+    if (currentPhase > 0) updatePhase(currentPhase - 1);
+  });
+
+  nextBtn?.addEventListener('click', () => {
+    if (currentPhase < phases.length - 1) updatePhase(currentPhase + 1);
+  });
+
+  replayBtn?.addEventListener('click', () => {
+    renderTerminal(phases[currentPhase]);
+  });
+
+  // Keyboard navigation
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft' && currentPhase > 0) {
+      updatePhase(currentPhase - 1);
+    } else if (e.key === 'ArrowRight' && currentPhase < phases.length - 1) {
+      updatePhase(currentPhase + 1);
+    }
+  });
+
+  // Initialize
+  updatePhase(0);
+</script>
+
+<style>
+  .lifecycle-simulator {
+    background: var(--color-bg-elevated, #0d1424);
+    border: 1px solid var(--color-border-default, rgba(255, 255, 255, 0.08));
+    border-radius: var(--radius-xl, 1rem);
+    padding: var(--space-xl, 2rem);
+    margin: var(--space-xl, 2rem) 0;
+  }
+
+  /* Progress Bar */
+  .lifecycle-progress {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-sm, 0.5rem);
+    margin-bottom: var(--space-xl, 2rem);
+    padding-bottom: var(--space-lg, 1.5rem);
+    border-bottom: 1px solid var(--color-border-subtle, rgba(255, 255, 255, 0.06));
+  }
+
+  .progress-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-sm, 0.5rem);
+  }
+
+  .progress-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--color-text-faint, #475569);
+  }
+
+  .progress-dots {
+    display: flex;
+    gap: var(--space-xs, 0.25rem);
+  }
+
+  .progress-dot {
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    border: 2px solid var(--color-border-default, rgba(255, 255, 255, 0.15));
+    background: transparent;
+    color: var(--color-text-faint, #475569);
+    font-size: 0.7rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .progress-dot:hover {
+    border-color: var(--sl-color-accent, #6366f1);
+    color: var(--sl-color-accent, #6366f1);
+  }
+
+  .progress-dot.active {
+    background: var(--sl-color-accent, #6366f1);
+    border-color: var(--sl-color-accent, #6366f1);
+    color: white;
+  }
+
+  .progress-dot.completed {
+    background: rgba(99, 102, 241, 0.2);
+    border-color: var(--sl-color-accent, #6366f1);
+    color: var(--sl-color-accent, #6366f1);
+  }
+
+  .progress-connector {
+    width: 2rem;
+    height: 2px;
+    background: var(--color-border-default, rgba(255, 255, 255, 0.15));
+    margin-top: 1.25rem;
+  }
+
+  /* Phase Header */
+  .phase-header {
+    text-align: center;
+    margin-bottom: var(--space-lg, 1.5rem);
+  }
+
+  .phase-number {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--sl-color-accent, #6366f1);
+    background: rgba(99, 102, 241, 0.15);
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    margin-bottom: var(--space-sm, 0.5rem);
+  }
+
+  .phase-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--color-text-primary, #f8fafc);
+    margin: 0 0 var(--space-sm, 0.5rem);
+  }
+
+  .phase-description {
+    font-size: 0.9rem;
+    color: var(--color-text-muted, #94a3b8);
+    margin: 0;
+  }
+
+  /* Content Layout */
+  .lifecycle-content {
+    display: grid;
+    gap: var(--space-lg, 1.5rem);
+  }
+
+  @media (min-width: 768px) {
+    .lifecycle-content {
+      grid-template-columns: 1fr 280px;
+      grid-template-rows: auto 1fr auto;
+    }
+
+    .phase-header {
+      grid-column: 1 / -1;
+    }
+
+    .terminal-sim {
+      grid-column: 1;
+      grid-row: 2;
+    }
+
+    .file-tree-container {
+      grid-column: 2;
+      grid-row: 2;
+    }
+
+    .pr-mockup-container {
+      grid-column: 1 / -1;
+      grid-row: 3;
+    }
+  }
+
+  /* Terminal */
+  .terminal-sim {
+    background: var(--color-bg-code, #0d1117);
+    border: 1px solid var(--color-border-default, rgba(255, 255, 255, 0.08));
+    border-radius: var(--radius-lg, 0.75rem);
+    overflow: hidden;
+  }
+
+  .terminal-header {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.75rem 1rem;
+    background: rgba(255, 255, 255, 0.02);
+    border-bottom: 1px solid var(--color-border-subtle, rgba(255, 255, 255, 0.06));
+  }
+
+  .terminal-dot {
+    width: 0.65rem;
+    height: 0.65rem;
+    border-radius: 50%;
+  }
+
+  .terminal-dot-red { background: #ff5f57; }
+  .terminal-dot-yellow { background: #febc2e; }
+  .terminal-dot-green { background: #28c840; }
+
+  .terminal-title {
+    font-size: 0.75rem;
+    color: var(--color-text-faint, #475569);
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .terminal-replay {
+    background: none;
+    border: none;
+    color: var(--color-text-faint, #475569);
+    cursor: pointer;
+    padding: 0.25rem;
+    border-radius: 0.25rem;
+    transition: color 0.15s ease;
+  }
+
+  .terminal-replay:hover {
+    color: var(--color-text-muted, #94a3b8);
+  }
+
+  .terminal-body {
+    padding: 1rem 1.25rem;
+    font-family: var(--font-mono, 'SF Mono', 'Cascadia Code', monospace);
+    font-size: 0.8rem;
+    line-height: 1.6;
+    height: 280px;
+    overflow-y: auto;
+  }
+
+  .terminal-output {
+    color: var(--color-text-secondary, #e2e8f0);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .terminal-prompt {
+    color: var(--color-patch, #22c55e);
+  }
+
+  .terminal-command {
+    color: var(--color-text-primary, #f8fafc);
+  }
+
+  /* File Tree */
+  .file-tree-container {
+    background: var(--color-bg-code, #0d1117);
+    border: 1px solid var(--color-border-default, rgba(255, 255, 255, 0.08));
+    border-radius: var(--radius-lg, 0.75rem);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: fit-content;
+    align-self: start;
+  }
+
+  .file-tree-container .file-tree {
+    overflow-y: auto;
+    max-height: 220px;
+    padding: 0.75rem 1rem;
+  }
+
+  .file-tree-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1rem;
+    background: rgba(255, 255, 255, 0.02);
+    border-bottom: 1px solid var(--color-border-subtle, rgba(255, 255, 255, 0.06));
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-text-muted, #94a3b8);
+  }
+
+  .file-tree-header svg {
+    color: var(--color-text-faint, #475569);
+  }
+
+  .file-tree {
+    font-family: var(--font-mono, 'SF Mono', monospace);
+    font-size: 0.75rem;
+  }
+
+  .file-entry {
+    display: flex;
+    align-items: center;
+    color: var(--color-text-secondary, #94a3b8);
+    padding: 0.4rem 0.5rem;
+    border-radius: 4px;
+    transition: background 0.1s ease;
+    white-space: nowrap;
+  }
+
+  .file-entry:hover {
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .tree-indent {
+    display: inline-block;
+    width: 1.5rem;
+    flex-shrink: 0;
+  }
+
+  .tree-branch {
+    color: var(--color-text-faint, #475569);
+    font-size: 0.75rem;
+    margin-right: 4px;
+    margin-left: 4px;
+    flex-shrink: 0;
+  }
+
+  .file-icon {
+    width: 14px;
+    height: 14px;
+    min-width: 14px;
+    min-height: 14px;
+    max-width: 14px;
+    max-height: 14px;
+    flex-shrink: 0;
+    color: var(--color-text-faint, #64748b);
+    margin-right: 6px;
+  }
+
+  .folder-icon {
+    color: #fbbf24;
+  }
+
+  .file-name {
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-left: 8px;
+  }
+
+  .status-added {
+    background: var(--color-patch, #4ade80);
+  }
+
+  .status-modified {
+    background: var(--color-minor, #fbbf24);
+  }
+
+  .status-deleted {
+    background: var(--color-breaking, #f87171);
+  }
+
+  .file-entry.file-added .file-name {
+    color: var(--color-patch, #4ade80);
+  }
+
+  .file-entry.file-modified .file-name {
+    color: var(--color-minor, #fbbf24);
+  }
+
+  .file-entry.file-deleted .file-name {
+    color: var(--color-breaking, #f87171);
+  }
+
+  /* PR Mockup */
+  .pr-mockup-container {
+    margin-top: var(--space-md, 1rem);
+  }
+
+  .pr-mockup {
+    background: var(--color-bg-code, #0d1117);
+    border: 1px solid var(--color-border-default, rgba(255, 255, 255, 0.08));
+    border-radius: var(--radius-lg, 0.75rem);
+    overflow: hidden;
+  }
+
+  .pr-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    background: rgba(255, 255, 255, 0.02);
+    border-bottom: 1px solid var(--color-border-subtle, rgba(255, 255, 255, 0.06));
+  }
+
+  .pr-bot-badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: rgba(99, 102, 241, 0.2);
+    color: var(--sl-color-accent-high, #a5b4fc);
+    padding: 0.15rem 0.5rem;
+    border-radius: 0.25rem;
+  }
+
+  .pr-meta {
+    font-size: 0.75rem;
+    color: var(--color-text-faint, #475569);
+  }
+
+  .pr-body {
+    padding: 1rem 1.25rem;
+    font-size: 0.85rem;
+    color: var(--color-text-secondary, #e2e8f0);
+  }
+
+  .pr-body :global(.pr-title) {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--color-text-primary, #f8fafc);
+    margin-bottom: 0.75rem;
+  }
+
+  .pr-body :global(.pr-section) {
+    margin-bottom: 1rem;
+  }
+
+  .pr-body :global(.pr-section-title) {
+    font-weight: 600;
+    color: var(--color-text-primary, #f8fafc);
+    margin-bottom: 0.5rem;
+  }
+
+  .pr-body :global(.pr-table) {
+    width: 100%;
+    font-size: 0.8rem;
+  }
+
+  .pr-body :global(.pr-table td) {
+    padding: 0.35rem 0.5rem;
+    vertical-align: top;
+  }
+
+  .pr-body :global(.pr-table td:first-child) {
+    width: 90px;
+  }
+
+  .pr-body :global(.badge-breaking) {
+    display: inline-block;
+    background: rgba(239, 68, 68, 0.2);
+    color: #f87171;
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 0.1rem 0.4rem;
+    border-radius: 0.2rem;
+    text-transform: uppercase;
+  }
+
+  .pr-body :global(.badge-minor) {
+    display: inline-block;
+    background: rgba(234, 179, 8, 0.2);
+    color: #fbbf24;
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 0.1rem 0.4rem;
+    border-radius: 0.2rem;
+    text-transform: uppercase;
+  }
+
+  .pr-body :global(.pr-changes) {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .pr-body :global(.pr-changes li) {
+    padding: 0.25rem 0;
+  }
+
+  .pr-body :global(.text-breaking) {
+    color: #f87171;
+    font-weight: 600;
+  }
+
+  .pr-body :global(.text-minor) {
+    color: #fbbf24;
+  }
+
+  .pr-body :global(.pr-footer) {
+    font-size: 0.8rem;
+    color: var(--color-text-muted, #94a3b8);
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--color-border-subtle, rgba(255, 255, 255, 0.06));
+    margin-top: 0.75rem;
+  }
+
+  .pr-body :global(.pr-changeset) {
+    font-family: var(--font-mono, monospace);
+    color: var(--sl-color-accent-high, #a5b4fc);
+  }
+
+  .pr-body :global(code) {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.9em;
+    background: rgba(99, 102, 241, 0.1);
+    color: var(--sl-color-accent-high, #a5b4fc);
+    padding: 0.1em 0.3em;
+    border-radius: 0.2rem;
+  }
+
+  /* Navigation */
+  .lifecycle-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: var(--space-xl, 2rem);
+    padding-top: var(--space-lg, 1.5rem);
+    border-top: 1px solid var(--color-border-subtle, rgba(255, 255, 255, 0.06));
+  }
+
+  .nav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--color-border-default, rgba(255, 255, 255, 0.1));
+    border-radius: var(--radius-md, 0.5rem);
+    color: var(--color-text-muted, #94a3b8);
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .nav-btn:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: var(--color-border-accent, rgba(99, 102, 241, 0.3));
+    color: var(--color-text-primary, #f8fafc);
+  }
+
+  .nav-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .nav-info {
+    font-size: 0.85rem;
+    color: var(--color-text-faint, #475569);
+  }
+
+  .nav-info .current-phase {
+    color: var(--sl-color-accent, #6366f1);
+    font-weight: 600;
+  }
+
+  /* Mobile adjustments */
+  @media (max-width: 767px) {
+    .lifecycle-simulator {
+      padding: var(--space-lg, 1.5rem) var(--space-md, 1rem);
+    }
+
+    .lifecycle-progress {
+      flex-wrap: wrap;
+      gap: var(--space-md, 1rem);
+    }
+
+    .progress-connector {
+      display: none;
+    }
+
+    .progress-dot {
+      width: 1.5rem;
+      height: 1.5rem;
+      font-size: 0.65rem;
+    }
+
+    .terminal-body {
+      height: 220px;
+      font-size: 0.75rem;
+    }
+  }
+</style>

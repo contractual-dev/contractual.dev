@@ -1,0 +1,149 @@
+---
+title: diff
+description: Show all changes between specs and snapshots without failing CI. Use diff to understand what changed before running breaking.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Terminal from '../../../components/Terminal.astro';
+
+Show all changes between current specs and their last versioned snapshots, classified by severity. Unlike `breaking`, this command **always exits 0** and is meant for understanding changes, not gating CI.
+
+<Aside type="tip">
+Use `diff` to see the full picture locally. Use [`breaking`](/breaking/usage) in CI to fail the build when breaking changes exist.
+</Aside>
+
+## Command
+
+```sh
+contractual diff [--contract <name>] [--format <fmt>] [--severity <level>] [--verbose]
+```
+
+## How it works
+
+`contractual diff` runs the same structural comparison as `breaking`. It compares each registered contract against its last versioned snapshot and classifies every change as:
+
+- **breaking**: would require a major version bump
+- **non-breaking**: would require a minor version bump
+- **patch**: backward-compatible fix
+
+The key difference: `diff` reports all changes and **always exits 0**. It's informational, not a gate.
+
+| Command | Shows | Exit code |
+|---------|-------|-----------|
+| `diff` | All changes | Always 0 |
+| `breaking` | All changes | 1 if breaking found |
+
+---
+
+## Options
+
+| Flag | Description | Default |
+|---|---|---|
+| `--contract <name>` | Diff only the named contract. Repeat for multiple. | All contracts |
+| `--format <fmt>` | Output format: `text` or `json` | `text` |
+| `--severity <level>` | Filter changes: `all`, `breaking`, `non-breaking`, `patch` | `all` |
+| `--verbose` | Show JSON Pointer paths for each change | Off |
+
+---
+
+## Examples
+
+### Show all changes
+
+<Terminal
+  command="contractual diff"
+  output={`orders-api: 3 changes (2 breaking, 1 non-breaking) — suggested bump: major
+
+  <span class="breaking">BREAKING</span>     Removed endpoint GET /orders/&#123;id&#125;/details
+  <span class="breaking">BREAKING</span>     Changed type of field 'amount': string → number
+  <span class="minor">non-breaking</span>  Added optional field 'tracking_url'
+
+order-schema: no changes`}
+/>
+
+### Filter to breaking changes only
+
+<Terminal
+  command="contractual diff --severity breaking"
+  output={`orders-api: 2 breaking changes — suggested bump: major
+
+  <span class="breaking">BREAKING</span>  Removed endpoint GET /orders/&#123;id&#125;/details
+  <span class="breaking">BREAKING</span>  Changed type of field 'amount': string → number
+
+order-schema: no changes`}
+/>
+
+### Show verbose output with paths
+
+<Terminal
+  command="contractual diff --contract orders-api --verbose"
+  output={`orders-api: 3 changes (2 breaking, 1 non-breaking) — suggested bump: major
+
+  <span class="breaking">BREAKING</span>     Removed endpoint GET /orders/&#123;id&#125;/details
+               <span class="muted">path: /paths/~1orders~1&#123;id&#125;~1details/get</span>
+  <span class="breaking">BREAKING</span>     Changed type of field 'amount': string → number
+               <span class="muted">path: /components/schemas/Order/properties/amount/type</span>
+  <span class="minor">non-breaking</span>  Added optional field 'tracking_url'
+               <span class="muted">path: /components/schemas/Order/properties/tracking_url</span>`}
+/>
+
+### JSON output for tooling
+
+<Terminal
+  command="contractual diff --format json"
+  output={`&#123;
+  "results": [
+    &#123;
+      "contract": "orders-api",
+      "changes": [
+        &#123;
+          "path": "/paths/~1orders~1&#123;id&#125;~1details/get",
+          "severity": "breaking",
+          "category": "endpoint-removed",
+          "message": "Removed endpoint GET /orders/&#123;id&#125;/details"
+        &#125;
+      ],
+      "summary": &#123;
+        "breaking": 2,
+        "nonBreaking": 1,
+        "patch": 0
+      &#125;,
+      "suggestedBump": "major"
+    &#125;
+  ]
+&#125;`}
+/>
+
+---
+
+## Exit codes
+
+| Code | Meaning |
+|---|---|
+| `0` | Success (regardless of changes found) |
+| `2` | Configuration error |
+| `3` | Tool execution error |
+
+<Aside type="note">
+`diff` **never exits 1**. It's informational. To fail CI on breaking changes, use [`breaking`](/breaking/usage).
+</Aside>
+
+---
+
+## When to use diff vs breaking
+
+| Scenario | Command |
+|----------|---------|
+| Exploring changes locally | `diff` |
+| Understanding what will be in the changeset | `diff` |
+| Debugging why something was classified as breaking | `diff --verbose` |
+| CI check that blocks PRs | `breaking` |
+| GitHub Action workflow | `breaking` (via Action) |
+
+---
+
+## Next steps
+
+- [`breaking`](/breaking/usage): CI gate that fails on breaking changes
+- [Classifications](/breaking/classifications): Full reference for change types
+- [Overview](/breaking/overview): How the structural differ works

@@ -1,49 +1,64 @@
 ---
 title: Introduction
-description: Contractual is a CLI and GitHub Action that orchestrates the schema contract lifecycle — lint, breaking change detection, versioning, and changelog generation — for OpenAPI, JSON Schema, AsyncAPI, and ODCS.
+description: "Contractual is a CLI and GitHub Action that orchestrates the schema contract lifecycle: lint, breaking change detection, versioning, and changelog generation for OpenAPI and JSON Schema."
 ---
 
 import { Aside, Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-Contractual is a CLI and GitHub Action that orchestrates the schema contract lifecycle — lint, breaking change detection, versioning, and changelog generation — for OpenAPI, JSON Schema, AsyncAPI, and ODCS. Point it at your spec files, and it takes care of detecting what changed, classifying whether that change is breaking, generating a versioned changeset, bumping the contract version, and writing the changelog. In CI it posts a structured diff table directly to your pull request and opens an automated "Version Contracts" PR when you're ready to release.
+Contractual is a CLI and GitHub Action that orchestrates the schema contract lifecycle: linting, breaking change detection, versioning, and changelog generation for OpenAPI and JSON Schema. Point it at spec files and it detects changes, classifies impact, generates a changeset, bumps versions, and writes changelogs. In CI, it posts a structured diff table on pull requests and opens a "Version Contracts" PR when release is ready.
 
 ## Who is this for?
 
-Contractual is built for teams that:
+Contractual is for teams that:
 
-- Publish or internally distribute **OpenAPI specs, JSON Schemas, AsyncAPI documents, or ODCS contracts**
-- Have consumers — services, SDKs, clients — that depend on those schemas staying compatible
-- Want **automated breaking-change detection in CI** instead of relying on manual code review
-- Need a reproducible, auditable versioning story for their contracts
+- Publish or internally distribute **OpenAPI specs or JSON Schemas**
+- Have consumers such as services, SDKs, and clients that depend on compatibility
+- Want **automated breaking-change detection in CI** instead of manual review
+- Need a reproducible, auditable versioning workflow for contracts
 
-You do not need to be using any particular language, framework, or API gateway. Contractual works alongside whatever generates or validates your schemas.
+No specific language, framework, or gateway is required. Contractual works with whatever generates or validates schemas.
 
 ## What does it replace?
 
-Before Contractual, a typical workflow looked like this:
+Before Contractual, a typical workflow looks like this:
 
-- Run breaking change detection manually (or forget to), compare output, decide yourself whether it's breaking
+- Run breaking change detection manually (or skip it), compare output, decide whether it’s breaking
 - Write a custom shell script to bump a version in some config file
 - Copy-paste changes into a CHANGELOG.md
 - Hope someone remembers to do all this before merging
-- For JSON Schema: write your own differ from scratch, because nothing existed
+- For JSON Schema: write a differ from scratch because nothing existed
 
-Contractual replaces all of those manual steps with a single command in CI and a config file that captures your governance rules once.
+Contractual replaces those manual steps with a single CI command and a config file that captures governance rules once.
 
-## What you get
+## What it provides
 
-- **Lint validation** — runs your configured linter (Redocly, Spectral, ajv, or your own command) against every registered contract on every push
-- **Structural breaking change detection** — schema-aware diff that classifies every change as breaking, non-breaking, or patch, not a line-by-line text diff
-- **Built-in JSON Schema differ** — the structural differ that nobody else ships; handles field removals, type narrowing, constraint tightening, enum changes, and required-field additions
-- **Auto-classified changesets** — machine-detected classification saved to a versioned markdown file you can review and override before merging
-- **Semver versioning** — consumes pending changesets, bumps contract versions, updates snapshots, all in one command
-- **Changelog generation** — per-contract CHANGELOG.md written automatically from changeset descriptions
-- **GitHub PR comments** — structured diff table posted inline on every pull request that touches a spec
-- **Optional AI explanations** — set `ANTHROPIC_API_KEY` and Contractual enriches PR comments and changelog entries with plain-language explanations of what changed and what consumers need to do
+- **Lint validation**: runs the configured linter (Redocly, Spectral, ajv, or a custom command) against every registered contract on every push
+- **Structural breaking change detection**: schema-aware diff that classifies every change as breaking, non-breaking, or patch, not a line-by-line text diff
+- **Built-in JSON Schema differ**: handles field removals, type narrowing, constraint tightening, enum changes, and required-field additions
+- **Auto-classified changesets**: machine-detected classification saved to a versioned markdown file for review and override before merging
+- **Semver versioning**: consumes pending changesets, bumps contract versions, updates snapshots, all in one command
+- **Changelog generation**: per-contract CHANGELOG.md written automatically from changeset descriptions
+- **GitHub PR comments**: structured diff table posted inline on every pull request that touches a spec
+- **Optional AI explanations**: set `ANTHROPIC_API_KEY` and Contractual enriches PR comments and changelog entries with plain-language explanations of what changed and what consumers need to do
+
+## How it works
+
+Contractual uses a **two-PR pattern** for releasing contract changes:
+
+1. **Change** - Edit your spec files locally
+2. **Describe** - Run `contractual changeset` to describe the change
+3. **Review** - Open a PR; the Action validates and posts a diff comment
+4. **Release** - Merge the Version PR to bump versions and create tags
+
+The CLI is **git-agnostic by design**. It never commits, tags, or pushes. You control your git history. The GitHub Action handles release automation.
+
+<Aside type="tip">
+For the full workflow with diagrams, see the [Release Flow](/concepts/release-flow) guide. To understand why Contractual separates CLI and CI, see [Local vs CI](/concepts/local-vs-ci).
+</Aside>
 
 ## See it in action
 
-Here is what running `contractual breaking` looks like on a project with two contracts:
+Here’s what running `contractual breaking` looks like on a project with two contracts:
 
 ```
 $ contractual breaking
@@ -58,19 +73,19 @@ $ contractual breaking
 2 breaking changes detected. Exit code 1.
 ```
 
-That output drives the PR comment, the changeset classification, and ultimately the version bump when you merge.
+That output drives the PR comment, the changeset classification, and the version bump on merge.
 
 <Aside type="tip">
-Contractual exits with code `1` when breaking changes are detected, so you can fail a required CI check to block merges. Set `--fail-on breaking` in the GitHub Action to enforce this.
+Contractual exits with code `1` when breaking changes are detected. Use that exit code to fail a required CI check and block merges. Set `--fail-on breaking` in the GitHub Action to enforce this.
 </Aside>
 
 ## Where to go next
 
-Two paths depending on your role.
+Choose a path based on role.
 
 ### Maintainer path
 
-You want to set up Contractual in your repository, configure governance, and manage releases.
+Set up Contractual in the repository, configure governance, and manage releases.
 
 <CardGrid>
   <Card title="Installation" icon="laptop">
@@ -78,41 +93,41 @@ You want to set up Contractual in your repository, configure governance, and man
 
     [Go to Installation](/getting-started/installation)
   </Card>
-  <Card title="Quick Start: CLI" icon="terminal">
+  <Card title="Quickstart" icon="terminal">
     Zero to first working `contractual breaking` in 5 minutes.
 
-    [Go to CLI Quick Start](/getting-started/quickstart-cli)
+    [Go to Quickstart](/getting-started/quickstart)
   </Card>
-  <Card title="Quick Start: GitHub Action" icon="github">
+  <Card title="GitHub Action" icon="github">
     First PR check running in 5 minutes.
 
-    [Go to Action Quick Start](/getting-started/quickstart-action)
+    [Go to GitHub Action](/github-action/setup)
   </Card>
   <Card title="Configuration" icon="setting">
-    Complete reference for `contractual.yaml`.
+    Set up contractual.yaml for the project.
 
-    [Go to Configuration](/guides/configuration)
+    [Go to Configuration](/reference/configuration)
   </Card>
 </CardGrid>
 
 ### Contributor path
 
-You opened a PR and Contractual left a comment. You need to understand what the comment means or edit the auto-generated changeset.
+You opened a PR and Contractual left a comment. You want to understand the comment or edit the auto-generated changeset.
 
 <CardGrid>
-  <Card title="How Contractual Works" icon="information">
-    Mental model for the whole system in one page.
+  <Card title="Breaking Change Detection" icon="information">
+    How Contractual detects and classifies changes.
 
-    [Go to Concepts](/concepts/how-it-works)
+    [Go to Breaking Changes](/breaking/overview)
   </Card>
-  <Card title="The Changeset Model" icon="document">
+  <Card title="Versioning" icon="document">
     What a changeset file is and why it exists.
 
-    [Go to Changesets](/concepts/changesets)
+    [Go to Versioning](/versioning/overview)
   </Card>
-  <Card title="Changeset File Format" icon="open-book">
+  <Card title="Changeset Format" icon="open-book">
     How to read and edit the auto-generated `.md` file.
 
-    [Go to Reference](/reference/changeset-format)
+    [Go to Changeset Format](/versioning/changeset-format)
   </Card>
 </CardGrid>

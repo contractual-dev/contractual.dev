@@ -1,15 +1,15 @@
 ---
-title: Change Classifications
-description: Authoritative reference for how Contractual classifies every structural change — what is breaking, non-breaking, and patch across JSON Schema and OpenAPI.
+title: Classifications
+description: "Reference for how Contractual classifies every structural change: what is breaking, non-breaking, and patch across JSON Schema and OpenAPI."
 ---
 
 import { Aside, Tabs, TabItem } from '@astrojs/starlight/components';
 
 When Contractual detects a structural difference between a spec and its previous snapshot, it classifies the change into one of three categories:
 
-- **Breaking (major)** — Existing consumers may fail. Requires a major version bump.
-- **Non-breaking (minor)** — Backward-compatible addition or relaxation. Requires a minor version bump.
-- **Patch** — Metadata-only change with no behavioral effect. Requires a patch version bump.
+- **Breaking (major)**: Existing consumers may fail. Requires a major version bump.
+- **Non-breaking (minor)**: Backward-compatible addition or relaxation. Requires a minor version bump.
+- **Patch**: Metadata-only change with no behavioral effect. Requires a patch version bump.
 
 Classifications map directly to [semver](https://semver.org/) bumps.
 
@@ -30,8 +30,12 @@ Contractual's built-in structural differ walks two JSON Schema documents recursi
 | `enum-value-removed` | A value has been removed from an `enum` array | `"active"` removed from status enum |
 | `constraint-tightened` | A numeric or string constraint has become more restrictive | `maxLength: 255` changed to `maxLength: 50`; `minimum: 0` changed to `minimum: 1` |
 | `additional-properties-denied` | `additionalProperties` changed from `true` or absent to `false` | Object can no longer accept unknown fields |
-| `format-changed` | The `format` keyword changed to a more restrictive or incompatible value | `"date-time"` changed to `"date"` |
 | `required-field-added` | A new required property was added to the schema | New `"taxId"` field added and marked required |
+| `anyof-option-added` | A new option was added to an `anyOf` array | New type added to union |
+| `oneof-option-added` | A new option was added to a `oneOf` array | New variant added to discriminated union |
+| `allof-member-added` | A new member was added to an `allOf` array | Additional constraints added |
+| `not-schema-changed` | The `not` schema was modified | Excluded values changed |
+| `dependent-required-added` | A new `dependentRequired` constraint was added | New conditional requirement |
 
 ### Non-breaking changes (minor)
 
@@ -43,6 +47,10 @@ Contractual's built-in structural differ walks two JSON Schema documents recursi
 | `additional-properties-allowed` | `additionalProperties` changed from `false` to `true` or removed | Object now accepts unknown fields |
 | `new-definition` | A new entry was added to `$defs` or `definitions` without being referenced | New reusable `AddressSchema` definition |
 | `type-widened` | A field now accepts more types than before | `"string"` changed to `["string", "null"]` |
+| `anyof-option-removed` | An option was removed from an `anyOf` array | Type removed from union (less restrictive) |
+| `oneof-option-removed` | An option was removed from a `oneOf` array | Variant removed from discriminated union |
+| `allof-member-removed` | A member was removed from an `allOf` array | Constraints relaxed |
+| `dependent-required-removed` | A `dependentRequired` constraint was removed | Conditional requirement relaxed |
 
 ### Patch changes
 
@@ -53,16 +61,24 @@ Contractual's built-in structural differ walks two JSON Schema documents recursi
 | `examples-changed` | The `examples` or `example` keyword changed | New example values added |
 | `comment-changed` | The `$comment` keyword value changed | Internal annotation updated |
 | `default-changed` | The `default` keyword value changed when the type is unchanged | Default value updated |
+| `format-added` | A `format` keyword was added | `"email"` format added to string field |
+| `format-removed` | A `format` keyword was removed | `"uri"` format removed from string field |
+| `format-changed` | The `format` keyword value changed | `"date-time"` changed to `"date"` |
+| `deprecated-changed` | The `deprecated` annotation changed | Field marked as deprecated |
+| `read-only-changed` | The `readOnly` annotation changed | Field marked as read-only |
+| `write-only-changed` | The `writeOnly` annotation changed | Field marked as write-only |
 
 <Aside type="note">
-`default-changed` is classified as patch because the structural contract — what values the schema accepts — does not change. If the type also changes, the classification escalates to `type-changed` (breaking).
+`default-changed` and `format-*` changes are classified as patch because they do not affect the structural contract. Per the JSON Schema specification, `format` is an annotation keyword. Validators are not required to enforce it. Most validators (including ajv) treat `format` as informational unless explicitly configured otherwise.
 </Aside>
 
 ---
 
 ## OpenAPI classifications
 
-Contractual's built-in OpenAPI differ analyzes the structure of two OpenAPI specifications and applies semantic versioning rules to classify changes.
+Contractual's built-in OpenAPI differ supports **OpenAPI 3.0 and 3.1**. It analyzes the structure of two OpenAPI specifications — resolving all `$ref` pointers via Redocly — and applies semantic versioning rules to classify changes.
+
+OpenAPI 3.1-specific schema features (type arrays, numeric `exclusiveMinimum`/`exclusiveMaximum`, `jsonSchemaDialect`) are classified with the same rules as their JSON Schema equivalents. See [OpenAPI 3.1 Support](/reference/openapi-support) for the full list of supported 3.1 constructs.
 
 ### OpenAPI breaking changes (major)
 
@@ -92,11 +108,11 @@ The following changes are classified as **breaking (major)**:
 
 - Description or summary changes on operations, parameters, or fields
 - Example value changes
-- Deprecation markers added (these are informational — consumers still work)
+- Deprecation markers added (these are informational; consumers still work)
 - `x-` extension field changes
 
 <Aside type="note">
-The built-in OpenAPI differ follows semantic versioning principles and common REST API evolution patterns. For custom classification rules, you can configure a custom differ command in `contractual.yaml`.
+The built-in OpenAPI differ follows semantic versioning principles and common REST API evolution patterns. It supports OpenAPI 3.0 and 3.1. For custom classification rules, configure a custom differ command in `contractual.yaml`.
 </Aside>
 
 ---
@@ -123,10 +139,16 @@ Some schema constructs cannot be classified deterministically. Contractual marks
 
 Constructs that produce `unknown` classifications:
 
-- `anyOf` / `oneOf` / `allOf` compositions where the set of matching schemas changes
+- `if` / `then` / `else` conditional schemas (complex conditional logic)
+- `dependentSchemas` changes (schema-level conditional dependencies)
+- `propertyNames` changes (property name validation constraints)
+- `unevaluatedProperties` / `unevaluatedItems` changes (Draft 2020-12 keywords)
 - `$ref` cycles or external references that cannot be resolved at diff time
-- `if` / `then` / `else` conditional schemas
 - Custom vocabularies and `$vocabulary` declarations
+
+<Aside type="tip">
+Simple composition changes are now classified automatically: adding options to `anyOf`/`oneOf`/`allOf` is breaking, removing options is non-breaking. Only complex conditional schemas require manual review.
+</Aside>
 
 When a change is marked `unknown`:
 
@@ -134,13 +156,13 @@ When a change is marked `unknown`:
 2. The auto-generated changeset sets the classification to `major` as a safe default
 3. The changeset body includes a note explaining which construct triggered the unknown classification
 
-You can override the classification by editing the changeset file before merging.
+The classification can be overridden by editing the changeset file before merging.
 
 ---
 
 ## Overriding auto-detected classifications
 
-Auto-detection is right most of the time but not always. A field removal might be intentional and already communicated to all consumers. A required field addition might be in a section only your internal tooling reads.
+Auto-detection is right most of the time but not always. A field removal might be intentional and already communicated to all consumers. A required field addition might be in a section only internal tooling reads.
 
 To override a classification, edit the changeset frontmatter directly:
 
@@ -153,14 +175,13 @@ The `legacy_id` field was removed but has been deprecated for 6 months
 and no active consumers depend on it per our usage analytics.
 ```
 
-Contractual uses whatever classification is in the file — it does not re-run detection at version time. The override is permanent for that changeset.
+Contractual uses whatever classification is in the file. It does not re-run detection at version time. The override is permanent for that changeset.
 
-See [Changeset File Format](/reference/changeset-format) for the full frontmatter specification.
+See [Changeset Format](/versioning/changeset-format) for the full frontmatter specification.
 
 ---
 
-## See also
+## Next steps
 
-- [Concept: Breaking Change Detection](/concepts/breaking-changes) — How the JSON Schema structural differ works internally
-- [Concept: The Changeset Model](/concepts/changesets) — How classifications feed into the version workflow
-- [Changeset File Format](/reference/changeset-format) — How to create and edit changeset files
+- [Overview](/breaking/overview): How the structural differ works
+- [Usage](/breaking/usage): CLI options and custom differs

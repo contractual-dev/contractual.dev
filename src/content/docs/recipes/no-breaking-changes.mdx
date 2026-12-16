@@ -5,7 +5,7 @@ description: Configure Contractual to block breaking changes from merging, handl
 
 import { Aside, Tabs, TabItem } from '@astrojs/starlight/components';
 
-Contractual can enforce a strict no-breaking-changes policy on your API contracts by failing the PR check whenever a breaking change is detected. This recipe explains how to set that up, how to handle the cases where you genuinely need a breaking change, and how to structure a deprecation-first workflow that avoids breaking consumers entirely.
+Contractual can enforce a strict no-breaking-changes policy on API contracts by failing the PR check whenever a breaking change is detected. This recipe explains how to set that up, how to handle cases where a breaking change is required, and how to structure a deprecation-first workflow that avoids breaking consumers entirely.
 
 ## The default behavior
 
@@ -46,14 +46,14 @@ jobs:
           ref: ${{ github.head_ref }}
 
       - name: Run Contractual PR check
-        uses: contractual-dev/contractual@v1
+        uses: codotech/contractual-action@v0
         with:
           mode: pr-check
           github-token: ${{ secrets.GITHUB_TOKEN }}
           fail-on-breaking: true   # This is already the default. Shown here for clarity.
 ```
 
-Make this check a required status check in your repository settings under **Branch protection rules** for your main branch. Marking it required means GitHub will not allow the merge button to activate until the check passes.
+Make this check a required status check in the repository settings under **Branch protection rules** for the main branch. Marking it required means GitHub will not allow the merge button to activate until the check passes.
 
 <Aside type="caution">
 `fail-on-breaking: true` blocks the merge at the CI level. It does not prevent someone with bypass permissions from merging directly. For complete enforcement, combine it with branch protection requiring all checks to pass and disabling bypass for administrators.
@@ -73,7 +73,7 @@ When a PR introduces a breaking change, the Action posts a comment like this:
 
 A changeset has been committed to this branch: .contractual/changesets/brave-wolf-leaps.md
 
-To proceed, you must either:
+To proceed, either:
 - Revert the breaking change, or
 - Review and acknowledge the changeset (see below)
 
@@ -96,7 +96,7 @@ Open `.contractual/changesets/brave-wolf-leaps.md`:
 Removed DELETE /orders/{id} endpoint and the status field from GET /orders.
 ```
 
-The changeset already has `major`, which is correct. The override mechanism here is not about changing the bump level — it is about acknowledging the change by pushing the changeset file with a meaningful description. Once the author pushes a commit with a description that explains the rationale, the team can review and approve the PR explicitly.
+The changeset already has `major`, which is correct. The override mechanism here is not about changing the bump level. It is about acknowledging the change by pushing the changeset file with a meaningful description. Once the author pushes a commit with a description that explains the rationale, the team can review and approve the PR explicitly.
 
 If the auto-detected bump was `minor` but the team decides the change should be treated as breaking:
 
@@ -117,7 +117,7 @@ The changeset file is what gets reviewed during code review. The bump level in t
 
 ## Temporarily disabling `fail-on-breaking` for a single PR
 
-If your team has an emergency fix that must merge despite a breaking change and you cannot wait for a proper review, you can merge with a bypass — but that requires repository admin access. A better approach is to set `fail-on-breaking: false` for a specific workflow run using a workflow dispatch trigger:
+If a team has an emergency fix that must merge despite a breaking change and a full review cannot wait, a bypass can be used, but it requires repository admin access. A better approach is to set `fail-on-breaking: false` for a specific workflow run using a workflow dispatch trigger:
 
 ```yaml
 on:
@@ -139,7 +139,7 @@ jobs:
           fetch-depth: 0
           ref: ${{ github.head_ref }}
 
-      - uses: contractual-dev/contractual@v1
+      - uses: codotech/contractual-action@v0
         with:
           mode: pr-check
           github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -152,10 +152,10 @@ The cleanest way to enforce no breaking changes is to never make them. The depre
 
 1. Mark the old field or endpoint as deprecated in the spec
 2. Add the replacement field or endpoint alongside it
-3. Release the new version — consumers migrate at their own pace
+3. Release the new version. Consumers migrate at their own pace
 4. After a documented migration window, remove the deprecated field in a separate PR
 
-This approach means the `fail-on-breaking: true` check never fires for intentional removals — they happen in a separate, clearly communicated release after consumers have already migrated.
+This approach means the `fail-on-breaking: true` check never fires for intentional removals. They happen in a separate, clearly communicated release after consumers have already migrated.
 
 ### OpenAPI deprecation example
 
@@ -190,7 +190,7 @@ The `deprecated: true` marker surfaces in generated documentation and clients. C
 
 ### JSON Schema deprecation example
 
-JSON Schema does not have a first-class `deprecated` keyword in Draft 07, but you can use a custom extension:
+JSON Schema does not have a first-class `deprecated` keyword in Draft 07, but a custom extension can be used:
 
 ```json
 {
@@ -209,15 +209,15 @@ JSON Schema does not have a first-class `deprecated` keyword in Draft 07, but yo
 ```
 
 <Aside type="tip">
-Document your deprecation window in the changelog entry. A clear "This field will be removed in 3.0.0, to be released no earlier than 2026-06-01" gives consumers a concrete target.
+Document the deprecation window in the changelog entry. A clear "This field will be removed in 3.0.0, to be released no earlier than 2026-06-01" gives consumers a concrete target.
 </Aside>
 
 ## Reporting breaking changes without blocking
 
-For internal APIs where you control all consumers, you may want to report breaking changes in PR comments without blocking the merge. Set `fail-on-breaking: false`:
+For internal APIs where all consumers are controlled, it can be useful to report breaking changes in PR comments without blocking the merge. Set `fail-on-breaking: false`:
 
 ```yaml
-- uses: contractual-dev/contractual@v1
+- uses: codotech/contractual-action@v0
   with:
     mode: pr-check
     github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -231,11 +231,10 @@ With this setting, the PR comment still shows the diff table and Contractual sti
 | Policy | Config | Use when |
 |---|---|---|
 | Block all breaking changes | `fail-on-breaking: true` (default) | Public APIs with external consumers |
-| Report but do not block | `fail-on-breaking: false` | Internal APIs where you control all consumers |
+| Report but do not block | `fail-on-breaking: false` | Internal APIs where all consumers are controlled |
 | Deprecation-first | `fail-on-breaking: true` + deprecate before removing | Long-lived public APIs with many consumers |
 
 ## Next steps
 
-- [GitHub Action Setup](/guides/github-action) — complete reference for the `fail-on-breaking` input and other workflow options
-- [Managing Versions](/guides/versioning) — how to override changeset bump levels
-- [Pre-release Workflow](/recipes/pre-release) — test breaking changes on alpha/beta versions before releasing to stable
+- [GitHub Action Setup](/github-action/setup): Complete reference for the `fail-on-breaking` input
+- [Versioning](/versioning/overview): How to override changeset bump levels

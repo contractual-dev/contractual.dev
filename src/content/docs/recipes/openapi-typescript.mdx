@@ -1,11 +1,11 @@
 ---
 title: OpenAPI + TypeScript Client
-description: Generate a type-safe TypeScript client from your OpenAPI contract and keep it in sync automatically whenever the contract version changes.
+description: Generate a type-safe TypeScript client from the OpenAPI contract and keep it in sync automatically whenever the contract version changes.
 ---
 
 import { Aside, Tabs, TabItem, Steps } from '@astrojs/starlight/components';
 
-This recipe shows you how to wire Contractual's `outputs` section to [orval](https://orval.dev) so that every version bump regenerates your TypeScript client automatically. By the end you will have a project where the client is always consistent with the released contract version.
+This recipe shows how to wire Contractual's `outputs` section to [orval](https://orval.dev) so that every version bump regenerates the TypeScript client automatically. The result is a project where the client is consistent with the released contract version.
 
 ## Project structure
 
@@ -16,7 +16,7 @@ my-api/
 │   └── orders.openapi.yaml        # Source of truth
 ├── src/
 │   └── generated/
-│       └── orders-client.ts       # Auto-generated — do not edit by hand
+│       └── orders-client.ts       # Auto-generated; do not edit by hand
 ├── orval.config.ts
 └── .contractual/
     ├── versions.json
@@ -26,7 +26,7 @@ my-api/
             └── 1.0.0.yaml
 ```
 
-The `src/generated/` directory is fully managed by orval. Commit it to your repository so consumers can always import a working client even without running generation locally.
+The `src/generated/` directory is fully managed by orval. Commit it to the repository so consumers can always import a working client even without running generation locally.
 
 ## Step 1: Write the OpenAPI contract
 
@@ -129,16 +129,16 @@ Create `contractual.yaml`:
 contracts:
   - name: orders-api
     type: openapi
-    spec: ./specs/orders.openapi.yaml
+    path: ./specs/orders.openapi.yaml
     outputs:
       - name: typescript-client
         command: "orval --config orval.config.ts"
 ```
 
-The `outputs` command runs after every successful `contractual lint`. The `{spec}` placeholder is available if you want to pass the path directly, but here the orval config file handles that.
+The `outputs` command runs after every successful `contractual lint`. The `{spec}` placeholder is available if passing the path directly is preferred, but the orval config file handles that here.
 
 <Aside type="note">
-Outputs run on `contractual lint`, not on `contractual version`. This means the client is regenerated every time lint passes — including during PR checks — not only on release.
+Outputs run on `contractual lint`, not on `contractual version`. This means the client is regenerated every time lint passes, including during PR checks, not only on release.
 </Aside>
 
 ## Step 3: Configure orval
@@ -169,7 +169,7 @@ export default defineConfig({
 <Tabs>
   <TabItem label="fetch (default)">
     ```typescript
-    // Generated output uses the native fetch API — zero extra dependencies.
+    // Generated output uses the native fetch API with zero extra dependencies.
     import { listOrders } from "./src/generated/orders-client";
 
     const orders = await listOrders({ status: "pending" });
@@ -242,9 +242,9 @@ export default defineConfig({
 
 ## Step 5: Regenerate on version bump
 
-Contractual runs outputs after every `contractual lint`. In CI you typically want to regenerate after the Version Contracts PR is merged — when the spec is at its new released version.
+Contractual runs outputs after every `contractual lint`. In CI, regeneration typically happens after the Version Contracts PR is merged, when the spec is at its new released version.
 
-Add a job to your release workflow that runs lint after the version bump:
+Add a job to the release workflow that runs lint after the version bump:
 
 ```yaml
 # .github/workflows/contractual-release.yml
@@ -281,7 +281,7 @@ jobs:
 
       - name: Run Contractual release
         id: release
-        uses: contractual-dev/contractual@v1
+        uses: codotech/contractual-action@v0
         with:
           mode: release
           github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -289,11 +289,11 @@ jobs:
       # After the Version Contracts PR is merged, regenerate the client
       # at the new spec version and commit it back.
       - name: Regenerate TypeScript client
-        if: steps.release.outputs.versions-bumped != ''
+        if: steps.release.outputs.bumped-versions != ''
         run: npx contractual lint
 
       - name: Commit regenerated client
-        if: steps.release.outputs.versions-bumped != ''
+        if: steps.release.outputs.bumped-versions != ''
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -303,7 +303,7 @@ jobs:
 ```
 
 <Aside type="tip">
-If you prefer not to commit the generated client to your repository, add `src/generated/` to `.gitignore` and install a `postinstall` script that runs `contractual lint` to regenerate it after `npm install`.
+If committing the generated client is not desired, add `src/generated/` to `.gitignore` and install a `postinstall` script that runs `contractual lint` to regenerate it after `npm install`.
 
 ```json
 {
@@ -330,10 +330,10 @@ npx orval --config orval.config.ts
 
 When `contractual breaking` detects a breaking change in the spec, the auto-generated changeset will carry a `major` bump. After the version is released the regenerated client will reflect the new types. Consumers of the client must update their call sites.
 
-The breaking change workflow gives you a window to communicate this: the PR comment diff table shows exactly which operations changed, and the CHANGELOG entry records the version at which the change landed.
+The breaking change workflow provides a window to communicate this: the PR comment diff table shows exactly which operations changed, and the CHANGELOG entry records the version at which the change landed.
 
 ## Next steps
 
-- [Configuration](/guides/configuration) — `outputs` section reference and available placeholders
-- [Enforcing No Breaking Changes](/recipes/no-breaking-changes) — prevent accidental breaking changes from ever merging
-- [Guides: GitHub Action Setup](/guides/github-action) — automate the full PR check and release workflow
+- [Configuration](/reference/configuration): `outputs` section reference and available placeholders
+- [Enforcing No Breaking Changes](/recipes/no-breaking-changes): prevent accidental breaking changes from ever merging
+- [GitHub Action Setup](/github-action/setup): automate the full PR check and release workflow

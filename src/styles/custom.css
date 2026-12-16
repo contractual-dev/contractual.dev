@@ -90,37 +90,131 @@
    Base Starlight Overrides
    -------------------------------------------------------------------------- */
 
-/* Wider content area */
+/* Override default Starlight layout widths */
+:root {
+  /* Expand content width from default 45rem to 65rem */
+  --sl-content-width: 65rem;
+  /* Left sidebar width - 268px = 16.75rem */
+  --sl-sidebar-width: 16.75rem;
+}
+
+/* Wider content area + larger base font */
 .sl-markdown-content {
-  max-width: 52rem;
+  max-width: none;
+  font-size: 1.1rem;
 }
 
-[data-has-sidebar] .main-frame {
-  max-width: 100%;
+/* Override .sl-container max-width (the actual content limiter) */
+.sl-container {
+  max-width: var(--sl-content-width);
 }
 
+/* Adjust main pane margins */
 .main-pane {
-  --sl-content-margin-inline: var(--space-xl);
+  --sl-content-margin-inline: 0 0;
 }
 
-/* Right sidebar (TOC) */
-.right-sidebar,
-.right-sidebar-panel {
-  width: 14rem;
+/* Right sidebar (TOC) - narrower than left sidebar */
+.right-sidebar-container {
+  width: 12rem;
+}
+
+.right-sidebar {
+  width: 12rem;
+}
+
+/* --------------------------------------------------------------------------
+   Table of Contents (On this page) - Prisma-style
+   -------------------------------------------------------------------------- */
+starlight-toc {
+  display: block;
+  padding: var(--space-xl) 0 var(--space-md);
+}
+
+starlight-toc nav {
+  position: relative;
+}
+
+/* "On this page" heading */
+starlight-toc h2 {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  margin: 0 0 var(--space-md);
+  padding: 0 var(--space-xs);
+}
+
+/* TOC list */
+starlight-toc ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+starlight-toc li {
+  margin: 0;
+}
+
+/* TOC links */
+starlight-toc a {
+  display: block;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+  padding: 6px var(--space-sm);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  transition: color var(--transition-fast), background var(--transition-fast);
+}
+
+starlight-toc a:hover {
+  color: var(--sl-color-accent-high);
+  background: rgba(99, 102, 241, 0.06);
+}
+
+/* Active TOC link */
+starlight-toc a[aria-current="true"] {
+  color: var(--sl-color-accent-high);
+  background: rgba(99, 102, 241, 0.1);
+}
+
+/* Nested TOC items (h3, h4) */
+starlight-toc ul ul {
+  padding-left: var(--space-md);
+}
+
+starlight-toc ul ul a {
+  font-size: 0.75rem;
+  color: var(--color-text-dim);
+  padding: 4px var(--space-sm);
+}
+
+starlight-toc ul ul a:hover {
+  color: var(--color-text-secondary);
+}
+
+/* Custom scrollbar for TOC */
+.right-sidebar::-webkit-scrollbar {
+  width: 5px;
+}
+
+.right-sidebar::-webkit-scrollbar-thumb {
+  background: var(--color-border-default);
+  border-radius: var(--radius-full);
 }
 
 /* --------------------------------------------------------------------------
    Sidebar Styling (Prisma-inspired tree navigation)
    -------------------------------------------------------------------------- */
 starlight-menu-button + nav {
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
 }
 
 /* Sidebar group labels */
 .sidebar-content .top-level > li > details > summary,
 .sidebar-content .top-level > li > a {
   font-weight: 600;
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--color-text-dim);
@@ -135,26 +229,21 @@ starlight-menu-button + nav {
 
 /* Sidebar links */
 .sidebar-content a {
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   color: var(--color-text-muted);
   padding: var(--space-xs) var(--space-sm);
   border-radius: var(--radius-md);
   transition: all var(--transition-fast);
-  border-left: 2px solid transparent;
-  margin-left: calc(-1 * var(--space-sm));
-  padding-left: calc(var(--space-sm) + 2px);
 }
 
 .sidebar-content a:hover {
   color: var(--color-text-secondary);
   background: rgba(99, 102, 241, 0.08);
-  border-left-color: rgba(99, 102, 241, 0.3);
 }
 
 .sidebar-content a[aria-current="page"] {
   color: var(--sl-color-accent);
   background: rgba(99, 102, 241, 0.12);
-  border-left-color: var(--sl-color-accent);
   font-weight: 500;
 }
 
@@ -169,18 +258,73 @@ starlight-menu-button + nav {
 }
 
 /* --------------------------------------------------------------------------
-   Code Blocks (Prisma-style)
+   Code Blocks - Clean style
    -------------------------------------------------------------------------- */
-pre:not(.terminal pre) {
+pre {
   background: var(--color-bg-code) !important;
-  border: 1px solid var(--color-border-default);
+  border: none !important;
   border-radius: var(--radius-lg);
   padding: var(--space-lg);
   font-family: var(--font-mono);
   font-size: 0.875rem;
   line-height: 1.7;
   overflow-x: auto;
-  box-shadow: var(--shadow-md);
+  box-shadow: none;
+}
+
+/* Override Starlight default pre styling */
+.sl-markdown-content pre:not(:where(.not-content *)) {
+  border: none !important;
+  box-shadow: none;
+}
+
+/* --------------------------------------------------------------------------
+   Starlight Code Blocks - Clean style
+   -------------------------------------------------------------------------- */
+.sl-markdown-content figure.frame {
+  background: var(--color-bg-code);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin: var(--space-lg) 0;
+}
+
+.sl-markdown-content figure.frame figcaption {
+  padding: 0.5rem 1rem;
+  background: transparent;
+  border-bottom: 1px solid var(--color-border-subtle);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--color-text-dim);
+}
+
+.sl-markdown-content figure.frame figcaption::before,
+.sl-markdown-content figure.frame figcaption::after {
+  display: none !important;
+  content: none !important;
+}
+
+.sl-markdown-content figure.frame figcaption span {
+  background: none !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  color: var(--color-text-dim) !important;
+}
+
+.sl-markdown-content figure.frame figcaption span::before,
+.sl-markdown-content figure.frame figcaption span::after {
+  display: none !important;
+  content: none !important;
+}
+
+.sl-markdown-content figure.frame pre {
+  margin: 0;
+  padding: 1rem 1.25rem;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent !important;
 }
 
 code:not(pre code) {
@@ -445,55 +589,77 @@ tbody tr:last-child td {
 }
 
 /* --------------------------------------------------------------------------
-   Tabs (Prisma package manager tabs style)
+   Tabs - Clean style (no terminal dots)
    -------------------------------------------------------------------------- */
 starlight-tabs {
+  display: block;
   margin: var(--space-xl) 0;
 }
 
-starlight-tabs [role="tablist"] {
+/* Tab list wrapper */
+starlight-tabs .tablist-wrapper {
   display: flex;
-  gap: var(--space-xs);
-  background: rgba(255, 255, 255, 0.04);
-  border-radius: var(--radius-md) var(--radius-md) 0 0;
-  padding: var(--space-xs);
-  border: 1px solid var(--color-border-default);
-  border-bottom: none;
+  align-items: center;
+  border-bottom: 1px solid var(--color-border-default);
+  padding: 0;
+  overflow-x: auto;
 }
 
-starlight-tabs [role="tab"] {
-  flex: 1;
-  padding: var(--space-sm) var(--space-md);
+/* Tablist */
+starlight-tabs [role="tablist"] {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
   background: transparent;
   border: none;
-  color: var(--color-text-faint);
+}
+
+/* Individual tab items */
+starlight-tabs .tab {
+  margin: 0;
+  padding: 0;
+}
+
+/* Tab buttons */
+starlight-tabs [role="tab"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 1rem;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  font-family: var(--font-mono);
   font-size: 0.85rem;
   font-weight: 500;
-  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  text-decoration: none;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: all 0.15s ease;
 }
 
 starlight-tabs [role="tab"]:hover {
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
 }
 
+/* Active tab */
 starlight-tabs [role="tab"][aria-selected="true"] {
-  background: rgba(99, 102, 241, 0.15);
   color: var(--sl-color-accent-high);
+  border-bottom-color: var(--sl-color-accent);
 }
 
+/* Tab panels - content area */
 starlight-tabs [role="tabpanel"] {
-  border: 1px solid var(--color-border-default);
-  border-radius: 0 0 var(--radius-md) var(--radius-md);
-  background: var(--color-bg-code);
+  border: none;
+  border-radius: 0;
 }
 
-starlight-tabs [role="tabpanel"] pre {
-  margin: 0;
-  border: none;
-  border-radius: 0 0 var(--radius-md) var(--radius-md);
-  box-shadow: none;
+/* Hidden panels */
+starlight-tabs [role="tabpanel"][hidden] {
+  display: none;
 }
 
 /* --------------------------------------------------------------------------

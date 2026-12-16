@@ -1,0 +1,84 @@
+---
+interface Props {
+  filename: string;
+  lang?: 'yaml' | 'json' | 'markdown' | 'typescript';
+}
+
+const { filename, lang = 'yaml' } = Astro.props;
+---
+
+<div class="file-sim">
+  <div class="file-bar">
+    <svg class="file-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm-1 2l5 5h-5V4zM6 20V4h6v6h6v10H6z"/>
+    </svg>
+    <span class="file-name">{filename}</span>
+  </div>
+  <pre class="file-body" data-lang={lang}><slot /></pre>
+</div>
+
+<style>
+  .file-sim {
+    background: #0d1117;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    overflow: hidden;
+    margin: 1rem 0;
+  }
+
+  .file-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1rem;
+    background: rgba(0, 0, 0, 0.3);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .file-icon {
+    color: #fbbf24;
+    width: 14px;
+    height: 14px;
+  }
+
+  .file-name {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.75rem;
+    color: #94a3b8;
+  }
+
+  .file-body {
+    margin: 0;
+    padding: 1rem 1.25rem;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.8rem;
+    line-height: 1.55;
+    color: #e2e8f0;
+    overflow-x: auto;
+    white-space: pre;
+  }
+
+  /* YAML syntax */
+  .file-body :global(.yaml-comment) { color: #6a737d; }
+  .file-body :global(.yaml-key) { color: #79c0ff; }
+  .file-body :global(.yaml-string) { color: #a5d6ff; }
+  .file-body :global(.yaml-bool) { color: #ff7b72; }
+  .file-body :global(.yaml-number) { color: #ffa657; }
+  .file-body :global(.yaml-var) { color: #ffa657; }
+
+  /* JSON syntax */
+  .file-body :global(.json-key) { color: #79c0ff; }
+  .file-body :global(.json-string) { color: #a5d6ff; }
+  .file-body :global(.json-bool) { color: #ff7b72; }
+  .file-body :global(.json-number) { color: #ffa657; }
+
+  /* Markdown syntax */
+  .file-body :global(.md-fence) { color: #6a737d; }
+  .file-body :global(.md-key) { color: #79c0ff; }
+  .file-body :global(.md-major) { color: #f87171; }
+  .file-body :global(.md-minor) { color: #fbbf24; }
+  .file-body :global(.md-patch) { color: #4ade80; }
+  .file-body :global(.md-comment) { color: #6a737d; }
+  .file-body :global(.md-heading) { color: #d2a8ff; font-weight: 600; }
+  .file-body :global(.md-code) { color: #a5b4fc; }
+</style>
