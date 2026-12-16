@@ -1,0 +1,74 @@
+---
+title: Linting
+description: Validate API specs and schemas against their format specification and style rules before they reach CI.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Linting ensures specs are structurally valid and follow best practices before breaking change detection or changeset generation. Contractual ships with sensible defaults for every supported format.
+
+---
+
+## What linting catches
+
+| Category | Examples |
+|----------|----------|
+| **Structural errors** | Missing required fields, invalid types, malformed YAML/JSON |
+| **Reference errors** | Broken `$ref` pointers, missing schema definitions |
+| **Style violations** | Missing descriptions, operations without tags, undocumented parameters |
+| **Best practice issues** | No servers defined, missing error responses, deprecated patterns |
+
+Linting runs independently from breaking change detection. A spec can be structurally valid (passes lint) but still contain breaking changes compared to the previous snapshot.
+
+---
+
+## Supported formats and default linters
+
+Contractual ships with built-in linter defaults for each supported spec format:
+
+| Spec type | Default linter | What it checks |
+|-----------|----------------|----------------|
+| OpenAPI | [Spectral](https://stoplight.io/spectral) | OpenAPI spec compliance, style rules |
+| JSON Schema | Built-in validator | Draft-07 compliance, schema validity |
+
+<Aside type="note">
+AsyncAPI support is planned for a future release.
+</Aside>
+
+Any default can be overridden with a custom command. See [Usage](/linting/usage) for configuration.
+
+---
+
+## When to lint
+
+Run linting at these points in the workflow:
+
+| When | Why |
+|------|-----|
+| **Local development** | Catch errors before committing |
+| **Pre-commit hook** | Prevent invalid specs from entering the repo |
+| **Pull request CI** | Block merges with lint violations |
+| **Before breaking check** | Ensure valid spec before diffing |
+
+<Aside type="tip">
+The GitHub Action runs `contractual lint` automatically in `pr-check` mode. Manual CI pipelines should run lint before breaking change detection.
+</Aside>
+
+---
+
+## Lint vs breaking change detection
+
+These two commands serve different purposes:
+
+| Command | Purpose | Compares against |
+|---------|---------|------------------|
+| `contractual lint` | Validate spec structure and style | Format specification (OpenAPI, JSON Schema) |
+| `contractual breaking` | Detect API contract changes | Previous snapshot |
+
+A valid spec can still contain breaking changes. A spec with lint errors might have no breaking changes. Run both in the CI pipeline.
+
+---
+
+## Next steps
+
+- [Usage](/linting/usage): Command options, custom linters, CI integration

@@ -3,7 +3,6 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import tailwindcss from '@tailwindcss/vite';
 import rehypeMermaid from 'rehype-mermaid';
-import starlightBlog from 'starlight-blog';
 
 // https://astro.build/config
 export default defineConfig({
@@ -59,79 +58,74 @@ export default defineConfig({
         baseUrl: 'https://github.com/contractual-dev/contractual-docs/edit/main/',
       },
       customCss: ['./src/styles/custom.css'],
-      plugins: [
-        starlightBlog({
-          authors: {
-            contractual: {
-              name: 'Contractual Team',
-              url: 'https://contractual.dev',
-            },
-          },
-        }),
-      ],
       sidebar: [
         {
           label: 'Getting Started',
           items: [
             { label: 'Introduction', slug: 'getting-started' },
             { label: 'Installation', slug: 'getting-started/installation' },
-            { label: 'Quick Start: CLI', slug: 'getting-started/quickstart-cli' },
-            { label: 'Quick Start: GitHub Action', slug: 'getting-started/quickstart-action' },
-          ],
-        },
-        {
-          label: 'Guides',
-          items: [
-            { label: 'Configuration', slug: 'guides/configuration' },
-            { label: 'Managing Versions', slug: 'guides/versioning' },
-            { label: 'GitHub Action Setup', slug: 'guides/github-action' },
-            { label: 'Custom Linters & Differs', slug: 'guides/custom-governance' },
-            { label: 'AI-Powered Features', slug: 'guides/ai-features' },
-            { label: 'Monorepo Setup', slug: 'guides/monorepo' },
+            { label: 'Quickstart', slug: 'getting-started/quickstart' },
           ],
         },
         {
           label: 'Concepts',
           items: [
-            { label: 'Why Contractual', slug: 'concepts/why-contractual' },
-            { label: 'How Contractual Works', slug: 'concepts/how-it-works' },
-            { label: 'The Changeset Model', slug: 'concepts/changesets' },
-            { label: 'Breaking Change Detection', slug: 'concepts/breaking-changes' },
-            { label: 'Glossary', slug: 'concepts/glossary' },
+            { label: 'Release Flow', slug: 'concepts/release-flow' },
+            { label: 'Local vs CI', slug: 'concepts/local-vs-ci' },
+          ],
+        },
+        {
+          label: 'Breaking Change Detection',
+          items: [
+            { label: 'Overview', slug: 'breaking/overview' },
+            { label: 'diff', slug: 'breaking/diff' },
+            { label: 'breaking', slug: 'breaking/usage' },
+            { label: 'Classifications', slug: 'breaking/classifications' },
+          ],
+        },
+        {
+          label: 'Linting',
+          items: [
+            { label: 'Overview', slug: 'linting/overview' },
+            { label: 'Usage', slug: 'linting/usage' },
+          ],
+        },
+        {
+          label: 'Versioning',
+          items: [
+            { label: 'Overview', slug: 'versioning/overview' },
+            { label: 'Usage', slug: 'versioning/usage' },
+            { label: 'Pre-release', slug: 'versioning/pre-release' },
+            { label: 'Changeset Format', slug: 'versioning/changeset-format' },
+          ],
+        },
+        {
+          label: 'GitHub Action',
+          items: [
+            { label: 'Setup', slug: 'github-action/setup' },
+            { label: 'PR Checks', slug: 'github-action/pr-checks' },
+            { label: 'Release Automation', slug: 'github-action/release' },
           ],
         },
         {
           label: 'Reference',
+          collapsed: true,
           items: [
-            {
-              label: 'CLI Commands',
-              collapsed: true,
-              items: [
-                { label: 'init', slug: 'reference/cli/init' },
-                { label: 'lint', slug: 'reference/cli/lint' },
-                { label: 'breaking', slug: 'reference/cli/breaking' },
-                { label: 'changeset', slug: 'reference/cli/changeset' },
-                { label: 'version', slug: 'reference/cli/version' },
-                { label: 'status', slug: 'reference/cli/status' },
-              ],
-            },
-            { label: 'GitHub Action', slug: 'reference/github-action' },
-            { label: 'Configuration Schema', slug: 'reference/configuration' },
-            { label: 'Change Classifications', slug: 'reference/change-classifications' },
+            { label: 'Configuration', slug: 'reference/configuration' },
+            { label: 'CLI Commands', slug: 'reference/cli' },
+            { label: 'Contract Management', slug: 'reference/contract' },
             { label: 'Exit Codes', slug: 'reference/exit-codes' },
-            { label: 'Changeset File Format', slug: 'reference/changeset-format' },
+            { label: 'OpenAPI 3.0 and 3.1 Support', slug: 'reference/openapi-support' },
           ],
         },
         {
           label: 'Recipes',
+          collapsed: true,
           items: [
-            { label: 'OpenAPI + TypeScript Client', slug: 'recipes/openapi-typescript' },
-            { label: 'JSON Schema Validation', slug: 'recipes/json-schema-validation' },
-            { label: 'Event-Driven Architecture', slug: 'recipes/event-driven-architecture' },
-            { label: 'Enforcing No Breaking Changes', slug: 'recipes/no-breaking-changes' },
-            { label: 'Pre-release Workflow', slug: 'recipes/pre-release' },
-            { label: 'Migrating from Manual Versioning', slug: 'recipes/migration' },
-            { label: 'Troubleshooting', slug: 'recipes/troubleshooting' },
+            { label: 'OpenAPI + TypeScript', slug: 'recipes/openapi-typescript' },
+            { label: 'JSON Schema + Events', slug: 'recipes/json-schema-events' },
+            { label: 'No Breaking Changes', slug: 'recipes/no-breaking-changes' },
+            { label: 'Monorepo', slug: 'recipes/monorepo' },
           ],
         },
       ],

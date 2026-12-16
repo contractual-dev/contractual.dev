@@ -1,11 +1,11 @@
 ---
 title: Monorepo Setup
-description: Configure Contractual in a monorepo — multiple services, independent versioning, path-filtered GitHub Actions, and multiple contractual.yaml files.
+description: "Configure Contractual in a monorepo: multiple services, independent versioning, path-filtered GitHub Actions, and multiple contractual.yaml files."
 ---
 
 import { Tabs, TabItem, Aside } from '@astrojs/starlight/components';
 
-Contractual works well in monorepos. Each service or domain area can have its own `contractual.yaml`, its own `.contractual/` directory, and its own independent versioning lifecycle. The GitHub Action's `paths` filter keeps CI efficient — only the services whose specs changed run the check.
+Contractual works well in monorepos. Each service or domain area can have its own `contractual.yaml`, its own `.contractual/` directory, and its own independent versioning lifecycle. The GitHub Action `paths` filter keeps CI efficient; only services whose specs changed run the check.
 
 ## When to use monorepo setup
 
@@ -19,7 +19,7 @@ Use a single root `contractual.yaml` when:
 
 - All contracts are released together as a bundle
 - A single team owns all contracts
-- You want one unified changelog
+- A single unified changelog is desired
 
 ## Example monorepo structure
 
@@ -67,7 +67,7 @@ Each service config is self-contained. Paths in the config are relative to the c
 contracts:
   - name: orders-api
     type: openapi
-    spec: ./specs/orders.openapi.yaml
+    path: ./specs/orders.openapi.yaml
 ```
 
 ```yaml
@@ -77,10 +77,10 @@ contracts:
 contracts:
   - name: inventory-api
     type: openapi
-    spec: ./specs/inventory.openapi.yaml
+    path: ./specs/inventory.openapi.yaml
   - name: inventory-events
     type: json-schema
-    spec: ./schemas/inventory-event.schema.json
+    path: ./schemas/inventory-event.schema.json
 ```
 
 Initialize each service separately:
@@ -98,7 +98,7 @@ Create one pair of workflows per service. Use `paths` to trigger the workflow on
 
 ```yaml
 # .github/workflows/contractual-orders-pr.yml
-name: Contractual PR Check — Orders
+name: Contractual PR Check - Orders
 
 on:
   pull_request:
@@ -123,7 +123,7 @@ jobs:
           fetch-depth: 0
           ref: ${{ github.head_ref }}
 
-      - uses: contractual-dev/contractual@v1
+      - uses: codotech/contractual-action@v0
         with:
           mode: pr-check
           github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -132,7 +132,7 @@ jobs:
 
 ```yaml
 # .github/workflows/contractual-inventory-pr.yml
-name: Contractual PR Check — Inventory
+name: Contractual PR Check - Inventory
 
 on:
   pull_request:
@@ -157,7 +157,7 @@ jobs:
           fetch-depth: 0
           ref: ${{ github.head_ref }}
 
-      - uses: contractual-dev/contractual@v1
+      - uses: codotech/contractual-action@v0
         with:
           mode: pr-check
           github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -168,7 +168,7 @@ jobs:
 
 ```yaml
 # .github/workflows/contractual-orders-release.yml
-name: Contractual Release — Orders
+name: Contractual Release - Orders
 
 on:
   push:
@@ -189,17 +189,17 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: contractual-dev/contractual@v1
+      - uses: codotech/contractual-action@v0
         with:
           mode: release
           github-token: ${{ secrets.GITHUB_TOKEN }}
           config-path: services/orders/contractual.yaml
-          version-pr-title: "Version Contracts — Orders"
+          version-pr-title: "Version Contracts - Orders"
           version-pr-branch: "contractual/version-orders"
 ```
 
 <Aside type="tip">
-Use distinct `version-pr-branch` values per service (for example, `contractual/version-orders` and `contractual/version-inventory`). If two services bump versions simultaneously, they need separate branches to avoid conflicts.
+Use distinct `version-pr-branch` values per service (for example, `contractual/version-orders` and `contractual/version-inventory`). If two services bump versions simultaneously, separate branches are required to avoid conflicts.
 </Aside>
 
 ## Shared vs isolated versioning
@@ -208,11 +208,11 @@ Use distinct `version-pr-branch` values per service (for example, `contractual/v
 
 Each service has its own `.contractual/` directory. Versions are completely independent. `orders-api` can be at `3.1.0` while `inventory-api` is at `1.0.0`.
 
-This is the setup shown above — one `contractual.yaml` per service, one `.contractual/` per service.
+This is the setup shown above, one `contractual.yaml` per service and one `.contractual/` per service.
 
 ### Shared versioning
 
-All contracts share one `contractual.yaml` at the repo root and one `.contractual/` directory. All contracts are versioned together — a change to any one of them produces a single Version Contracts PR that bumps all affected contracts.
+All contracts share one `contractual.yaml` at the repo root and one `.contractual/` directory. All contracts are versioned together. A change to any one of them produces a single Version Contracts PR that bumps all affected contracts.
 
 ```yaml
 # contractual.yaml (at repo root)
@@ -221,15 +221,15 @@ All contracts share one `contractual.yaml` at the repo root and one `.contractua
 contracts:
   - name: orders-api
     type: openapi
-    spec: ./services/orders/specs/orders.openapi.yaml
+    path: ./services/orders/specs/orders.openapi.yaml
 
   - name: inventory-api
     type: openapi
-    spec: ./services/inventory/specs/inventory.openapi.yaml
+    path: ./services/inventory/specs/inventory.openapi.yaml
 
   - name: inventory-events
     type: json-schema
-    spec: ./services/inventory/schemas/inventory-event.schema.json
+    path: ./services/inventory/schemas/inventory-event.schema.json
 ```
 
 Use shared versioning when contracts are tightly coupled and consumers expect them to be released as a bundle.
@@ -294,7 +294,7 @@ jobs:
 
       - name: Run Contractual PR check
         if: steps.changed.outputs.any_changed == 'true'
-        uses: contractual-dev/contractual@v1
+        uses: codotech/contractual-action@v0
         with:
           mode: pr-check
           github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -307,6 +307,6 @@ The matrix approach requires a third-party action like `tj-actions/changed-files
 
 ## Next steps
 
-- [GitHub Action Setup](/guides/github-action) — complete Action input reference including `config-path`
-- [Configuration](/guides/configuration) — `contractual.yaml` field reference
-- [Managing Versions](/guides/versioning) — how the `.contractual/` directory works per service
+- [GitHub Action Setup](/github-action/setup): Complete Action setup guide
+- [Configuration](/reference/configuration): `contractual.yaml` field reference
+- [Versioning](/versioning/overview): How the `.contractual/` directory works per service

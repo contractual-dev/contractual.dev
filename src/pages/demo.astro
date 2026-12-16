@@ -1,0 +1,1099 @@
+---
+// Demo page - Terminal component catalog
+---
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Terminal Component Catalog</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="demo-root">
+    <header class="demo-header">
+      <h1>Code Snippet Catalog</h1>
+      <p class="subtitle">All code blocks from the documentation - terminals, configs, schemas, workflows</p>
+    </header>
+
+    <nav class="toc">
+      <span class="toc-label">Terminal</span>
+      <a href="#cli-reference">CLI Reference (6)</a>
+      <a href="#linting">Linting (2)</a>
+      <a href="#breaking">Breaking (3)</a>
+      <a href="#versioning">Versioning (5)</a>
+      <span class="toc-label">Files</span>
+      <a href="#config">Config (YAML)</a>
+      <a href="#schema">Schema (JSON)</a>
+      <a href="#changeset">Changeset (MD)</a>
+      <a href="#workflow">GitHub Action</a>
+    </nav>
+
+    <!-- CLI Reference Section -->
+    <section id="cli-reference">
+      <h2>CLI Reference</h2>
+      <p class="section-desc">Core command outputs from <code>reference/cli.mdx</code></p>
+
+      <div class="terminal-card">
+        <div class="card-header">
+          <span class="card-title">1. contractual init</span>
+          <span class="card-source">reference/cli.mdx</span>
+        </div>
+        <p class="card-desc">Project initialization - scans for specs and creates config</p>
+        <div class="terminal-sim">
+          <div class="terminal-bar">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+            <span class="terminal-title">terminal</span>
+          </div>
+          <pre class="terminal-body"><span class="prompt">$</span> contractual init
+
+Scanning for contract specs...
+
+  Detected specs
+  <span class="success">✔</span>  openapi      api/openapi.yaml
+  <span class="success">✔</span>  json-schema  schemas/user.schema.json
+
+Created contractual.yaml
+Created .contractual/
+Wrote snapshots for 2 contract(s)</pre>
+        </div>
+      </div>
+
+      <div class="terminal-card">
+        <div class="card-header">
+          <span class="card-title">2. contractual lint</span>
+          <span class="card-source">reference/cli.mdx</span>
+        </div>
+        <p class="card-desc">Spec validation - shows errors and passes</p>
+        <div class="terminal-sim">
+          <div class="terminal-bar">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+            <span class="terminal-title">terminal</span>
+          </div>
+          <pre class="terminal-body"><span class="prompt">$</span> contractual lint
+
+Linting contracts...
+
+  payments-api  (openapi)
+  <span class="error">✖</span>  <span class="error">[error]</span>  oas3-api-servers  No servers defined  api/openapi.yaml:1
+  <span class="success">✔</span>  user-schema  (json-schema)  No violations
+
+1 contract(s) passed, 1 contract(s) have errors.</pre>
+        </div>
+      </div>
+
+      <div class="terminal-card">
+        <div class="card-header">
+          <span class="card-title">3. contractual breaking</span>
+          <span class="card-source">reference/cli.mdx</span>
+        </div>
+        <p class="card-desc">Breaking change detection - compares against snapshots</p>
+        <div class="terminal-sim">
+          <div class="terminal-bar">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+            <span class="terminal-title">terminal</span>
+          </div>
+          <pre class="terminal-body"><span class="prompt">$</span> contractual breaking
+
+Comparing contracts against last snapshot...
+
+  payments-api  (openapi)
+  <span class="error">✖</span>  <span class="breaking">[breaking]</span>      DELETE /v1/charges/&#123;id&#125;  Endpoint removed
+  <span class="success">✔</span>  <span class="minor">[non-breaking]</span>  GET /v1/charges          Response field <span class="code">`metadata`</span> added
+
+  user-schema  (json-schema)
+  <span class="success">✔</span>  No changes detected.
+
+1 breaking change(s) found.</pre>
+        </div>
+      </div>
+
+      <div class="terminal-card">
+        <div class="card-header">
+          <span class="card-title">4. contractual changeset</span>
+          <span class="card-source">reference/cli.mdx</span>
+        </div>
+        <p class="card-desc">Interactive changeset creation with prompts</p>
+        <div class="terminal-sim">
+          <div class="terminal-bar">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+            <span class="terminal-title">terminal</span>
+          </div>
+          <pre class="terminal-body"><span class="prompt">$</span> contractual changeset
+
+Detected changes in payments-api (openapi):
+  <span class="error">✖</span>  <span class="breaking">[breaking]</span>      DELETE /v1/charges/&#123;id&#125;  Endpoint removed
+
+<span class="prompt">?</span> Bump type for payments-api: (major)
+<span class="prompt">?</span> Summary: Remove deprecated endpoint
+
+Wrote .contractual/changesets/fuzzy-lion-dances.md</pre>
+        </div>
+      </div>
+
+      <div class="terminal-card">
+        <div class="card-header">
+          <span class="card-title">5. contractual version</span>
+          <span class="card-source">reference/cli.mdx</span>
+        </div>
+        <p class="card-desc">Consume changesets and bump versions</p>
+        <div class="terminal-sim">
+          <div class="terminal-bar">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+            <span class="terminal-title">terminal</span>
+          </div>
+          <pre class="terminal-body"><span class="prompt">$</span> contractual version
+
+Reading changesets...
+  fuzzy-lion-dances.md   →  payments-api  major
+
+Resolved bump types:
+  payments-api   1.4.2  →  <span class="breaking">2.0.0</span>  (major)
+
+Snapshotting specs...
+  <span class="success">✔</span>  .contractual/snapshots/payments-api@2.0.0.yaml
+
+Updated .contractual/versions.json
+Updated CHANGELOG.md
+Deleted 1 changeset file(s)
+
+Done. Commit these changes to complete the release.</pre>
+        </div>
+      </div>
+
+      <div class="terminal-card">
+        <div class="card-header">
+          <span class="card-title">6. contractual status</span>
+          <span class="card-source">reference/cli.mdx</span>
+        </div>
+        <p class="card-desc">Show current versions and pending changesets</p>
+        <div class="terminal-sim">
+          <div class="terminal-bar">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+            <span class="terminal-title">terminal</span>
+          </div>
+          <pre class="terminal-body"><span class="prompt">$</span> contractual status
+
+Contract Versions
+─────────────────────────────────────────────────────
+  payments-api   v1.4.2  →  <span class="breaking">v2.0.0</span>  (major pending)
+  user-schema    v0.9.1  <span class="success">✔</span>  up to date
+
+Pending changesets (1):
+  fuzzy-lion-dances.md
+    contracts: payments-api  bump: major
+
+Run <span class="code">`contractual version`</span> to apply these changesets.</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Linting Section -->
+    <section id="linting">
+      <h2>Linting</h2>
+      <p class="section-desc">Lint command outputs from <code>linting/usage.mdx</code></p>
+
+      <div class="terminal-card">
+        <div class="card-header">
+          <span class="card-title">7. Lint all contracts</span>
+          <span class="card-source">linting/usage.mdx</span>
+        </div>
+        <p class="card-desc">Full lint run across all registered contracts</p>
+        <div class="terminal-sim">
+          <div class="terminal-bar">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+            <span class="terminal-title">terminal</span>
+          </div>
+          <pre class="terminal-body"><span class="prompt">$</span> contractual lint
+
+Linting contracts...
+
+  payments-api  (openapi)
+  <span class="error">✖</span>  <span class="error">[error]</span>  oas3-api-servers  No servers defined  api/openapi.yaml:1
+  <span class="success">✔</span>  user-schema  (json-schema)  No violations
+
+1 contract(s) passed, 1 contract(s) have errors.</pre>
+        </div>
+      </div>
+
+      <div class="terminal-card">
+        <div class="card-header">
+          <span class="card-title">8. Lint single contract</span>
+          <span class="card-source">linting/usage.mdx</span>
+        </div>
+        <p class="card-desc">Target a specific contract with --contract flag</p>
+        <div class="terminal-sim">
+          <div class="terminal-bar">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+            <span class="terminal-title">terminal</span>
+          </div>
+          <pre class="terminal-body"><span class="prompt">$</span> contractual lint --contract payments-api
+
+Linting payments-api...
+
+  <span class="error">✖</span>  <span class="error">[error]</span>  oas3-api-servers  No servers defined  api/openapi.yaml:1
+  <span class="error">✖</span>  <span class="warn">[warn]</span>   operation-tags    Operation "GET /charges" has no tags  api/openapi.yaml:42
+
+2 violation(s) found (1 error, 1 warning).</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Breaking Section -->
+    <section id="breaking">
+      <h2>Breaking Change Detection</h2>
+      <p class="section-desc">Breaking command outputs from <code>breaking/usage.mdx</code></p>
+
+      <div class="terminal-card">
+        <div class="card-header">
+          <span class="card-title">9. Check all contracts</span>
+          <span class="card-source">breaking/usage.mdx</span>
+        </div>
+        <p class="card-desc">Detect breaking changes across all contracts</p>
+        <div class="terminal-sim">
+          <div class="terminal-bar">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+            <span class="terminal-title">terminal</span>
+          </div>
+          <pre class="terminal-body"><span class="prompt">$</span> contractual breaking
+
+Comparing contracts against last snapshot...
+
+  payments-api  (openapi)
+  <span class="error">✖</span>  <span class="breaking">[breaking]</span>      DELETE /v1/charges/&#123;id&#125;  Endpoint removed
+  <span class="error">✖</span>  <span class="breaking">[breaking]</span>      GET /v1/charges          Response field <span class="code">`currency`</span> removed
+  <span class="success">✔</span>  <span class="minor">[non-breaking]</span>  GET /v1/charges          Response field <span class="code">`metadata`</span> added
+
+  user-schema  (json-schema)
+  <span class="success">✔</span>  No changes detected.
+
+2 breaking change(s) found across 1 contract(s).</pre>
+        </div>
+      </div>
+
+      <div class="terminal-card">
+        <div class="card-header">
+          <span class="card-title">10. Check single contract</span>
+          <span class="card-source">breaking/usage.mdx</span>
+        </div>
+        <p class="card-desc">Target specific contract for breaking check</p>
+        <div class="terminal-sim">
+          <div class="terminal-bar">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+            <span class="terminal-title">terminal</span>
+          </div>
+          <pre class="terminal-body"><span class="prompt">$</span> contractual breaking --contract payments-api
+
+Comparing payments-api against last snapshot...
+
+  <span class="error">✖</span>  <span class="breaking">[breaking]</span>      DELETE /v1/charges/&#123;id&#125;  Endpoint removed
+  <span class="error">✖</span>  <span class="breaking">[breaking]</span>      GET /v1/charges          Response field <span class="code">`currency`</span> removed
+  <span class="success">✔</span>  <span class="minor">[non-breaking]</span>  GET /v1/charges          Response field <span class="code">`metadata`</span> added
+
+2 breaking change(s) found.</pre>
+        </div>
+      </div>
+
+      <div class="terminal-card">
+        <div class="card-header">
+          <span class="card-title">11. Compare against specific base</span>
+          <span class="card-source">breaking/usage.mdx</span>
+        </div>
+        <p class="card-desc">Use --base to compare against a tagged version</p>
+        <div class="terminal-sim">
+          <div class="terminal-bar">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+            <span class="terminal-title">terminal</span>
+          </div>
+          <pre class="terminal-body"><span class="prompt">$</span> contractual breaking --base v1.2.0
+
+Comparing contracts against snapshot v1.2.0...
+
+  payments-api  (openapi)
+  <span class="error">✖</span>  <span class="breaking">[breaking]</span>  GET /v1/charges  Response field <span class="code">`currency`</span> removed
+
+1 breaking change(s) found.</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Versioning Section -->
+    <section id="versioning">
+      <h2>Versioning</h2>
+      <p class="section-desc">Changeset and version outputs from <code>versioning/usage.mdx</code></p>
+
+      <div class="terminal-card">
+        <div class="card-header">
+          <span class="card-title">12. Interactive changeset</span>
+          <span class="card-source">versioning/usage.mdx</span>
+        </div>
+        <p class="card-desc">Create changeset with interactive prompts</p>
+        <div class="terminal-sim">
+          <div class="terminal-bar">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+            <span class="terminal-title">terminal</span>
+          </div>
+          <pre class="terminal-body"><span class="prompt">$</span> contractual changeset
+
+Detected changes in payments-api (openapi):
+  <span class="error">✖</span>  <span class="breaking">[breaking]</span>      DELETE /v1/charges/&#123;id&#125;  Endpoint removed
+  <span class="success">✔</span>  <span class="minor">[non-breaking]</span>  GET /v1/charges          Response field <span class="code">`metadata`</span> added
+
+<span class="prompt">?</span> Bump type for payments-api: (major)
+<span class="prompt">?</span> Summary: Remove deprecated DELETE /v1/charges/&#123;id&#125; endpoint and add metadata field
+
+Wrote .contractual/changesets/fuzzy-lion-dances.md</pre>
+        </div>
+      </div>
+
+      <div class="terminal-card">
+        <div class="card-header">
+          <span class="card-title">13. Non-interactive changeset (CI)</span>
+          <span class="card-source">versioning/usage.mdx</span>
+        </div>
+        <p class="card-desc">Auto-generate changeset without prompts for CI</p>
+        <div class="terminal-sim">
+          <div class="terminal-bar">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+            <span class="terminal-title">terminal</span>
+          </div>
+          <pre class="terminal-body"><span class="prompt">$</span> contractual changeset --no-interactive
+
+Auto-generating changeset for detected changes...
+
+  payments-api: major bump detected (breaking changes found)
+
+Wrote .contractual/changesets/silver-hawk-runs.md</pre>
+        </div>
+      </div>
+
+      <div class="terminal-card">
+        <div class="card-header">
+          <span class="card-title">14. Empty changeset</span>
+          <span class="card-source">versioning/usage.mdx</span>
+        </div>
+        <p class="card-desc">Create changelog-only changeset with no spec changes</p>
+        <div class="terminal-sim">
+          <div class="terminal-bar">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+            <span class="terminal-title">terminal</span>
+          </div>
+          <pre class="terminal-body"><span class="prompt">$</span> contractual changeset --empty
+
+<span class="prompt">?</span> Bump type: (patch)
+<span class="prompt">?</span> Summary: Update changelog with maintainer notes
+
+Wrote .contractual/changesets/brave-wolf-leaps.md</pre>
+        </div>
+      </div>
+
+      <div class="terminal-card">
+        <div class="card-header">
+          <span class="card-title">15. Apply changesets (version)</span>
+          <span class="card-source">versioning/usage.mdx</span>
+        </div>
+        <p class="card-desc">Consume all pending changesets and bump versions</p>
+        <div class="terminal-sim">
+          <div class="terminal-bar">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+            <span class="terminal-title">terminal</span>
+          </div>
+          <pre class="terminal-body"><span class="prompt">$</span> contractual version
+
+Reading changesets...
+  fuzzy-lion-dances.md   →  payments-api  major
+  silver-hawk-runs.md    →  user-schema   minor
+
+Resolved bump types:
+  payments-api   1.4.2  →  <span class="breaking">2.0.0</span>  (major)
+  user-schema    0.9.1  →  <span class="minor">0.10.0</span> (minor)
+
+Snapshotting specs...
+  <span class="success">✔</span>  .contractual/snapshots/payments-api@2.0.0.yaml
+  <span class="success">✔</span>  .contractual/snapshots/user-schema@0.10.0.json
+
+Updated .contractual/versions.json
+Updated CHANGELOG.md
+Deleted 2 changeset file(s)
+
+Done. Commit these changes to complete the release.</pre>
+        </div>
+      </div>
+
+      <div class="terminal-card">
+        <div class="card-header">
+          <span class="card-title">16. Dry run preview</span>
+          <span class="card-source">versioning/usage.mdx</span>
+        </div>
+        <p class="card-desc">Preview version changes without writing files</p>
+        <div class="terminal-sim">
+          <div class="terminal-bar">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+            <span class="terminal-title">terminal</span>
+          </div>
+          <pre class="terminal-body"><span class="prompt">$</span> contractual version --dry-run
+
+<span class="muted">[dry-run]</span> Reading changesets...
+  fuzzy-lion-dances.md   →  payments-api  major
+  silver-hawk-runs.md    →  user-schema   minor
+
+<span class="muted">[dry-run]</span> Resolved bump types:
+  payments-api   1.4.2  →  <span class="breaking">2.0.0</span>  (major)
+  user-schema    0.9.1  →  <span class="minor">0.10.0</span> (minor)
+
+<span class="muted">[dry-run]</span> No files were written.</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Config Files Section -->
+    <section id="config">
+      <h2>Config Files (YAML)</h2>
+      <p class="section-desc">Configuration snippets from <code>reference/configuration.mdx</code></p>
+
+      <div class="file-card">
+        <div class="card-header">
+          <span class="card-title">contractual.yaml - Basic</span>
+          <span class="card-source">reference/configuration.mdx</span>
+        </div>
+        <p class="card-desc">Minimal config with two contracts registered</p>
+        <div class="file-sim">
+          <div class="file-bar">
+            <svg class="file-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm-1 2l5 5h-5V4zM6 20V4h6v6h6v10H6z"/></svg>
+            <span class="file-name">contractual.yaml</span>
+          </div>
+          <pre class="file-body"><span class="yaml-comment"># yaml-language-server: $schema=https://contractual.dev/schema.json</span>
+
+<span class="yaml-key">contracts</span>:
+  - <span class="yaml-key">name</span>: <span class="yaml-string">orders-api</span>
+    <span class="yaml-key">type</span>: <span class="yaml-string">openapi</span>
+    <span class="yaml-key">path</span>: <span class="yaml-string">./specs/orders.openapi.yaml</span>
+
+  - <span class="yaml-key">name</span>: <span class="yaml-string">order-schema</span>
+    <span class="yaml-key">type</span>: <span class="yaml-string">json-schema</span>
+    <span class="yaml-key">path</span>: <span class="yaml-string">./schemas/order.schema.json</span></pre>
+        </div>
+      </div>
+
+      <div class="file-card">
+        <div class="card-header">
+          <span class="card-title">contractual.yaml - Full</span>
+          <span class="card-source">reference/configuration.mdx</span>
+        </div>
+        <p class="card-desc">Full config with custom linter, differ, and code generator</p>
+        <div class="file-sim">
+          <div class="file-bar">
+            <svg class="file-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm-1 2l5 5h-5V4zM6 20V4h6v6h6v10H6z"/></svg>
+            <span class="file-name">contractual.yaml</span>
+          </div>
+          <pre class="file-body"><span class="yaml-key">contracts</span>:
+  - <span class="yaml-key">name</span>: <span class="yaml-string">orders-api</span>
+    <span class="yaml-key">type</span>: <span class="yaml-string">openapi</span>
+    <span class="yaml-key">path</span>: <span class="yaml-string">./specs/orders.openapi.yaml</span>
+    <span class="yaml-key">lint</span>: <span class="yaml-string">"spectral lint &#123;spec&#125; --format json"</span>
+    <span class="yaml-key">breaking</span>: <span class="yaml-string">"oasdiff breaking &#123;old&#125; &#123;new&#125; --format json"</span>
+    <span class="yaml-key">outputs</span>:
+      - <span class="yaml-key">name</span>: <span class="yaml-string">typescript-client</span>
+        <span class="yaml-key">command</span>: <span class="yaml-string">"orval --input &#123;spec&#125; --output ./src/generated"</span>
+
+<span class="yaml-key">publish</span>:
+  <span class="yaml-key">commit</span>: <span class="yaml-bool">true</span>
+  <span class="yaml-key">tag</span>: <span class="yaml-bool">true</span>
+  <span class="yaml-key">release</span>: <span class="yaml-bool">true</span></pre>
+        </div>
+      </div>
+
+      <div class="file-card">
+        <div class="card-header">
+          <span class="card-title">Disable lint/breaking</span>
+          <span class="card-source">reference/configuration.mdx</span>
+        </div>
+        <p class="card-desc">Opt out of specific checks per contract</p>
+        <div class="file-sim">
+          <div class="file-bar">
+            <svg class="file-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm-1 2l5 5h-5V4zM6 20V4h6v6h6v10H6z"/></svg>
+            <span class="file-name">contractual.yaml</span>
+          </div>
+          <pre class="file-body"><span class="yaml-key">contracts</span>:
+  - <span class="yaml-key">name</span>: <span class="yaml-string">internal-config</span>
+    <span class="yaml-key">type</span>: <span class="yaml-string">json-schema</span>
+    <span class="yaml-key">path</span>: <span class="yaml-string">./config/internal.schema.json</span>
+    <span class="yaml-key">lint</span>: <span class="yaml-bool">false</span>      <span class="yaml-comment"># Skip linting</span>
+    <span class="yaml-key">breaking</span>: <span class="yaml-bool">false</span>  <span class="yaml-comment"># Skip breaking detection</span></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Schema Files Section -->
+    <section id="schema">
+      <h2>Schema Files (JSON)</h2>
+      <p class="section-desc">JSON Schema examples from <code>getting-started/quickstart.mdx</code> and <code>recipes/</code></p>
+
+      <div class="file-card">
+        <div class="card-header">
+          <span class="card-title">order.schema.json</span>
+          <span class="card-source">getting-started/quickstart.mdx</span>
+        </div>
+        <p class="card-desc">Sample order schema used in quickstart tutorial</p>
+        <div class="file-sim">
+          <div class="file-bar">
+            <svg class="file-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm-1 2l5 5h-5V4zM6 20V4h6v6h6v10H6z"/></svg>
+            <span class="file-name">order.schema.json</span>
+          </div>
+          <pre class="file-body">&#123;
+  <span class="json-key">"$schema"</span>: <span class="json-string">"http://json-schema.org/draft-07/schema#"</span>,
+  <span class="json-key">"$id"</span>: <span class="json-string">"https://example.com/order.schema.json"</span>,
+  <span class="json-key">"title"</span>: <span class="json-string">"Order"</span>,
+  <span class="json-key">"type"</span>: <span class="json-string">"object"</span>,
+  <span class="json-key">"required"</span>: [<span class="json-string">"id"</span>, <span class="json-string">"status"</span>, <span class="json-string">"amount"</span>],
+  <span class="json-key">"properties"</span>: &#123;
+    <span class="json-key">"id"</span>: &#123; <span class="json-key">"type"</span>: <span class="json-string">"string"</span> &#125;,
+    <span class="json-key">"status"</span>: &#123; <span class="json-key">"type"</span>: <span class="json-string">"string"</span> &#125;,
+    <span class="json-key">"amount"</span>: &#123; <span class="json-key">"type"</span>: <span class="json-string">"number"</span> &#125;
+  &#125;
+&#125;</pre>
+        </div>
+      </div>
+
+      <div class="file-card">
+        <div class="card-header">
+          <span class="card-title">order-created.schema.json</span>
+          <span class="card-source">recipes/json-schema-events.mdx</span>
+        </div>
+        <p class="card-desc">Event schema for Kafka/SNS topic</p>
+        <div class="file-sim">
+          <div class="file-bar">
+            <svg class="file-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm-1 2l5 5h-5V4zM6 20V4h6v6h6v10H6z"/></svg>
+            <span class="file-name">order-created.schema.json</span>
+          </div>
+          <pre class="file-body">&#123;
+  <span class="json-key">"$schema"</span>: <span class="json-string">"http://json-schema.org/draft-07/schema#"</span>,
+  <span class="json-key">"title"</span>: <span class="json-string">"OrderCreated"</span>,
+  <span class="json-key">"description"</span>: <span class="json-string">"Published when an order is placed."</span>,
+  <span class="json-key">"type"</span>: <span class="json-string">"object"</span>,
+  <span class="json-key">"required"</span>: [<span class="json-string">"orderId"</span>, <span class="json-string">"customerId"</span>, <span class="json-string">"totalAmount"</span>],
+  <span class="json-key">"additionalProperties"</span>: <span class="json-bool">false</span>,
+  <span class="json-key">"properties"</span>: &#123;
+    <span class="json-key">"orderId"</span>: &#123; <span class="json-key">"type"</span>: <span class="json-string">"string"</span> &#125;,
+    <span class="json-key">"customerId"</span>: &#123; <span class="json-key">"type"</span>: <span class="json-string">"string"</span> &#125;,
+    <span class="json-key">"totalAmount"</span>: &#123; <span class="json-key">"type"</span>: <span class="json-string">"number"</span> &#125;
+  &#125;
+&#125;</pre>
+        </div>
+      </div>
+
+      <div class="file-card">
+        <div class="card-header">
+          <span class="card-title">VS Code settings.json</span>
+          <span class="card-source">reference/configuration.mdx</span>
+        </div>
+        <p class="card-desc">Enable YAML schema validation in VS Code</p>
+        <div class="file-sim">
+          <div class="file-bar">
+            <svg class="file-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm-1 2l5 5h-5V4zM6 20V4h6v6h6v10H6z"/></svg>
+            <span class="file-name">.vscode/settings.json</span>
+          </div>
+          <pre class="file-body">&#123;
+  <span class="json-key">"yaml.schemas"</span>: &#123;
+    <span class="json-string">"https://contractual.dev/schema.json"</span>: <span class="json-string">"contractual.yaml"</span>
+  &#125;
+&#125;</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Changeset Files Section -->
+    <section id="changeset">
+      <h2>Changeset Files (Markdown)</h2>
+      <p class="section-desc">Changeset format from <code>versioning/changeset-format.mdx</code></p>
+
+      <div class="file-card">
+        <div class="card-header">
+          <span class="card-title">fuzzy-lion-dances.md</span>
+          <span class="card-source">versioning/overview.mdx</span>
+        </div>
+        <p class="card-desc">Standard changeset with bump types and summary</p>
+        <div class="file-sim">
+          <div class="file-bar">
+            <svg class="file-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm-1 2l5 5h-5V4zM6 20V4h6v6h6v10H6z"/></svg>
+            <span class="file-name">.contractual/changesets/fuzzy-lion-dances.md</span>
+          </div>
+          <pre class="file-body"><span class="md-fence">---</span>
+<span class="md-key">"orders-api"</span>: <span class="md-major">major</span>
+<span class="md-key">"order-schema"</span>: <span class="md-minor">minor</span>
+<span class="md-fence">---</span>
+
+<span class="md-heading">## orders-api</span>
+
+Removed <span class="md-code">`internal_trace_id`</span> field from Order response.
+
+<span class="md-heading">## order-schema</span>
+
+Added optional <span class="md-code">`shipping_address`</span> field.</pre>
+        </div>
+      </div>
+
+      <div class="file-card">
+        <div class="card-header">
+          <span class="card-title">Override classification</span>
+          <span class="card-source">versioning/usage.mdx</span>
+        </div>
+        <p class="card-desc">Manually override auto-detected bump type</p>
+        <div class="file-sim">
+          <div class="file-bar">
+            <svg class="file-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm-1 2l5 5h-5V4zM6 20V4h6v6h6v10H6z"/></svg>
+            <span class="file-name">.contractual/changesets/brave-wolf-leaps.md</span>
+          </div>
+          <pre class="file-body"><span class="md-fence">---</span>
+<span class="md-key">"orders-api"</span>: <span class="md-patch">patch</span>  <span class="md-comment"># was: major; field removed but unused</span>
+<span class="md-fence">---</span>
+
+Removed the internal <span class="md-code">`internal_trace_id`</span> field from the
+Order response. This field was never documented and no
+external consumers reference it.</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- GitHub Action Section -->
+    <section id="workflow">
+      <h2>GitHub Action Workflows</h2>
+      <p class="section-desc">CI/CD workflow snippets from <code>github-action/</code></p>
+
+      <div class="file-card">
+        <div class="card-header">
+          <span class="card-title">PR Check workflow</span>
+          <span class="card-source">github-action/setup.mdx</span>
+        </div>
+        <p class="card-desc">Run lint + breaking checks on pull requests</p>
+        <div class="file-sim">
+          <div class="file-bar">
+            <svg class="file-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm-1 2l5 5h-5V4zM6 20V4h6v6h6v10H6z"/></svg>
+            <span class="file-name">.github/workflows/contracts.yml</span>
+          </div>
+          <pre class="file-body"><span class="yaml-key">name</span>: <span class="yaml-string">Contract Governance</span>
+
+<span class="yaml-key">on</span>:
+  <span class="yaml-key">pull_request</span>:
+    <span class="yaml-key">paths</span>:
+      - <span class="yaml-string">'specs/**'</span>
+      - <span class="yaml-string">'schemas/**'</span>
+
+<span class="yaml-key">jobs</span>:
+  <span class="yaml-key">check</span>:
+    <span class="yaml-key">runs-on</span>: <span class="yaml-string">ubuntu-latest</span>
+    <span class="yaml-key">steps</span>:
+      - <span class="yaml-key">uses</span>: <span class="yaml-string">actions/checkout@v4</span>
+        <span class="yaml-key">with</span>:
+          <span class="yaml-key">fetch-depth</span>: <span class="yaml-number">0</span>
+
+      - <span class="yaml-key">uses</span>: <span class="yaml-string">codotech/contractual-action@v0</span>
+        <span class="yaml-key">with</span>:
+          <span class="yaml-key">mode</span>: <span class="yaml-string">pr-check</span>
+          <span class="yaml-key">github-token</span>: <span class="yaml-var">$&#123;&#123; secrets.GITHUB_TOKEN &#125;&#125;</span></pre>
+        </div>
+      </div>
+
+      <div class="file-card">
+        <div class="card-header">
+          <span class="card-title">Release workflow</span>
+          <span class="card-source">github-action/release.mdx</span>
+        </div>
+        <p class="card-desc">Auto-version on merge to main</p>
+        <div class="file-sim">
+          <div class="file-bar">
+            <svg class="file-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm-1 2l5 5h-5V4zM6 20V4h6v6h6v10H6z"/></svg>
+            <span class="file-name">.github/workflows/release.yml</span>
+          </div>
+          <pre class="file-body"><span class="yaml-key">name</span>: <span class="yaml-string">Release Contracts</span>
+
+<span class="yaml-key">on</span>:
+  <span class="yaml-key">push</span>:
+    <span class="yaml-key">branches</span>: [<span class="yaml-string">main</span>]
+
+<span class="yaml-key">jobs</span>:
+  <span class="yaml-key">release</span>:
+    <span class="yaml-key">runs-on</span>: <span class="yaml-string">ubuntu-latest</span>
+    <span class="yaml-key">steps</span>:
+      - <span class="yaml-key">uses</span>: <span class="yaml-string">actions/checkout@v4</span>
+
+      - <span class="yaml-key">uses</span>: <span class="yaml-string">codotech/contractual-action@v0</span>
+        <span class="yaml-key">with</span>:
+          <span class="yaml-key">mode</span>: <span class="yaml-string">release</span>
+          <span class="yaml-key">github-token</span>: <span class="yaml-var">$&#123;&#123; secrets.GITHUB_TOKEN &#125;&#125;</span></pre>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <p>16 terminal + 9 file snippets &middot; <a href="/">Back to homepage</a></p>
+    </footer>
+  </div>
+
+  <style>
+    :root {
+      --ink: #f8fafc;
+      --ink-2: #e2e8f0;
+      --muted: #94a3b8;
+      --muted-2: #64748b;
+      --surface: #0a0f1e;
+      --surface-2: #111827;
+      --surface-3: #1e293b;
+      --border: rgba(255, 255, 255, 0.08);
+      --accent: #6366f1;
+      --accent-2: #a5b4fc;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+    }
+
+    .demo-root {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem;
+    }
+
+    .demo-header {
+      margin-bottom: 2rem;
+      padding-bottom: 2rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 {
+      font-size: 2rem;
+      margin: 0 0 0.5rem;
+      color: var(--ink);
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin: 0;
+      font-size: 1.1rem;
+    }
+
+    .toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 3rem;
+      padding: 1rem;
+      background: var(--surface-2);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .toc a {
+      color: var(--accent-2);
+      text-decoration: none;
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      transition: background 0.15s;
+    }
+
+    .toc a:hover {
+      background: rgba(99, 102, 241, 0.15);
+    }
+
+    section {
+      margin-bottom: 4rem;
+    }
+
+    h2 {
+      font-size: 1.5rem;
+      margin: 0 0 0.5rem;
+      color: var(--ink);
+    }
+
+    .section-desc {
+      color: var(--muted);
+      margin: 0 0 1.5rem;
+    }
+
+    .section-desc code {
+      font-family: var(--font-mono);
+      background: rgba(99, 102, 241, 0.15);
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      font-size: 0.85em;
+      color: var(--accent-2);
+    }
+
+    .terminal-card {
+      margin-bottom: 2rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 1.25rem;
+      background: rgba(255, 255, 255, 0.02);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .card-source {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--muted-2);
+      background: rgba(99, 102, 241, 0.1);
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+    }
+
+    .card-desc {
+      margin: 0;
+      padding: 0.75rem 1.25rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .terminal-sim {
+      background: #0d1117;
+    }
+
+    .terminal-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.6rem 1rem;
+      background: rgba(0, 0, 0, 0.3);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .dot.red { background: #ff5f57; }
+    .dot.yellow { background: #febc2e; }
+    .dot.green { background: #28c840; }
+
+    .terminal-title {
+      font-size: 0.7rem;
+      color: #475569;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .terminal-body {
+      margin: 0;
+      padding: 1rem 1.25rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.55;
+      color: var(--ink-2);
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .terminal-body .prompt {
+      color: #22c55e;
+    }
+
+    .terminal-body .success {
+      color: #4ade80;
+    }
+
+    .terminal-body .error {
+      color: #f87171;
+    }
+
+    .terminal-body .breaking {
+      color: #f87171;
+    }
+
+    .terminal-body .minor {
+      color: #fbbf24;
+    }
+
+    .terminal-body .warn {
+      color: #fbbf24;
+    }
+
+    .terminal-body .code {
+      color: var(--accent-2);
+    }
+
+    .terminal-body .muted {
+      color: #64748b;
+    }
+
+    /* TOC labels */
+    .toc-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted-2);
+      padding: 0.4rem 0.5rem;
+      font-weight: 600;
+    }
+
+    .toc-label:not(:first-child) {
+      margin-left: 0.5rem;
+      border-left: 1px solid var(--border);
+      padding-left: 1rem;
+    }
+
+    /* File cards */
+    .file-card {
+      margin-bottom: 2rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .file-sim {
+      background: #0d1117;
+    }
+
+    .file-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.6rem 1rem;
+      background: rgba(0, 0, 0, 0.3);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .file-bar .file-icon {
+      color: #fbbf24;
+      width: 14px;
+      height: 14px;
+    }
+
+    .file-bar .file-name {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .file-body {
+      margin: 0;
+      padding: 1rem 1.25rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.55;
+      color: var(--ink-2);
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    /* YAML syntax */
+    .yaml-comment { color: #6a737d; }
+    .yaml-key { color: #79c0ff; }
+    .yaml-string { color: #a5d6ff; }
+    .yaml-bool { color: #ff7b72; }
+    .yaml-number { color: #ffa657; }
+    .yaml-var { color: #ffa657; }
+
+    /* JSON syntax */
+    .json-key { color: #79c0ff; }
+    .json-string { color: #a5d6ff; }
+    .json-bool { color: #ff7b72; }
+    .json-number { color: #ffa657; }
+
+    /* Markdown syntax */
+    .md-fence { color: #6a737d; }
+    .md-key { color: #79c0ff; }
+    .md-major { color: #f87171; }
+    .md-minor { color: #fbbf24; }
+    .md-patch { color: #4ade80; }
+    .md-comment { color: #6a737d; }
+    .md-heading { color: #d2a8ff; font-weight: 600; }
+    .md-code { color: #a5b4fc; }
+
+    footer {
+      padding-top: 2rem;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      color: var(--muted);
+    }
+
+    footer a {
+      color: var(--accent-2);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 640px) {
+      .demo-root {
+        padding: 2rem 1rem;
+      }
+
+      h1 {
+        font-size: 1.5rem;
+      }
+
+      .terminal-body {
+        font-size: 0.72rem;
+        padding: 0.75rem 1rem;
+      }
+
+      .card-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+      }
+    }
+  </style>
+</body>
+</html>

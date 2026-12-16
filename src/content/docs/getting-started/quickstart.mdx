@@ -1,19 +1,19 @@
 ---
-title: "Quick Start: CLI"
-description: Go from zero to a working contractual breaking command in 5 minutes using the Contractual CLI.
+title: Quickstart
+description: Set up a working contractual breaking command in 5 minutes using the Contractual CLI.
 ---
 
 import { Aside, Steps, Tabs, TabItem, LinkCard } from '@astrojs/starlight/components';
 
-This guide takes you from a blank directory to a fully working Contractual setup with lint, breaking change detection, a versioned changeset, and a bumped contract version. Estimated time: 5 minutes.
+This guide sets up Contractual in a new directory with linting, breaking change detection, a versioned changeset, and a bumped contract version. Estimated time: 5 minutes.
 
 <Aside type="note">
-Make sure you have the CLI installed before starting. See [Installation](/getting-started/installation) if you haven't done that yet.
+Ensure the CLI is installed before starting. See [Installation](/getting-started/installation) if it is not installed.
 </Aside>
 
 ## Step 1: Create a spec file
 
-Create a directory for your project and add a JSON Schema file. This is the contract Contractual will manage.
+Create a project directory and add a JSON Schema file. This is the contract Contractual will manage.
 
 ```bash
 mkdir my-project && cd my-project
@@ -59,7 +59,7 @@ mkdir schemas
 
 ## Step 2: Initialize Contractual
 
-Run `contractual init` from the root of your project. It scans for recognizable spec files and scaffolds the configuration.
+Run `contractual init` from the repository root. It scans for recognizable spec files and scaffolds the configuration.
 
 ```bash
 contractual init
@@ -79,31 +79,31 @@ Scaffolding .contractual/         done
   .contractual/changesets/  pending changesets will live here
   .contractual/versions.json
 
-Run `contractual lint` to validate your contracts.
+Run `contractual lint` to validate contracts.
 ```
 
-This creates two things:
+This creates two items:
 
-- `contractual.yaml` — your configuration file
-- `.contractual/` — the state directory that tracks versions, snapshots, and pending changesets
+- `contractual.yaml`: configuration file
+- `.contractual/`: state directory that tracks versions, snapshots, and pending changesets
 
-Open `contractual.yaml` to see what was generated:
+Open `contractual.yaml` to view the generated configuration:
 
 ```yaml
 # yaml-language-server: $schema=https://contractual.dev/schema.json
 contracts:
   - name: order-schema
     type: json-schema
-    spec: schemas/order.schema.json
+    path: schemas/order.schema.json
 ```
 
 <Aside type="tip">
-Add `.contractual/changesets/` to `.gitignore` if you don't want auto-generated changesets committed to your repository. Add `.contractual/snapshots/` and `.contractual/versions.json` to version control — they are the source of truth for your contract history.
+Add `.contractual/changesets/` to `.gitignore` if auto-generated changesets should not be committed. Add `.contractual/snapshots/` and `.contractual/versions.json` to version control; they are the source of truth for contract history.
 </Aside>
 
 ## Step 3: Run lint
 
-Validate your contract against the JSON Schema meta-schema.
+Validate the contract against the JSON Schema meta-schema.
 
 ```bash
 contractual lint
@@ -119,11 +119,11 @@ Linting contracts...
 All contracts passed lint.
 ```
 
-If your schema has structural problems — unknown keywords, invalid types, malformed `$ref` — lint will report them here before you ever run a diff.
+If the schema has structural problems such as unknown keywords, invalid types, or malformed `$ref`, lint reports them here before any diff runs.
 
 ## Step 4: Make a breaking change
 
-Edit `schemas/order.schema.json` to change the type of the `amount` field from `string` to `number`. This simulates the kind of accidental breaking change Contractual is designed to catch.
+Edit `schemas/order.schema.json` to change the type of the `amount` field from `string` to `number`. This simulates an accidental breaking change that Contractual is designed to catch.
 
 Find this section:
 
@@ -166,10 +166,10 @@ Checking for breaking changes...
 Exit code: 1
 ```
 
-Contractual compares the current schema against the snapshot it saved during `init` (the baseline). It classifies the type change from `string` to `number` as breaking because existing consumers that expect a string value will now fail validation.
+Contractual compares the current schema against the snapshot saved during `init` (the baseline). It classifies the type change from `string` to `number` as breaking because existing consumers that expect a string value now fail validation.
 
 <Aside type="caution">
-`contractual breaking` exits with code `1` when breaking changes are detected. This means it will fail a CI step by default, which is exactly what you want for a required PR check.
+`contractual breaking` exits with code `1` when breaking changes are detected. This means it fails a CI step by default, which is appropriate for a required PR check.
 </Aside>
 
 ## Step 6: Create a changeset
@@ -192,7 +192,7 @@ Created .contractual/changesets/lucky-tiger-runs.md
 Review and edit the changeset before committing it.
 ```
 
-Open `.contractual/changesets/lucky-tiger-runs.md` to see what was created:
+Open `.contractual/changesets/lucky-tiger-runs.md` to view the generated changeset:
 
 ```md
 ---
@@ -204,15 +204,15 @@ Changed type of `amount` field from `string` to `number`.
 Consumers that pass string values for `amount` must be updated to pass numeric values instead.
 ```
 
-The frontmatter declares the bump level (`major`) per contract. The body is the human-readable description that will appear in the CHANGELOG. You can edit both before committing.
+The frontmatter declares the bump level (`major`) per contract. The body is the human-readable description that appears in the CHANGELOG. Both can be edited before committing.
 
 <Aside type="note">
-Without `--no-interactive`, `contractual changeset` opens an interactive prompt where you can confirm or override the auto-detected bump level and write your own description. Use `--no-interactive` in CI.
+Without `--no-interactive`, `contractual changeset` opens an interactive prompt to confirm or override the auto-detected bump level and write a description. Use `--no-interactive` in CI.
 </Aside>
 
 ## Step 7: Bump the version
 
-Once you're satisfied with the changeset, run `contractual version` to consume it.
+Once the changeset is ready, run `contractual version` to consume it.
 
 ```bash
 contractual version
@@ -241,12 +241,14 @@ Contractual has:
 3. Deleted the consumed changeset file
 4. Appended an entry to `schemas/CHANGELOG.md`
 
+For OpenAPI, AsyncAPI, and ODCS contracts, `contractual version` also writes the new version number into the spec file itself (for example, `info.version` in an OpenAPI document). JSON Schema has no standard version field, so this step is skipped here.
+
 Check `schemas/CHANGELOG.md`:
 
 ```md
 # Changelog
 
-## 1.0.0 — 2026-02-17
+## 1.0.0 - 2026-02-17
 
 ### Breaking Changes
 
@@ -254,24 +256,24 @@ Check `schemas/CHANGELOG.md`:
   Consumers that pass string values for `amount` must be updated to pass numeric values instead.
 ```
 
-That is the full CLI workflow. You now have a versioned contract with an auditable history.
+That is the full CLI workflow. The result is a versioned contract with an auditable history.
 
 ## Next steps
 
 <LinkCard
-  title="Quick Start: GitHub Action"
-  description="Add breaking change detection to every pull request in 5 minutes."
-  href="/getting-started/quickstart-action"
+  title="GitHub Action"
+  description="Add breaking change detection to every pull request."
+  href="/github-action/setup"
+/>
+
+<LinkCard
+  title="Breaking Change Detection"
+  description="Understand how the structural differ works."
+  href="/breaking/overview"
 />
 
 <LinkCard
   title="Configuration"
-  description="Add multiple contracts, custom linters, OpenAPI support, and more."
-  href="/guides/configuration"
-/>
-
-<LinkCard
-  title="Managing Versions"
-  description="Deep dive into the .contractual/ directory, snapshots, and the full versioning lifecycle."
-  href="/guides/versioning"
+  description="Set up contractual.yaml for the project."
+  href="/reference/configuration"
 />

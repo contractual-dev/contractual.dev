@@ -1,0 +1,86 @@
+---
+interface Props {
+  command: string;
+  output: string;
+  title?: string;
+}
+
+const { command, output, title = 'terminal' } = Astro.props;
+---
+
+<div class="terminal-sim">
+  <div class="terminal-bar">
+    <span class="dot red"></span>
+    <span class="dot yellow"></span>
+    <span class="dot green"></span>
+    <span class="terminal-title">{title}</span>
+  </div>
+  <pre class="terminal-body"><span class="prompt">$</span> {command}
+
+<Fragment set:html={output} /></pre>
+</div>
+
+<style>
+  .terminal-sim {
+    background: #0d1117;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    overflow: hidden;
+    margin: 1rem 0;
+  }
+
+  .terminal-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.6rem 1rem;
+    background: rgba(0, 0, 0, 0.3);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  .dot.red { background: #ff5f57; }
+  .dot.yellow { background: #febc2e; }
+  .dot.green { background: #28c840; }
+
+  .terminal-title {
+    font-size: 0.7rem;
+    color: #475569;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .terminal-body {
+    margin: 0;
+    padding: 1rem 1.25rem;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.8rem;
+    line-height: 1.55;
+    color: #e2e8f0;
+    overflow-x: auto;
+    white-space: pre;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+  }
+
+  .prompt {
+    color: #22c55e;
+  }
+
+  /* Syntax colors */
+  .terminal-body :global(.success) { color: #4ade80; }
+  .terminal-body :global(.error) { color: #f87171; }
+  .terminal-body :global(.breaking) { color: #f87171; }
+  .terminal-body :global(.minor) { color: #fbbf24; }
+  .terminal-body :global(.warn) { color: #fbbf24; }
+  .terminal-body :global(.patch) { color: #4ade80; }
+  .terminal-body :global(.code) { color: #a5b4fc; }
+  .terminal-body :global(.muted) { color: #64748b; }
+  .terminal-body :global(.contract) { color: #a5b4fc; }
+</style>
