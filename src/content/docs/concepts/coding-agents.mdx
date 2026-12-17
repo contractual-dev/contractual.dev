@@ -1,0 +1,34 @@
+---
+title: "Review changes made by a coding agent"
+description: "Give an agent a reviewed baseline and verify a proposed schema edit independently."
+---
+
+An agent can change a response, regenerate a client and update every test in the repository. Meanwhile a deployed client in another repository still expects the previous response. Start the review with the promise that client received.
+
+## Give the agent a narrow task
+
+Try this instruction after [editing the Orders response](/getting-started/quickstart/).
+
+> Read the Orders schema and the checked-in snapshot. Run the commands below. Explain which response changed, give one payload a client could now receive, and identify what the client may need to change. Leave the snapshot, version records and checks untouched. If the repository contains no evidence of a particular consumer, say so.
+
+```sh
+contractual contract list --json
+contractual diff --contract orders --format json
+```
+
+A useful answer identifies `POST /orders`, the `201` response and the newly optional `items` field. For example, `{"id":"o-123"}` now satisfies the response schema. A client reading `items.length` may throw. Naming a specific affected service requires separate evidence.
+
+## Reproduce the result in CI
+
+```sh
+contractual lint
+contractual breaking --contract orders
+```
+
+Review changes to `contractual.yaml`, the workflow and `.contractual/snapshots/` separately. A replacement snapshot in the feature PR can hide the change you meant to review. Reserve baseline updates for [version review](/concepts/release-flow/).
+
+A maintainer decides whether to preserve the old behavior or approve a migration. An agent can help draft the changeset. Use contract or integration tests to check that the implementation matches the schema.
+
+## Available context
+
+These examples use the local CLI. No language model runs inside the checks. Retrieval of released contracts across repositories is planned. An MCP interface is under consideration. See the [roadmap](https://github.com/contractual-dev/contractual/blob/next/ROADMAP.md).

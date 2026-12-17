@@ -1,246 +1,32 @@
 ---
-title: Usage
-description: How to use the breaking change detection command, integrate it with CI, and configure custom differs.
+title: "Fail a check on breaking changes"
+description: "Use contractual breaking to enforce compatibility with versioned snapshots."
 ---
 
-import { Tabs, TabItem, Aside } from '@astrojs/starlight/components';
-import Terminal from '../../../components/Terminal.astro';
-
-Diff current specs against the last snapshot and classify every change as breaking, non-breaking, or patch-level. **Exits 1 if breaking changes are found** — use this command in CI to gate merges.
-
-<Aside type="tip">
-To see all changes without failing CI, use [`contractual diff`](/breaking/diff). The `breaking` command is specifically for CI gates.
-</Aside>
-
-## Command
+Use `contractual diff` to inspect a change. Run `contractual breaking` when a finding should cause a nonzero exit status.
 
 ```sh
-contractual breaking [--contract <name>] [--format <fmt>] [--base <ref>]
+contractual breaking
+contractual breaking --contract orders
+contractual breaking --format json
 ```
 
-## How it works
+The comparison uses saved snapshots. Initialize them from the accepted schema and keep them under review. A feature branch that also replaces the snapshot can hide the intended comparison.
 
-`contractual breaking` compares the current state of each registered contract against its last versioned snapshot stored in `.contractual/snapshots/`. For each detected change, Contractual classifies it as one of:
+## Choose a threshold
 
-- **breaking**: requires a major version bump (for example, removing a field, changing a type, deleting an endpoint).
-- **non-breaking**: requires a minor version bump (for example, adding an optional field, adding a new endpoint).
-- **patch**: backward-compatible fix, requires a patch version bump.
+| Option | Fail on |
+| --- | --- |
+| `--fail-on breaking` | Breaking changes, the default |
+| `--fail-on non-breaking` | Breaking and non-breaking changes |
+| `--fail-on any` | Any reported change, including patches |
 
-The command exits with code `1` if any breaking changes are found, which can be used to fail a CI check and block a merge.
-
----
-
-## Options
-
-| Flag | Description | Default |
-|---|---|---|
-| `--contract <name>` | Run the diff only for the named contract. Repeat to target multiple contracts. | All contracts |
-| `--format <fmt>` | Output format. One of `text`, `json`. | `text` |
-| `--base <ref>` | Snapshot tag or git ref to use as the comparison base. | Latest versioned snapshot |
-
----
-
-## Examples
-
-### Check all contracts for breaking changes
-
-<Terminal
-  command="contractual breaking"
-  output={`Comparing contracts against last snapshot...
-
-  payments-api  (openapi)
-  <span class="error">✖</span>  <span class="breaking">[breaking]</span>      DELETE /v1/charges/&#123;id&#125;  Endpoint removed
-  <span class="error">✖</span>  <span class="breaking">[breaking]</span>      GET /v1/charges          Response field <span class="code">\`currency\`</span> removed
-  <span class="success">✔</span>  <span class="minor">[non-breaking]</span>  GET /v1/charges          Response field <span class="code">\`metadata\`</span> added
-
-  user-schema  (json-schema)
-  <span class="success">✔</span>  No changes detected.
-
-2 breaking change(s) found across 1 contract(s).`}
-/>
-
-### Check a single contract
-
-<Terminal
-  command="contractual breaking --contract payments-api"
-  output={`Comparing payments-api against last snapshot...
-
-  <span class="error">✖</span>  <span class="breaking">[breaking]</span>      DELETE /v1/charges/&#123;id&#125;  Endpoint removed
-  <span class="error">✖</span>  <span class="breaking">[breaking]</span>      GET /v1/charges          Response field <span class="code">\`currency\`</span> removed
-  <span class="success">✔</span>  <span class="minor">[non-breaking]</span>  GET /v1/charges          Response field <span class="code">\`metadata\`</span> added
-
-2 breaking change(s) found.`}
-/>
-
-### Compare against a specific base ref
-
-<Terminal
-  command="contractual breaking --base v1.2.0"
-  output={`Comparing contracts against snapshot v1.2.0...
-
-  payments-api  (openapi)
-  <span class="error">✖</span>  <span class="breaking">[breaking]</span>  GET /v1/charges  Response field <span class="code">\`currency\`</span> removed
-
-1 breaking change(s) found.`}
-/>
-
-### JSON output for CI integration
-
-<Terminal
-  command="contractual breaking --format json"
-  output={`&#123;
-  "contracts": [
-    &#123;
-      "name": "payments-api",
-      "type": "openapi",
-      "changes": [
-        &#123;
-          "classification": "breaking",
-          "description": "Endpoint removed",
-          "location": "DELETE /v1/charges/&#123;id&#125;"
-        &#125;,
-        &#123;
-          "classification": "breaking",
-          "description": "Response field \`currency\` removed",
-          "location": "GET /v1/charges"
-        &#125;,
-        &#123;
-          "classification": "non-breaking",
-          "description": "Response field \`metadata\` added",
-          "location": "GET /v1/charges"
-        &#125;
-      ]
-    &#125;,
-    &#123;
-      "name": "user-schema",
-      "type": "json-schema",
-      "changes": []
-    &#125;
-  ],
-  "summary": &#123; "breaking": 2, "nonBreaking": 1, "patch": 0 &#125;
-&#125;`}
-/>
-
----
-
-## Exit codes
-
-| Code | Meaning |
-|---|---|
-| `0` | No breaking changes detected. |
-| `1` | One or more breaking changes were found. |
-| `2` | Configuration error, for example `contractual.yaml` not found, unknown contract name, or snapshot not found for the requested `--base`. |
-| `3` | Tool error, the configured differ binary was not found or exited unexpectedly. |
-
----
+Use `-c` or `--contract` for one name. With `--format json`, a completed report contains `hasBreaking` and `results`. The boolean describes breaking changes independently of your selected threshold. [Inspect command failures](/reference/exit-codes/) before drawing conclusions.
 
 ## Custom differs
 
-Contractual ships with built-in structural differs for all supported contract types. Override them when:
+Set a contract's `breaking` field to a custom command when you need your own comparison. The placeholders `{old}` and `{new}` refer to the saved and current spec paths. Validate the command's output and failure behavior on known breaking and compatible changes before relying on it in CI. Set `breaking: false` to disable comparison explicitly.
 
-- Your team already uses a custom differ tool
-- You have an internal tool that produces structured output
-- You want to add flags or configuration the default invocation does not expose
-- You want to disable breaking change detection for a specific contract
+## CI
 
-### Override syntax
-
-Use the `breaking` field in the contract configuration. Use `{old}` for the snapshot path (the baseline) and `{new}` for the current spec path.
-
-```yaml
-# contractual.yaml
-contracts:
-  - name: orders-api
-    type: openapi
-    path: ./specs/orders.openapi.yaml
-    breaking: "my-custom-differ breaking {old} {new} --format json"
-```
-
-Both `{old}` and `{new}` are absolute paths. The command must exit with code 0 if no breaking changes are found, and a non-zero code if breaking changes are found.
-
-### Placeholder reference
-
-| Placeholder | Replaced with | Available in |
-|---|---|---|
-| `{old}` | Absolute path to the snapshot (baseline) spec | `breaking` |
-| `{new}` | Absolute path to the current spec file | `breaking` |
-| `{name}` | The contract's `name` value | `breaking` |
-
-### Disabling breaking change detection
-
-Set `breaking: false` to skip the step entirely for a contract.
-
-```yaml
-contracts:
-  - name: internal-config
-    type: json-schema
-    path: ./config/internal.schema.json
-    breaking: false  # Internal schema, no breaking change tracking needed
-```
-
-Setting a field to `false` is different from omitting it. Omitting uses the built-in default. `false` explicitly opts out.
-
-### Output format expectations
-
-Contractual runs the custom command and inspects two things:
-
-**Exit code**: zero means pass, non-zero means failure. This is the primary signal.
-
-**Standard output**: Contractual attempts to parse the output to extract structured information for PR comments and changeset generation. For the best results, use `--format json` with tools that support it.
-
-<Aside type="note">
-For breaking change detection specifically, Contractual requires structured output to generate accurate changeset files. If a custom differ does not produce a recognized JSON format, Contractual generates a changeset with an "unknown" classification that requires manual review.
-</Aside>
-
----
-
-## CI integration
-
-### GitHub Action
-
-```yaml
-# .github/workflows/contracts.yml
-name: Contract Governance
-
-on:
-  pull_request:
-    paths:
-      - 'specs/**'
-      - 'schemas/**'
-
-jobs:
-  check:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - uses: codotech/contractual-action@v0
-        with:
-          mode: pr-check
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          fail-on-breaking: true
-```
-
-### Manual CI (any CI system)
-
-```bash
-npm install -g @contractual/cli@beta
-
-contractual breaking --format json > breaking-report.json
-
-# Fail the build if exit code is 1
-if [ $? -eq 1 ]; then
-  echo "Breaking changes detected"
-  exit 1
-fi
-```
-
----
-
-## Next steps
-
-- [Overview](/breaking/overview): How the structural differ works
-- [Classifications](/breaking/classifications): Full reference table for all change types
-- [GitHub Action Setup](/github-action/setup): Complete CI integration guide
+Use the [PR check workflow](/github-action/setup/) for GitHub. In another CI environment, install the pinned CLI, run `contractual lint` and `contractual breaking`, and propagate any failure. See [how to block breaking changes](/recipes/no-breaking-changes/).

@@ -150,36 +150,13 @@ Constructs that produce `unknown` classifications:
 Simple composition changes are now classified automatically: adding options to `anyOf`/`oneOf`/`allOf` is breaking, removing options is non-breaking. Only complex conditional schemas require manual review.
 </Aside>
 
-When a change is marked `unknown`:
+An unknown finding warrants manual review. The default breaking threshold checks the number of breaking findings. Use `contractual breaking --fail-on any` to stop on every reported change, including unknowns and patches.
 
-1. The `breaking` command exits with code `1` (treated conservatively as potentially breaking)
-2. The auto-generated changeset sets the classification to `major` as a safe default
-3. The changeset body includes a note explaining which construct triggered the unknown classification
+## Recording a decision
 
-The classification can be overridden by editing the changeset file before merging.
+A changeset records the release level. Editing the Markdown does not change the result of the structural comparison. With changesets required on PRs, the Action checks that every affected contract has sufficient coverage. Keep the suggested bump or raise it when additional context justifies a larger migration.
 
----
-
-## Overriding auto-detected classifications
-
-Auto-detection is right most of the time but not always. A field removal might be intentional and already communicated to all consumers. A required field addition might be in a section only internal tooling reads.
-
-To override a classification, edit the changeset frontmatter directly:
-
-```markdown
----
-"orders-api": minor
----
-
-The `legacy_id` field was removed but has been deprecated for 6 months
-and no active consumers depend on it per our usage analytics.
-```
-
-Contractual uses whatever classification is in the file. It does not re-run detection at version time. The override is permanent for that changeset.
-
-See [Changeset Format](/versioning/changeset-format) for the full frontmatter specification.
-
----
+See the [changeset format](/versioning/changeset-format/) and [PR policy](/github-action/pr-checks/).
 
 ## Next steps
 

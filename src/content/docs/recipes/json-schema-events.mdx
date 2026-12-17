@@ -1,208 +1,47 @@
 ---
-title: JSON Schema + Events
-description: Govern event schemas in event-driven systems with JSON Schema contracts. Catch breaking changes at the pull request.
+title: "Version an event payload"
+description: "Check a JSON Schema change to an OrderCreated message before it reaches subscribers."
 ---
 
-import { Aside, Tabs, TabItem } from '@astrojs/starlight/components';
+An OrderCreated event carries a string identifier. A producer starts sending integers instead. A subscriber that stores string IDs may reject the event, or lose information such as leading zeroes during conversion.
 
-Event schemas evolve. A field gets removed, a required property appears, an enum value is renamed, and downstream consumers break silently. In event-driven systems this is especially painful because consumers are often decoupled services that are not controlled.
+## Capture the payload
 
-This recipe covers schema governance at the pull request layer, before any code ships.
-
----
-
-## JSON Schema message payload
-
-For teams using EventBridge, SNS, SQS, or any message broker, define event payloads as standalone JSON Schemas.
-
-### Configure the contract
-
-```yaml
-# contractual.yaml
-contracts:
-  - name: order-created-event
-    type: json-schema
-    path: ./events/order-created.schema.json
-```
-
-### Example JSON Schema
+In an empty directory, save `order-created.schema.json` with the following content.
 
 ```json
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://example.com/events/order-created.schema.json",
   "title": "OrderCreated",
-  "description": "Published to the order-events SNS topic when an order is placed.",
+  "description": "Emitted when an order is accepted.",
   "type": "object",
-  "required": ["orderId", "customerId", "totalAmount", "createdAt"],
-  "additionalProperties": false,
+  "required": ["orderId"],
   "properties": {
-    "orderId": {
-      "type": "string",
-      "description": "Unique order identifier"
-    },
-    "customerId": {
-      "type": "string",
-      "description": "Identifier of the customer who placed the order"
-    },
-    "totalAmount": {
-      "type": "number",
-      "minimum": 0,
-      "description": "Order total in the smallest currency unit"
-    },
-    "currency": {
-      "type": "string",
-      "description": "ISO 4217 currency code",
-      "default": "USD"
-    },
-    "createdAt": {
-      "type": "string",
-      "format": "date-time",
-      "description": "ISO 8601 timestamp"
-    }
+    "orderId": { "type": "string" }
   }
 }
 ```
 
-### Breaking change detection
-
-Add a new required field `regionCode` to an existing payload:
-
-```bash
-contractual breaking
+```sh
+contractual init --yes --initial-version 1.0.0
+contractual lint
 ```
 
-```
-Checking for breaking changes...
+For an existing project, [register the file](/reference/contract/) instead of reinitializing.
 
-  ✗ order-created-event   events/order-created.schema.json
+## Propose a change
 
-    BREAKING  /required
-              Added required field: regionCode
-              Existing messages that omit this field will fail validation
-              against the updated schema.
+Change the type of `orderId` from `string` to `integer`.
 
-1 breaking change detected.
-Exit code: 1
+```sh
+contractual diff --contract order-created --format json
+contractual breaking --contract order-created
 ```
 
-<Aside type="tip">
-Adding a required field to an existing event schema is breaking even if the producer is controlled. Consumers that validate inbound messages against a cached schema will reject messages that include the new field until they update.
-</Aside>
+The report flags `/properties/orderId/type` as breaking and suggests a major bump. The second command exits with status `1`.
 
----
+## Review the rollout
 
-## What counts as breaking for event schemas
+Consider keeping the existing string identifier and adding a new field. Check how strict subscribers handle unknown fields, then test old and new messages against the readers you support. For an intentional break, document the rollout and any replay requirements in the [changeset](/versioning/changeset-format/).
 
-| Change | Breaking? | Reason |
-|---|---|---|
-| Adding a required field | Yes | Existing messages that omit it become invalid |
-| Removing a property | Yes | Consumers reading that field receive undefined |
-| Narrowing a type (`number` → `integer`) | Yes | Values previously valid may no longer be |
-| Removing an enum value | Yes | Messages with that value become invalid |
-| Tightening a constraint (`minimum: 0` → `minimum: 1`) | Yes | Values in range before are now out of range |
-| Setting `additionalProperties: false` | Yes | Messages with extra fields are now rejected |
-| Adding an optional field | No | Existing messages remain valid |
-| Relaxing a type (`integer` → `number`) | No | More values are valid, not fewer |
-| Adding an enum value | No | Existing values remain valid |
-
----
-
-## Compiling validators
-
-For runtime validation without schema parsing overhead, compile the JSON Schema to a standalone validator:
-
-### Configure output generation
-
-```yaml
-# contractual.yaml
-contracts:
-  - name: order-created-event
-    type: json-schema
-    path: ./events/order-created.schema.json
-    outputs:
-      - name: compiled-validator
-        command: "ajv compile -s {spec} -o ./dist/validators/order-created.js --code-es5"
-```
-
-### Use the compiled validator
-
-```typescript
-const validate = require("./dist/validators/order-created.js");
-
-function handleOrderCreated(message: unknown): void {
-  if (!validate(message)) {
-    console.error("Invalid event:", validate.errors);
-    throw new Error("Event validation failed");
-  }
-  // message is valid
-  processOrder(message);
-}
-```
-
----
-
-## GitHub Action workflow
-
-```yaml
-# .github/workflows/event-schema-governance.yml
-name: Event Schema Governance
-
-on:
-  pull_request:
-    paths:
-      - 'events/**'
-
-permissions:
-  contents: write
-  pull-requests: write
-
-jobs:
-  check:
-    name: Check event schemas
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          ref: ${{ github.head_ref }}
-
-      - uses: codotech/contractual-action@v0
-        with:
-          mode: pr-check
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          fail-on-breaking: true
-```
-
-<Aside type="caution">
-Mark the check as a required status check in the repository branch protection settings. Without that, the workflow result is advisory. GitHub will still allow the merge button.
-</Aside>
-
----
-
-## Combining with a schema registry
-
-Contractual and a schema registry address different failure modes:
-
-- **Contractual** catches structural breaking changes at the pull request. No code has shipped.
-- **A schema registry** (Confluent, AWS Glue, Apicurio) enforces compatibility at runtime.
-
-The registry is the safety net. Contractual is the prevention step that means the safety net rarely triggers.
-
-```mermaid
-flowchart LR
-    PR[Pull Request] --> CI[Contractual in CI]
-    CI -->|Breaking?| Block[Block merge]
-    CI -->|OK| Merge[Merge]
-    Merge --> Deploy[Deploy]
-    Deploy --> Registry[Schema Registry]
-    Registry -->|Validate| Runtime[Runtime]
-```
-
----
-
-## Next steps
-
-- [Breaking Change Detection](/breaking/overview): How the structural differ works
-- [Classifications](/breaking/classifications): Full list of what Contractual considers breaking
-- [Enforcing No Breaking Changes](/recipes/no-breaking-changes): Branch protection and changeset overrides
+The check covers the payload definition. Delivery guarantees, topic configuration, subscriber behavior and broker compatibility settings need separate verification.

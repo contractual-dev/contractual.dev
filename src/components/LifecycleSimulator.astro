@@ -78,7 +78,7 @@
     <div class="pr-mockup-container" style="display: none;">
       <div class="pr-mockup">
         <div class="pr-header">
-          <span class="pr-bot-badge">contractual-bot</span>
+          <span class="pr-bot-badge">github-actions[bot]</span>
           <span class="pr-meta">commented on this PR</span>
         </div>
         <div class="pr-body"></div>
@@ -116,7 +116,7 @@
       description: 'Run contractual init to scan a repo and create the configuration.',
       section: 'local',
       terminal: {
-        command: 'contractual init',
+        command: 'contractual init --initial-version 0.1.0',
         output: `Scanning for contracts...
 
   Found schemas/order.schema.json  → JSON Schema
@@ -136,8 +136,7 @@ Run \`contractual lint\` to validate contracts.`
         { path: 'contractual.yaml', status: 'added' },
         { path: '.contractual/', status: 'added' },
         { path: '  snapshots/', status: 'added' },
-        { path: '    order-schema/', status: 'added' },
-        { path: '      0.1.0.json', status: 'added' },
+        { path: '    order-schema.json', status: 'added' },
         { path: '  changesets/', status: 'added' },
         { path: '  versions.json', status: 'added' },
       ]
@@ -146,7 +145,7 @@ Run \`contractual lint\` to validate contracts.`
       id: 'edit',
       number: '02',
       title: 'Edit a spec',
-      description: 'Make changes to the schema file. Remove a field, add a new one.',
+      description: 'Make changes to the schema file. Change an amount type, remove notes and add shipping.',
       section: 'local',
       terminal: {
         command: 'cat schemas/order.schema.json',
@@ -156,9 +155,8 @@ Run \`contractual lint\` to validate contracts.`
   "properties": {
     "id": { "type": "string" },
     "status": { "type": "string" },
-    "amount": { "type": "number" },    // Changed: string → number
-    "shipping": { "type": "string" }   // Added: new field
-    // Removed: "notes" field
+    "amount": { "type": "number" },
+    "shipping": { "type": "string" }
   }
 }`
       },
@@ -229,7 +227,7 @@ Exit code: 1`
       description: 'Generate a changeset file that documents the changes for release.',
       section: 'local',
       terminal: {
-        command: 'contractual changeset --no-interactive',
+        command: 'contractual changeset',
         output: `Generating changeset...
 
   order-schema  MAJOR  (breaking changes detected)
@@ -325,7 +323,7 @@ Opening "Version Contracts" PR...
 
 Created PR #43: Version Contracts
   - Updated .contractual/versions.json
-  - Updated .contractual/snapshots/order-schema/1.0.0.json
+  - Updated .contractual/snapshots/order-schema.json
   - Updated CHANGELOG.md
   - Deleted brave-tigers-fly.md`
       },
@@ -335,8 +333,7 @@ Created PR #43: Version Contracts
         { path: '.contractual/', status: 'none' },
         { path: '  changesets/', status: 'none' },
         { path: '  snapshots/', status: 'none' },
-        { path: '    order-schema/', status: 'none' },
-        { path: '      1.0.0.json', status: 'added' },
+        { path: '    order-schema.json', status: 'modified' },
         { path: '  versions.json', status: 'modified' },
         { path: 'CHANGELOG.md', status: 'modified' },
       ],
@@ -357,7 +354,7 @@ Created PR #43: Version Contracts
       id: 'publish',
       number: '09',
       title: 'Publish release',
-      description: 'Merge the Version PR. The action tags the release and optionally runs generators.',
+      description: 'Merge the Version PR. The action tags the release and attaches the reviewed schema.',
       section: 'release',
       terminal: {
         command: '# GitHub Action: after Version PR merge',
@@ -367,7 +364,7 @@ Running post-release tasks...
 
   ✓ Created git tag: order-schema@1.0.0
   ✓ Created GitHub Release
-  ✓ Running generators (if configured)
+  ✓ Attached order.schema.json
 
 Release complete.`
       },
@@ -376,8 +373,7 @@ Release complete.`
         { path: '  order.schema.json', status: 'none' },
         { path: '.contractual/', status: 'none' },
         { path: '  snapshots/', status: 'none' },
-        { path: '    order-schema/', status: 'none' },
-        { path: '      1.0.0.json', status: 'none' },
+        { path: '    order-schema.json', status: 'none' },
         { path: '  versions.json', status: 'none' },
         { path: 'CHANGELOG.md', status: 'none' },
       ]
@@ -401,8 +397,7 @@ No changes detected. Spec matches snapshot at version 1.0.0.`
         { path: '  order.schema.json', status: 'none' },
         { path: '.contractual/', status: 'none' },
         { path: '  snapshots/', status: 'none' },
-        { path: '    order-schema/', status: 'none' },
-        { path: '      1.0.0.json', status: 'none' },
+        { path: '    order-schema.json', status: 'none' },
         { path: '  versions.json', status: 'none' },
       ]
     }

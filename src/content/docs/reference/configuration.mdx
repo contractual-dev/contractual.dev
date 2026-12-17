@@ -1,390 +1,50 @@
 ---
-title: Configuration
-description: "Complete reference for contractual.yaml: the single configuration file for Contractual."
+title: "Configuration"
+description: "Set up contractual.yaml, named contracts, checks and snapshot files."
 ---
 
-import { Tabs, TabItem, Aside } from '@astrojs/starlight/components';
-import CodeFile from '../../../components/CodeFile.astro';
+Start with `contractual init` on an accepted set of specs. It creates `contractual.yaml` and an initial baseline under `.contractual/`. Review the detected names before committing. Each name identifies its own snapshot, version record and changeset entries.
 
-`contractual.yaml` is the single file that tells Contractual which contracts to manage, how to govern them, what to generate, and how to publish.
-
-<Aside type="tip">
-Add the `$schema` line at the top of every `contractual.yaml`. With the VS Code YAML extension installed, this provides autocompletion and inline validation.
-</Aside>
-
----
-
-## Minimal config
-
-The only required section is `contracts`. Each entry needs three fields: `name`, `type`, and `path`.
-
-<CodeFile filename="contractual.yaml" lang="yaml">
-<span class="yaml-comment"># yaml-language-server: $schema=https://contractual.dev/schema.json</span>
-
-<span class="yaml-key">contracts</span>:
-  - <span class="yaml-key">name</span>: <span class="yaml-string">orders-api</span>
-    <span class="yaml-key">type</span>: <span class="yaml-string">openapi</span>
-    <span class="yaml-key">path</span>: <span class="yaml-string">./specs/orders.openapi.yaml</span>
-
-  - <span class="yaml-key">name</span>: <span class="yaml-string">order-schema</span>
-    <span class="yaml-key">type</span>: <span class="yaml-string">json-schema</span>
-    <span class="yaml-key">path</span>: <span class="yaml-string">./schemas/order.schema.json</span>
-</CodeFile>
-
----
-
-## Full annotated example
-
-<CodeFile filename="contractual.yaml" lang="yaml">
-<span class="yaml-comment"># yaml-language-server: $schema=https://contractual.dev/schema.json</span>
-
-<span class="yaml-key">contracts</span>:
-  - <span class="yaml-key">name</span>: <span class="yaml-string">orders-api</span>
-    <span class="yaml-key">type</span>: <span class="yaml-string">openapi</span>
-    <span class="yaml-key">path</span>: <span class="yaml-string">./specs/orders.openapi.yaml</span>
-    <span class="yaml-key">syncVersion</span>: <span class="yaml-bool">true</span>
-    <span class="yaml-key">lint</span>: <span class="yaml-string">"spectral lint &#123;spec&#125; --format json"</span>
-    <span class="yaml-key">breaking</span>: <span class="yaml-string">"my-custom-differ breaking &#123;old&#125; &#123;new&#125; --format json"</span>
-    <span class="yaml-key">outputs</span>:
-      - <span class="yaml-key">name</span>: <span class="yaml-string">typescript-client</span>
-        <span class="yaml-key">command</span>: <span class="yaml-string">"orval --input &#123;spec&#125; --output ./src/generated/orders-client.ts"</span>
-
-  - <span class="yaml-key">name</span>: <span class="yaml-string">order-schema</span>
-    <span class="yaml-key">type</span>: <span class="yaml-string">json-schema</span>
-    <span class="yaml-key">path</span>: <span class="yaml-string">./schemas/order.schema.json</span>
-    <span class="yaml-key">lint</span>: <span class="yaml-bool">false</span>
-    <span class="yaml-comment"># syncVersion has no effect on json-schema (no standard version field)</span>
-
-<span class="yaml-key">publish</span>:
-  <span class="yaml-key">commit</span>: <span class="yaml-bool">true</span>
-  <span class="yaml-key">tag</span>: <span class="yaml-bool">true</span>
-  <span class="yaml-key">release</span>: <span class="yaml-bool">false</span>
-
-<span class="yaml-key">ai</span>:
-  <span class="yaml-key">changelog</span>: <span class="yaml-bool">true</span>
-  <span class="yaml-key">explain</span>: <span class="yaml-bool">true</span>
-  <span class="yaml-key">enhance</span>: <span class="yaml-bool">false</span>
-</CodeFile>
-
----
-
-## `contracts`
-
-**Type:** `array`
-**Required:** Yes
-
-The list of contracts Contractual manages. Every command operates on all contracts unless filtered with `--contract`.
-
-### `contracts[].name`
-
-**Type:** `string`
-**Required:** Yes
-
-Unique identifier for this contract. Used in changeset frontmatter, version history, snapshot filenames, and CLI output.
-
-Must be a valid slug: lowercase letters, numbers, and hyphens. No spaces.
-
-### `contracts[].type`
-
-**Type:** `'openapi' | 'asyncapi' | 'odcs' | 'json-schema'`
-**Required:** Yes
-
-The format of the spec file. Determines the default linter, differ, and which field is updated by spec version sync.
-
-| Value | Default linter | Default differ | Version field synced |
-|-------|---------------|----------------|----------------------|
-| `openapi` | Spectral | Built-in structural differ (3.0 and 3.1) | `info.version` |
-| `asyncapi` | Built-in validator | Built-in structural differ | `info.version` |
-| `odcs` | Built-in validator | Built-in structural differ | `version` (top-level) |
-| `json-schema` | Built-in validator | Built-in structural differ | — (skipped, no standard field) |
-
-<Aside type="note">
-The `openapi` differ supports both OpenAPI 3.0 and 3.1, including 3.1-specific schema features like type arrays (`type: ["string", "null"]`) and numeric `exclusiveMinimum`/`exclusiveMaximum`. See [OpenAPI 3.1 Support](/reference/openapi-support) for details.
-</Aside>
-
-### `contracts[].path`
-
-**Type:** `string`
-**Required:** Yes
-
-Path to the spec file, relative to the location of `contractual.yaml`.
+## Example
 
 ```yaml
+# yaml-language-server: $schema=https://contractual.dev/schema.json
 contracts:
-  - name: orders-api
-    path: ./specs/orders.openapi.yaml
-```
-
-### `contracts[].lint`
-
-**Type:** `string | false`
-**Default:** The default linter for the contract `type`
-
-Override the linter command. Use `{spec}` as a placeholder for the spec file path.
-
-```yaml
-lint: "spectral lint {spec} --format json"
-
-# Or disable linting entirely
-lint: false
-```
-
-### `contracts[].breaking`
-
-**Type:** `string | false`
-**Default:** The default differ for the contract `type`
-
-Override the breaking change detection command. Use `{old}` and `{new}` as placeholders.
-
-```yaml
-breaking: "./scripts/diff.sh {old} {new}"
-
-# Or disable breaking change detection
-breaking: false
-```
-
-### `contracts[].syncVersion`
-
-**Type:** `boolean`
-**Default:** `true`
-
-When `true` (the default), `contractual version` writes the new version number directly into the spec file as well as updating `versions.json`. This keeps the spec's internal version declaration in sync with Contractual's version tracking at all times.
-
-The field that gets updated depends on the contract `type`:
-
-| Type | Field updated |
-|------|--------------|
-| `openapi` | `info.version` |
-| `asyncapi` | `info.version` |
-| `odcs` | `version` (top-level) |
-| `json-schema` | — (no standard version field; `syncVersion` has no effect) |
-
-Set to `false` to opt out for a specific contract:
-
-```yaml
-contracts:
-  - name: orders-api
+  - name: orders
     type: openapi
-    path: ./specs/orders.yaml
-    syncVersion: false  # do not touch info.version
-```
-
-**Additional behaviors:**
-
-- If the target field (or its parent, such as `info`) is missing from the spec, Contractual creates it.
-- YAML formatting and comments are preserved. JSON indentation is detected and preserved.
-- The spec file is updated before the snapshot copy, so snapshots always contain the correct version.
-- Pre-release versions (e.g., `2.0.0-beta.0`) are written into the spec just like stable versions.
-- `contractual contract add` also syncs the initial version into the spec when `syncVersion` is `true`.
-
-### `contracts[].outputs`
-
-**Type:** `array`
-**Default:** `[]`
-
-Commands to run after lint passes. Each entry takes `name` and `command`.
-
-```yaml
-outputs:
-  - name: typescript-client
-    command: "orval --input {spec} --output ./src/generated/orders-client.ts"
-```
-
-Placeholders: `{spec}`, `{name}`, `{version}`
-
----
-
-## `publish`
-
-**Type:** `object`
-**Required:** No
-
-Controls what happens when `contractual version` runs.
-
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `commit` | `boolean` | `true` | Commit the version bump and changelog |
-| `tag` | `boolean` | `true` | Create a git tag `v{version}` |
-| `release` | `boolean` | `false` | Run `releaseCommand` after tagging |
-| `releaseCommand` | `string` |  | Shell command for publishing |
-
-```yaml
-publish:
-  commit: true
-  tag: true
-  release: true
-  releaseCommand: "gh release create v{version} --notes-file CHANGELOG.md"
-```
-
-<Aside type="note">
-`contractual version` does not push to remote. Add a `git push --follow-tags` step in CI, or use the GitHub Action release mode.
-</Aside>
-
----
-
-## `ai`
-
-**Type:** `object`
-**Required:** No
-
-AI features are optional. When `ANTHROPIC_API_KEY` is set, Contractual uses Claude to enrich changelogs, explain changes, and suggest improvements.
-
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `changelog` | `boolean` | `false` | AI-written changelog entries |
-| `explain` | `boolean` | `false` | AI explanation in PR comments |
-| `enhance` | `boolean` | `false` | Spec improvement suggestions |
-
-```yaml
-ai:
-  changelog: true
-  explain: true
-  enhance: false
-```
-
-All AI features degrade gracefully. If the API key is absent, Contractual skips AI steps without failing.
-
----
-
-## `versioning`
-
-**Type:** `object`
-**Required:** No
-
-Controls how contract versions are managed.
-
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `mode` | `'independent' \| 'fixed'` | `independent` | Versioning mode |
-
-```yaml
+    path: orders.openapi.yaml
+  - name: order-created
+    type: json-schema
+    path: events/order-created.schema.json
+    syncVersion: false
 versioning:
-  mode: independent   # Each contract versioned separately
-```
-
-Or for monorepo-style fixed versioning:
-
-```yaml
-versioning:
-  mode: fixed         # All contracts share same version
-```
-
----
-
-## `changeset`
-
-**Type:** `object`
-**Required:** No
-
-Controls changeset behavior.
-
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `autoDetect` | `boolean` | `true` | Auto-detect changes when creating changesets |
-| `requireOnPR` | `boolean` | `true` | Require changeset for PRs with contract changes |
-
-```yaml
+  mode: independent
 changeset:
   autoDetect: true
   requireOnPR: true
 ```
 
----
+Use [contract add](/reference/contract/) to register an additional schema and create its baseline before editing it.
 
-## Defaults table
+## Contract fields
 
-| Field | Default |
-|-------|---------|
-| `contracts[].lint` | Default linter for the contract `type` |
-| `contracts[].breaking` | Default differ for the contract `type` |
-| `contracts[].outputs` | `[]` (no generation) |
-| `contracts[].syncVersion` | `true` |
-| `publish.commit` | `true` |
-| `publish.tag` | `true` |
-| `publish.release` | `false` |
-| `ai.changelog` | `false` |
-| `ai.explain` | `false` |
-| `ai.enhance` | `false` |
+| Field | Use |
+| --- | --- |
+| `name` | Unique identifier beginning with a lowercase letter, followed by lowercase letters, digits or hyphens |
+| `type` | Use `openapi` or `json-schema` for built-in checks |
+| `path` | Path to the schema relative to the configuration |
+| `lint` | Leave unset for built-in linting, supply a [custom command](/linting/usage/) or set `false` to disable |
+| `breaking` | Leave unset for built-in comparison, supply a [custom command](/breaking/usage/) or set `false` to disable |
+| `syncVersion` | Set `false` to leave the version field inside this spec untouched |
 
----
+Treat custom commands as executable code. Review changes to the configuration before running it with credentials.
 
-## JSON Schema
+## Version and review policy
 
-The published JSON Schema is available at [`https://contractual.dev/schema.json`](https://contractual.dev/schema.json).
+Each contract has an independent version. Keep the generated `changeset.autoDetect` setting for the usual workflow. With `changeset.requireOnPR: true`, the Action expects the PR's changesets to cover each changed contract with a sufficient bump. Configure automatic commits and the breaking-change policy in the [workflow](/github-action/pr-checks/).
 
-Register it in VS Code settings:
+The [editor schema](/schema.json) describes accepted configuration keys. Some keys are reserved for future use. Fixed versioning, built-in AI features and generation hooks are outside this beta's supported workflow. AsyncAPI and ODCS require custom engines or disabled checks.
 
-<CodeFile filename=".vscode/settings.json" lang="json">
-&#123;
-  <span class="json-key">"yaml.schemas"</span>: &#123;
-    <span class="json-string">"https://contractual.dev/schema.json"</span>: <span class="json-string">"contractual.yaml"</span>
-  &#125;
-&#125;
-</CodeFile>
+## Files to commit
 
----
-
-## Internal files
-
-Contractual stores version history and pre-release state in the `.contractual/` directory.
-
-### `versions.json`
-
-Tracks version history for all contracts:
-
-```json
-{
-  "orders-api": {
-    "current": "1.2.0",
-    "history": [
-      { "version": "0.0.0", "date": "2026-01-01T00:00:00Z" },
-      { "version": "1.0.0", "date": "2026-02-01T00:00:00Z" },
-      { "version": "1.2.0", "date": "2026-03-01T00:00:00Z" }
-    ]
-  },
-  "order-schema": {
-    "current": "1.0.0",
-    "history": [
-      { "version": "0.0.0", "date": "2026-01-01T00:00:00Z" },
-      { "version": "1.0.0", "date": "2026-02-15T00:00:00Z" }
-    ]
-  }
-}
-```
-
-### `pre.json`
-
-When in pre-release mode, this file tracks the pre-release state:
-
-```json
-{
-  "tag": "beta",
-  "mode": "pre",
-  "enteredAt": "2026-03-10T10:00:00Z",
-  "initialVersions": {
-    "orders-api": "1.2.0",
-    "order-schema": "1.0.0"
-  }
-}
-```
-
-| Field | Description |
-|-------|-------------|
-| `tag` | Pre-release identifier (alpha, beta, rc, etc.) |
-| `mode` | Current mode: `pre` (active) or `exit` (pending finalization) |
-| `enteredAt` | When pre-release mode was entered |
-| `initialVersions` | Versions when pre-release started |
-
-See [Pre-release Versioning](/versioning/pre-release) for usage.
-
----
-
-## Environment variables
-
-| Variable | Description |
-|----------|-------------|
-| `CI` | Set to `true` to force non-interactive mode |
-| `CONTRACTUAL_CONFIG` | Path to contractual.yaml |
-| `ANTHROPIC_API_KEY` | Enable AI features |
-| `GITHUB_TOKEN` | GitHub API access for releases |
-| `NO_COLOR` | Disable colored output |
+Commit the schemas, `contractual.yaml`, `.contractual/versions.json`, `.contractual/snapshots/`, pending changesets and generated changelog. Include `.contractual/pre.json` when the team is using prerelease mode. See [how files change through a release](/concepts/release-flow/).

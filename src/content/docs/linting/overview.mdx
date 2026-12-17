@@ -28,11 +28,11 @@ Contractual ships with built-in linter defaults for each supported spec format:
 
 | Spec type | Default linter | What it checks |
 |-----------|----------------|----------------|
-| OpenAPI | [Spectral](https://stoplight.io/spectral) | OpenAPI spec compliance, style rules |
-| JSON Schema | Built-in validator | Draft-07 compliance, schema validity |
+| OpenAPI | Redocly | OpenAPI spec compliance, style rules |
+| JSON Schema | Ajv and style checks | Draft-07 compliance, schema validity |
 
 <Aside type="note">
-AsyncAPI support is planned for a future release.
+AsyncAPI and ODCS need custom checks or explicit opt-outs.
 </Aside>
 
 Any default can be overridden with a custom command. See [Usage](/linting/usage) for configuration.

@@ -152,7 +152,7 @@ Constructs that produce Unknown classifications:
 - `dependentSchemas` changes
 - `unevaluatedProperties` / `unevaluatedItems` changes
 
-An Unknown classification does not fail the CI check by default, but it appears in the PR comment and generates a changeset entry at the `major` level by default. This can be overridden in the changeset frontmatter after review.
+Review unknown findings explicitly. The default breaking threshold does not fail solely because a finding is unknown. Use `--fail-on any` if every detected edit must block CI.
 
 ---
 
@@ -168,9 +168,9 @@ For OpenAPI contracts, Contractual uses a built-in structural differ that suppor
 - Authentication requirement changes
 - Server URL changes
 
-The differ uses `@redocly/openapi-core` to resolve and dereference both specs before comparison, which means all `$ref` pointers are expanded, multi-file specs work correctly, and both 3.0 and 3.1 documents are normalized before the structural walk begins.
+The differ uses `@redocly/openapi-core` to resolve and dereference both specs before comparison, so references must be available from both the working file and the saved baseline. Test relative references in multi-file projects.
 
-Schema-level changes — inside request bodies, responses, and parameter schemas — are handled by the same core walker that powers the JSON Schema differ, with full JSON Schema 2020-12 semantics. This means OpenAPI 3.1 features like type arrays (`type: ["string", "null"]`) and numeric `exclusiveMinimum`/`exclusiveMaximum` are understood and classified correctly.
+Schema-level changes — inside request bodies, responses, and parameter schemas — are handled by the same core walker that powers the JSON Schema differ, with support for selected JSON Schema 2020-12 keywords. This means OpenAPI 3.1 features like type arrays (`type: ["string", "null"]`) and numeric `exclusiveMinimum`/`exclusiveMaximum` are understood and classified correctly.
 
 ```mermaid
 flowchart LR
@@ -223,7 +223,7 @@ If `items` changes from a single schema to an array of schemas (tuple validation
 | Breaking | major |
 | Non-breaking | minor |
 | Patch | patch |
-| Unknown | major (conservative default, override with changeset edit) |
+| Unknown | Review manually |
 
 The highest bump across all changes in a changeset wins. If a PR has both breaking and non-breaking changes, the contract gets a `major` bump.
 

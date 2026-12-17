@@ -119,7 +119,7 @@ Comparing contracts against last snapshot...
           <span class="card-title">4. contractual changeset</span>
           <span class="card-source">reference/cli.mdx</span>
         </div>
-        <p class="card-desc">Interactive changeset creation with prompts</p>
+        <p class="card-desc">Generate a changeset from detected changes</p>
         <div class="terminal-sim">
           <div class="terminal-bar">
             <span class="dot red"></span>
@@ -132,8 +132,6 @@ Comparing contracts against last snapshot...
 Detected changes in payments-api (openapi):
   <span class="error">✖</span>  <span class="breaking">[breaking]</span>      DELETE /v1/charges/&#123;id&#125;  Endpoint removed
 
-<span class="prompt">?</span> Bump type for payments-api: (major)
-<span class="prompt">?</span> Summary: Remove deprecated endpoint
 
 Wrote .contractual/changesets/fuzzy-lion-dances.md</pre>
         </div>
@@ -316,10 +314,10 @@ Comparing payments-api against last snapshot...
 
       <div class="terminal-card">
         <div class="card-header">
-          <span class="card-title">11. Compare against specific base</span>
+          <span class="card-title">11. Filter breaking changes</span>
           <span class="card-source">breaking/usage.mdx</span>
         </div>
-        <p class="card-desc">Use --base to compare against a tagged version</p>
+        <p class="card-desc">Inspect breaking findings against the recorded snapshot</p>
         <div class="terminal-sim">
           <div class="terminal-bar">
             <span class="dot red"></span>
@@ -327,9 +325,9 @@ Comparing payments-api against last snapshot...
             <span class="dot green"></span>
             <span class="terminal-title">terminal</span>
           </div>
-          <pre class="terminal-body"><span class="prompt">$</span> contractual breaking --base v1.2.0
+          <pre class="terminal-body"><span class="prompt">$</span> contractual diff --severity breaking
 
-Comparing contracts against snapshot v1.2.0...
+Comparing contracts against saved snapshots...
 
   payments-api  (openapi)
   <span class="error">✖</span>  <span class="breaking">[breaking]</span>  GET /v1/charges  Response field <span class="code">`currency`</span> removed
@@ -346,10 +344,10 @@ Comparing contracts against snapshot v1.2.0...
 
       <div class="terminal-card">
         <div class="card-header">
-          <span class="card-title">12. Interactive changeset</span>
+          <span class="card-title">12. Generated changeset</span>
           <span class="card-source">versioning/usage.mdx</span>
         </div>
-        <p class="card-desc">Create changeset with interactive prompts</p>
+        <p class="card-desc">Review the generated Markdown before committing</p>
         <div class="terminal-sim">
           <div class="terminal-bar">
             <span class="dot red"></span>
@@ -363,8 +361,6 @@ Detected changes in payments-api (openapi):
   <span class="error">✖</span>  <span class="breaking">[breaking]</span>      DELETE /v1/charges/&#123;id&#125;  Endpoint removed
   <span class="success">✔</span>  <span class="minor">[non-breaking]</span>  GET /v1/charges          Response field <span class="code">`metadata`</span> added
 
-<span class="prompt">?</span> Bump type for payments-api: (major)
-<span class="prompt">?</span> Summary: Remove deprecated DELETE /v1/charges/&#123;id&#125; endpoint and add metadata field
 
 Wrote .contractual/changesets/fuzzy-lion-dances.md</pre>
         </div>
@@ -383,7 +379,7 @@ Wrote .contractual/changesets/fuzzy-lion-dances.md</pre>
             <span class="dot green"></span>
             <span class="terminal-title">terminal</span>
           </div>
-          <pre class="terminal-body"><span class="prompt">$</span> contractual changeset --no-interactive
+          <pre class="terminal-body"><span class="prompt">$</span> contractual changeset
 
 Auto-generating changeset for detected changes...
 
@@ -395,10 +391,10 @@ Wrote .contractual/changesets/silver-hawk-runs.md</pre>
 
       <div class="terminal-card">
         <div class="card-header">
-          <span class="card-title">14. Empty changeset</span>
+          <span class="card-title">14. Preview versions as JSON</span>
           <span class="card-source">versioning/usage.mdx</span>
         </div>
-        <p class="card-desc">Create changelog-only changeset with no spec changes</p>
+        <p class="card-desc">Inspect the version plan without applying it</p>
         <div class="terminal-sim">
           <div class="terminal-bar">
             <span class="dot red"></span>
@@ -406,12 +402,9 @@ Wrote .contractual/changesets/silver-hawk-runs.md</pre>
             <span class="dot green"></span>
             <span class="terminal-title">terminal</span>
           </div>
-          <pre class="terminal-body"><span class="prompt">$</span> contractual changeset --empty
+          <pre class="terminal-body"><span class="prompt">$</span> contractual version --dry-run --json
 
-<span class="prompt">?</span> Bump type: (patch)
-<span class="prompt">?</span> Summary: Update changelog with maintainer notes
-
-Wrote .contractual/changesets/brave-wolf-leaps.md</pre>
+&#123; "bumps": [], "changesets": 0 &#125;</pre>
         </div>
       </div>
 
@@ -512,7 +505,7 @@ Done. Commit these changes to complete the release.</pre>
           <span class="card-title">contractual.yaml - Full</span>
           <span class="card-source">reference/configuration.mdx</span>
         </div>
-        <p class="card-desc">Full config with custom linter, differ, and code generator</p>
+        <p class="card-desc">Configuration with custom linter and differ</p>
         <div class="file-sim">
           <div class="file-bar">
             <svg class="file-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm-1 2l5 5h-5V4zM6 20V4h6v6h6v10H6z"/></svg>
@@ -523,15 +516,7 @@ Done. Commit these changes to complete the release.</pre>
     <span class="yaml-key">type</span>: <span class="yaml-string">openapi</span>
     <span class="yaml-key">path</span>: <span class="yaml-string">./specs/orders.openapi.yaml</span>
     <span class="yaml-key">lint</span>: <span class="yaml-string">"spectral lint &#123;spec&#125; --format json"</span>
-    <span class="yaml-key">breaking</span>: <span class="yaml-string">"oasdiff breaking &#123;old&#125; &#123;new&#125; --format json"</span>
-    <span class="yaml-key">outputs</span>:
-      - <span class="yaml-key">name</span>: <span class="yaml-string">typescript-client</span>
-        <span class="yaml-key">command</span>: <span class="yaml-string">"orval --input &#123;spec&#125; --output ./src/generated"</span>
-
-<span class="yaml-key">publish</span>:
-  <span class="yaml-key">commit</span>: <span class="yaml-bool">true</span>
-  <span class="yaml-key">tag</span>: <span class="yaml-bool">true</span>
-  <span class="yaml-key">release</span>: <span class="yaml-bool">true</span></pre>
+    <span class="yaml-key">breaking</span>: <span class="yaml-string">"oasdiff breaking &#123;old&#125; &#123;new&#125; --format json"</span></pre>
         </div>
       </div>
 
@@ -667,22 +652,23 @@ Added optional <span class="md-code">`shipping_address`</span> field.</pre>
 
       <div class="file-card">
         <div class="card-header">
-          <span class="card-title">Override classification</span>
+          <span class="card-title">Document a migration</span>
           <span class="card-source">versioning/usage.mdx</span>
         </div>
-        <p class="card-desc">Manually override auto-detected bump type</p>
+        <p class="card-desc">Keep a major bump and explain how consumers should adapt</p>
         <div class="file-sim">
           <div class="file-bar">
             <svg class="file-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm-1 2l5 5h-5V4zM6 20V4h6v6h6v10H6z"/></svg>
             <span class="file-name">.contractual/changesets/brave-wolf-leaps.md</span>
           </div>
           <pre class="file-body"><span class="md-fence">---</span>
-<span class="md-key">"orders-api"</span>: <span class="md-patch">patch</span>  <span class="md-comment"># was: major; field removed but unused</span>
+<span class="md-key">"orders-api"</span>: <span class="md-major">major</span>
 <span class="md-fence">---</span>
 
-Removed the internal <span class="md-code">`internal_trace_id`</span> field from the
-Order response. This field was never documented and no
-external consumers reference it.</pre>
+<span class="md-heading">## orders-api</span>
+
+The 201 response may omit items. Check for the list
+before reading its length.</pre>
         </div>
       </div>
     </section>
@@ -703,26 +689,28 @@ external consumers reference it.</pre>
             <svg class="file-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm-1 2l5 5h-5V4zM6 20V4h6v6h6v10H6z"/></svg>
             <span class="file-name">.github/workflows/contracts.yml</span>
           </div>
-          <pre class="file-body"><span class="yaml-key">name</span>: <span class="yaml-string">Contract Governance</span>
+          <pre class="file-body">name: Check contracts
+on:
+  pull_request:
+    branches: [main]
 
-<span class="yaml-key">on</span>:
-  <span class="yaml-key">pull_request</span>:
-    <span class="yaml-key">paths</span>:
-      - <span class="yaml-string">'specs/**'</span>
-      - <span class="yaml-string">'schemas/**'</span>
+permissions:
+  contents: read
+  pull-requests: write
 
-<span class="yaml-key">jobs</span>:
-  <span class="yaml-key">check</span>:
-    <span class="yaml-key">runs-on</span>: <span class="yaml-string">ubuntu-latest</span>
-    <span class="yaml-key">steps</span>:
-      - <span class="yaml-key">uses</span>: <span class="yaml-string">actions/checkout@v4</span>
-        <span class="yaml-key">with</span>:
-          <span class="yaml-key">fetch-depth</span>: <span class="yaml-number">0</span>
-
-      - <span class="yaml-key">uses</span>: <span class="yaml-string">codotech/contractual-action@v0</span>
-        <span class="yaml-key">with</span>:
-          <span class="yaml-key">mode</span>: <span class="yaml-string">pr-check</span>
-          <span class="yaml-key">github-token</span>: <span class="yaml-var">$&#123;&#123; secrets.GITHUB_TOKEN &#125;&#125;</span></pre>
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: contractual-dev/action@v0.1.0-beta.4
+        with:
+          mode: pr-check
+          auto-changeset: 'false'
+          fail-on-breaking: 'true'</pre>
         </div>
       </div>
 
@@ -737,22 +725,33 @@ external consumers reference it.</pre>
             <svg class="file-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm-1 2l5 5h-5V4zM6 20V4h6v6h6v10H6z"/></svg>
             <span class="file-name">.github/workflows/release.yml</span>
           </div>
-          <pre class="file-body"><span class="yaml-key">name</span>: <span class="yaml-string">Release Contracts</span>
+          <pre class="file-body">name: Release contracts
+on:
+  push:
+    branches: [main]
 
-<span class="yaml-key">on</span>:
-  <span class="yaml-key">push</span>:
-    <span class="yaml-key">branches</span>: [<span class="yaml-string">main</span>]
+permissions:
+  contents: write
+  pull-requests: write
 
-<span class="yaml-key">jobs</span>:
-  <span class="yaml-key">release</span>:
-    <span class="yaml-key">runs-on</span>: <span class="yaml-string">ubuntu-latest</span>
-    <span class="yaml-key">steps</span>:
-      - <span class="yaml-key">uses</span>: <span class="yaml-string">actions/checkout@v4</span>
+concurrency:
+  group: contractual-release
+  cancel-in-progress: false
 
-      - <span class="yaml-key">uses</span>: <span class="yaml-string">codotech/contractual-action@v0</span>
-        <span class="yaml-key">with</span>:
-          <span class="yaml-key">mode</span>: <span class="yaml-string">release</span>
-          <span class="yaml-key">github-token</span>: <span class="yaml-var">$&#123;&#123; secrets.GITHUB_TOKEN &#125;&#125;</span></pre>
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: contractual-dev/action@v0.1.0-beta.4
+        with:
+          mode: release
+          base-branch: main
+          create-releases: 'true'
+          attach-specs: 'true'
+          tag-prefix: contract</pre>
         </div>
       </div>
     </section>
