@@ -28,3 +28,9 @@ After one or more change PRs merge, the [release workflow](/github-action/releas
 Merging the version PR can create tags and GitHub Releases with attached schemas. Consumers can download a specific asset. Publishing a schema does not deploy the service or update any client.
 
 For a manual workflow, [apply the version locally](/versioning/usage/) and manage Git and distribution yourself.
+
+## What consumers can verify today
+
+A consumer can download a release asset, record which version it used and run its own checks against the proposed payloads. The producer's latest snapshot and the schema that a client was built against may differ.
+
+On the [roadmap](https://github.com/contractual-dev/contractual/blob/next/ROADMAP.md), we plan to make that relationship explicit. A proposed lockfile would record the exact schema and digest. The producer could warn known consumers before merge. After publication, an automated upgrade PR could give each consumer a separate decision about adoption. These would be additional reviews in consumer repositories.

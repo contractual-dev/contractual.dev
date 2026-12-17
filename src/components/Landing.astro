@@ -34,8 +34,8 @@ import LifecycleSimulator from './LifecycleSimulator.astro';
           <p class="hero-eyebrow">Open-source schema lifecycle manager</p>
           <h1 class="hero-headline">Contractual</h1>
           <p class="hero-tagline">
-            See what could break before you merge. Review changes to OpenAPI and JSON Schema,
-            then release each contract with a version and a changelog.
+            Help developers and coding agents verify changes to OpenAPI and JSON Schema
+            against the last accepted contract. Catch breaking changes before merge and release each schema independently.
           </p>
 
           <div class="hero-cta">
@@ -118,8 +118,8 @@ Dry run - no changes applied</code></pre>
     <section class="use-cases-section" id="use-cases">
       <div class="use-cases-inner">
         <div class="section-header">
-          <h2>Who relies on this field?</h2>
-          <p>A new schema can be valid and still break an existing client. Compare the proposed change with the last version consumers received.</p>
+          <h2>Your tests pass. What about the client that already shipped?</h2>
+          <p>An agent can change a service, its tests and its schema in one pull request. A client deployed last month still expects the old response.</p>
         </div>
 
         <div class="use-cases-grid">
@@ -135,7 +135,7 @@ Dry run - no changes applied</code></pre>
           </a>
           <a href="/concepts/coding-agents/" class="use-case-card">
             <h3>Coding agents</h3>
-            <p>An agent can update a handler and its tests together. Give it a diff against the accepted contract and repeat the check in CI.</p>
+            <p>Ask an agent for a response the old contract would reject. Run the compatibility check in CI against the same reviewed snapshot.</p>
             <code class="file-hint">contractual diff --format json</code>
           </a>
         </div>
@@ -335,8 +335,9 @@ Exit code: 1</code></pre>
     </section>
     <section class="roadmap-section" id="roadmap">
       <div class="section-header">
-        <h2>After the release</h2>
-        <p>Today, consumers can download a schema from GitHub Releases. Next we plan to publish contracts to GitHub Packages so teams can find a schema, compare versions and retrieve the one they depend on.</p>
+        <h2>On the roadmap · Contracts as dependencies</h2>
+        <p>Which version of Orders did Checkout build against? We want that answer in the pull request, alongside the exact guarantee that changed. We plan to start with GitHub Packages and give developers, agents and CI the same versioned schema to check.</p>
+        <p class="roadmap-future">Further ahead, we’re exploring automated upgrade PRs in consumer repositories and adapters for more package ecosystems. The beta uses local snapshots and GitHub Release attachments.</p>
         <a href="https://github.com/contractual-dev/contractual/blob/next/ROADMAP.md" class="text-link">Read the public roadmap</a>
       </div>
     </section>
@@ -1262,6 +1263,7 @@ Exit code: 1</code></pre>
     margin: 0 auto;
     padding: 4rem 1.5rem 2rem;
   }
+  .roadmap-section .roadmap-future { margin-top: 1rem; }
   .code-added { color: #66e5ae; }
   .demo-tabs input:focus-visible + label,
   .tab-group input:focus-visible + label {

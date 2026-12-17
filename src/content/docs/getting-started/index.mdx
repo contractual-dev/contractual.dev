@@ -1,13 +1,13 @@
 ---
 title: "What is Contractual?"
-description: "Review, version and release OpenAPI and JSON Schema files in Git."
+description: "Verify changes against a reviewed OpenAPI or JSON Schema contract, then version and release it in Git."
 ---
 
-Contractual is an open-source schema lifecycle manager for OpenAPI and JSON Schema. It gives each schema a name, a version and a saved copy of what consumers could rely on at that version.
+Contractual is an open-source schema lifecycle manager for OpenAPI and JSON Schema. It gives developers, coding agents and CI the same reviewed version to check when a service changes.
 
 Imagine a checkout client that reads `order.items.length`. The Orders service changes its API so it can omit `items` from a successful response. Both versions of the API pass linting. The second breaks a promise to the client.
 
-Contractual shows that change in review, suggests a major version bump, and helps the team describe and release it.
+Contractual flags the lost guarantee, suggests a major version bump and helps the team describe and release the change. Even if an agent updates the handler and its tests in the same PR, CI can still compare the proposal with the accepted snapshot.
 
 **[Try the Orders example →](/getting-started/quickstart/)**
 
@@ -23,10 +23,12 @@ Contractual shows that change in review, suggests a major version bump, and help
 
 Use the same workflow for [public and internal REST APIs](/reference/openapi-support/), [event payloads](/recipes/json-schema-events/) and [multiple contracts in a monorepo](/recipes/monorepo/). Contractual compares schema files. Test deployed services and message delivery separately.
 
-## For teams using coding agents
+## What verification looks like
 
-Code, tests and a spec can all change together. Keeping a reviewed snapshot gives both the author and CI a comparison point outside the new implementation. [See a review workflow for coding agents](/concepts/coding-agents/).
+Ask an agent to produce a payload that the new schema accepts and the old one rejects. Run the same comparison independently in CI. If you own the client, test that payload against its real parser. [Follow the agent review example](/concepts/coding-agents/).
 
-## What's next
+## Where this leads
 
-We plan to make released schemas discoverable and retrievable through GitHub Packages, then connect them to declared consumers. Follow the [public roadmap](https://github.com/contractual-dev/contractual/blob/next/ROADMAP.md) for availability. The current beta can attach files to GitHub Releases.
+The producer knows what it last released. A consumer may still depend on a different version. Our goal is to let a service declare its contract dependencies, reproduce the exact schemas it selected and review upgrades in its own repository.
+
+The current beta can attach schemas to GitHub Releases. Publishing through registries, starting with GitHub Packages, and checking proposals against known consumers are planned. The [roadmap](https://github.com/contractual-dev/contractual/blob/next/ROADMAP.md) explains the proposed manifest, lockfile and update workflow.

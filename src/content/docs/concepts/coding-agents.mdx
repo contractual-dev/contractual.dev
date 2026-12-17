@@ -1,34 +1,51 @@
 ---
-title: "Review changes made by a coding agent"
-description: "Give an agent a reviewed baseline and verify a proposed schema edit independently."
+title: "Verify a schema change made by a coding agent"
+description: "Give an agent a reviewed contract, ask for a counterexample and repeat the compatibility check in CI."
 ---
 
-An agent can change a response, regenerate a client and update every test in the repository. Meanwhile a deployed client in another repository still expects the previous response. Start the review with the promise that client received.
+When an agent changes a handler, it can also rewrite the tests and the OpenAPI document to agree with the new behavior. A deployed client has had no opportunity to agree. Keep the previously accepted contract available as independent evidence.
 
-## Give the agent a narrow task
+## Before editing, establish the baseline
 
-Try this instruction after [editing the Orders response](/getting-started/quickstart/).
-
-> Read the Orders schema and the checked-in snapshot. Run the commands below. Explain which response changed, give one payload a client could now receive, and identify what the client may need to change. Leave the snapshot, version records and checks untouched. If the repository contains no evidence of a particular consumer, say so.
+Start with the [Orders quickstart](/getting-started/quickstart/). At version `1.0.0`, the `201` response from `POST /orders` requires both `id` and `items`. Verify the snapshot in `.contractual/snapshots/orders.yaml` against the accepted revision before giving the agent a task.
 
 ```sh
 contractual contract list --json
+```
+
+A snapshot captures what the producer recorded. If your consumer depends on an older version, supply that released schema to the reviewer too. The beta's local comparison uses the checked-in snapshot.
+
+## Ask for a concrete counterexample
+
+After making `items` optional in the working schema, try this instruction.
+
+> Compare the proposed Orders change with the accepted snapshot. Identify the operation and response status. Give me one response that the new document allows and the previous one rejected. Explain what a consumer might do with it. Distinguish observed evidence from assumptions. Leave the snapshot, version record and check configuration unchanged.
+
+```sh
 contractual diff --contract orders --format json
 ```
 
-A useful answer identifies `POST /orders`, the `201` response and the newly optional `items` field. For example, `{"id":"o-123"}` now satisfies the response schema. A client reading `items.length` may throw. Naming a specific affected service requires separate evidence.
+A useful answer can be checked without trusting the agent's judgment.
 
-## Reproduce the result in CI
+| Evidence | What it establishes |
+| --- | --- |
+| The old response requires `items` and the proposed one does not | A guarantee changed on the `201` response. |
+| `{"id":"o-123"}` | This response is valid under the proposal and invalid under the original schema. |
+| A hypothetical client reading `order.items.length` | The new response could cause a failure. Identifying a real client requires further evidence. |
+
+## Repeat the check in CI
 
 ```sh
 contractual lint
 contractual breaking --contract orders
 ```
 
-Review changes to `contractual.yaml`, the workflow and `.contractual/snapshots/` separately. A replacement snapshot in the feature PR can hide the change you meant to review. Reserve baseline updates for [version review](/concepts/release-flow/).
+For this edit, lint succeeds and the compatibility check exits with status `1`. No model participates in that decision. Review changes to `contractual.yaml`, the workflow and the snapshots. Replacing a snapshot in the feature PR can hide the change under review. Reserve baseline updates for [version review](/concepts/release-flow/).
 
-A maintainer decides whether to preserve the old behavior or approve a migration. An agent can help draft the changeset. Use contract or integration tests to check that the implementation matches the schema.
+If you have access to the consumer, run its real response parser against the example payload. A failing test provides stronger evidence than a possible failure inferred from the schema. Keep that test in the consumer's suite.
 
-## Available context
+## What changes when consumers record dependencies?
 
-These examples use the local CLI. No language model runs inside the checks. Retrieval of released contracts across repositories is planned. An MCP interface is under consideration. See the [roadmap](https://github.com/contractual-dev/contractual/blob/next/ROADMAP.md).
+**Future direction.** Suppose Checkout records the exact Orders schema it selected. An agent could retrieve that version before editing the client. A producer PR could compare its proposal with Checkout's version and show the lost guarantee. After publication, Checkout could review an update PR with the schema diff and its own test results.
+
+The beta supports the local workflow above. Cross-repository retrieval, dependency reports and automated consumer PRs are on the [roadmap](https://github.com/contractual-dev/contractual/blob/next/ROADMAP.md).
