@@ -1,166 +1,37 @@
 ---
-title: Contract Management
-description: Commands for adding, listing, and removing contracts from your project.
+title: "Manage contracts"
+description: "List registered contracts and add a schema to an initialized repository."
 ---
 
-import { Aside } from '@astrojs/starlight/components';
-import Terminal from '../../../components/Terminal.astro';
-
-Manage contracts in your project using the `contract` subcommands.
-
----
-
-## contract add
-
-Add a new contract to the project.
+## Inspect registered contracts
 
 ```sh
-contractual contract add [options]
+contractual contract list
+contractual contract list orders
+contractual contract list --json
 ```
 
-| Option | Alias | Required | Description |
-|--------|-------|----------|-------------|
-| `--name` | `-n` | Interactive: no | Contract name (unique identifier) |
-| `--type` | `-t` | Interactive: no | Contract type: `openapi` or `json-schema` |
-| `--path` | `-p` | Interactive: no | Path to spec file |
-| `--version` | `-V` | No | Initial version (default: `0.0.0`) |
-| `--skip-validation` | | No | Skip spec file validation |
+Use the registered name when filtering a check, for example `contractual diff --contract orders`.
 
-### Interactive mode
+## Add an event payload
 
-<Terminal
-  command="contractual contract add"
-  output={`<span class="prompt">?</span> Contract name: user-api
-<span class="prompt">?</span> Contract type: openapi
-<span class="prompt">?</span> Path to spec file: ./specs/user.openapi.yaml
-  Validating... <span class="success">✓</span> Valid OpenAPI 3.0.3
-<span class="prompt">?</span> Initial version: (0.0.0)
-
-Added user-api (openapi) at v0.0.0
-  Updated: contractual.yaml
-  Updated: specs/user.openapi.yaml  info.version → 0.0.0
-  Created: .contractual/snapshots/user-api.yaml`}
-/>
-
-<Aside type="note">
-When `syncVersion` is `true` (the default), `contract add` writes the initial version into the spec file at the same time it creates the initial snapshot. For JSON Schema contracts, this step is skipped because JSON Schema has no standard version field.
-</Aside>
-
-### Non-interactive mode
+Begin with an initialized project. Save the accepted JSON Schema at `events/order-created.schema.json`, then run the following command.
 
 ```sh
-contractual contract add \
-  --name user-api \
-  --type openapi \
-  --path ./specs/user.openapi.yaml \
-  --version 1.0.0 \
-  --yes
+contractual contract add --name order-created --type json-schema --path events/order-created.schema.json --initial-version 1.0.0 --yes
+contractual contract list order-created
+contractual lint --contract order-created
 ```
 
-### Validation
+Inspect and commit the new spec, configuration, snapshot and version record. Make proposed changes in a separate step.
 
-The command validates:
-- File exists
-- File is valid spec of declared type (unless `--skip-validation`)
-- Name is unique
+| Option | Purpose |
+| --- | --- |
+| `-n, --name` | Stable identifier for the contract |
+| `-t, --type` | Schema type, such as `openapi` or `json-schema` |
+| `-p, --path` | File to register |
+| `--initial-version` | Starting version, default `0.0.0` |
+| `--skip-validation` | Skip validation during registration |
+| `-y, --yes` | Use supplied values and defaults without prompts |
 
-<Terminal
-  command="contractual contract add --name orders-api --type openapi --path ./missing.yaml"
-  output={`<span class="error">Error:</span> Spec file not found: ./missing.yaml`}
-/>
-
-<Terminal
-  command="contractual contract add --name orders-api --type json-schema --path ./specs/orders.openapi.yaml"
-  output={`<span class="warn">Warning:</span> File appears to be OpenAPI, not JSON Schema. Continue? (y/N)`}
-/>
-
----
-
-## contract list
-
-List all contracts in the project.
-
-```sh
-contractual contract list [options]
-```
-
-| Option | Description |
-|--------|-------------|
-| `--json` | Output as JSON |
-
-### Text output
-
-<Terminal
-  command="contractual contract list"
-  output={`Contracts (3):
-
-  Name           Type          Version   Path
-  ─────────────────────────────────────────────────────────
-  orders-api     openapi       1.2.0     ./specs/orders.openapi.yaml
-  order-schema   json-schema   1.0.0     ./schemas/order.schema.json`}
-/>
-
-### JSON output
-
-<Terminal
-  command="contractual contract list --json"
-  output={`&#123;
-  "contracts": [
-    &#123;
-      "name": "orders-api",
-      "type": "openapi",
-      "version": "1.2.0",
-      "path": "./specs/orders.openapi.yaml"
-    &#125;
-  ]
-&#125;`}
-/>
-
----
-
-## contract remove
-
-Remove a contract from the project.
-
-```sh
-contractual contract remove <name> [options]
-```
-
-| Option | Description |
-|--------|-------------|
-| `--keep-history` | Keep version history and snapshots |
-
-### Interactive mode
-
-<Terminal
-  command="contractual contract remove user-api"
-  output={`<span class="prompt">?</span> Remove contract "user-api"? This will delete:
-    - Entry in contractual.yaml
-    - Version history (.contractual/snapshots/user-api.yaml)
-    - Pending changesets mentioning user-api
-
-  Continue? (y/N)`}
-/>
-
-### Non-interactive mode
-
-Requires `--yes` flag:
-
-```sh
-contractual contract remove user-api --yes
-```
-
-### Keep history
-
-To remove from config but preserve snapshots:
-
-```sh
-contractual contract remove user-api --keep-history --yes
-```
-
----
-
-## See also
-
-- [Configuration](/reference/configuration) - Contract configuration options
-- [CLI Commands](/reference/cli) - All CLI commands
+Renaming an identifier affects changesets and historical state. Inspect references and pending releases before changing the configuration. This beta provides `add` and `list` under `contract`.

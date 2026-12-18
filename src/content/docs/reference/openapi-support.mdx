@@ -13,7 +13,7 @@ Contractual's built-in OpenAPI differ supports **both OpenAPI 3.0 and 3.1** with
 
 Before comparing two specs, Contractual uses [`@redocly/openapi-core`](https://redocly.com/docs/cli/) to load and dereference each document. This step:
 
-- Resolves all `$ref` pointers, including cross-file references
+- Resolves accessible `$ref` pointers, including cross-file references
 - Normalizes multi-file specs into a single in-memory document
 - Handles both 3.0 and 3.1 parsing rules correctly
 - Produces a plain JavaScript object that the structural differ can walk
@@ -95,11 +95,12 @@ The structural layer compares the HTTP API surface — paths, operations, parame
 | Parameter added | New optional `page` query parameter added |
 | Request body removed | Endpoint no longer requires a body |
 | Response added | New `202 Accepted` response added to an operation |
-| Server changed | `servers[].url` updated |
 
 ### Schema-level changes
 
-Changes inside request body schemas, response schemas, and parameter schemas are classified by the core walker using full JSON Schema semantics:
+The differ compares one schema per request body or response. It prefers `application/json`, then the first available schema. Review changes to other representations, server URLs and security requirements separately.
+
+The schema comparison covers these changes in request bodies, responses and parameters.
 
 - Type narrowing and widening
 - Enum value additions and removals
@@ -108,7 +109,7 @@ Changes inside request body schemas, response schemas, and parameter schemas are
 - Property additions and removals
 - Composition keyword changes (`anyOf`, `oneOf`, `allOf`, `not`)
 
-See [Classifications](/breaking/classifications) for the complete rule set.
+A required field becoming optional is breaking in a response and non-breaking in a request body. See [how direction affects classification](/breaking/classifications/#openapi-classifications).
 
 ---
 
@@ -172,7 +173,7 @@ The walker understands both forms. Tightening the exclusive bound is classified 
 
 OpenAPI 3.1 documents can declare a `jsonSchemaDialect` field at the top level. This is an informational annotation — changes to it are classified as patch.
 
-### Full JSON Schema 2020-12 keywords in schemas
+### JSON Schema 2020-12 keywords in schemas
 
 OpenAPI 3.1 schemas may use any JSON Schema 2020-12 keyword. The core walker supports:
 
@@ -188,7 +189,7 @@ OpenAPI 3.1 schemas may use any JSON Schema 2020-12 keyword. The core walker sup
 | `deprecated`, `readOnly`, `writeOnly` | Patch |
 
 <Aside type="note">
-Constructs that cannot be classified deterministically — `unevaluatedProperties`, `unevaluatedItems`, `dependentSchemas`, `if`/`then`/`else` — are marked `unknown` and require manual review. The conservative default for `unknown` is `major`. See [Classifications: The unknown category](/breaking/classifications#the-unknown-category).
+Constructs that cannot be classified deterministically — `unevaluatedProperties`, `unevaluatedItems`, `dependentSchemas`, `if`/`then`/`else` — are marked `unknown` and require manual review. Check the reported findings before choosing a release level. See [Classifications: The unknown category](/breaking/classifications#the-unknown-category).
 </Aside>
 
 ---

@@ -1,269 +1,37 @@
 ---
-title: Usage
-description: How to create changesets, consume them with version, and manage the full release workflow.
+title: "Create and apply changesets"
+description: "Generate a changeset, preview independent version bumps and apply them locally."
 ---
 
-import { Aside } from '@astrojs/starlight/components';
-import Terminal from '../../../components/Terminal.astro';
-
-This page covers the two main versioning commands: `changeset` (create) and `version` (consume).
-
----
-
-## Creating changesets
-
-### Command
+## Record a change
 
 ```sh
-contractual changeset [--no-interactive] [--empty]
+contractual diff
+contractual changeset
+contractual status
 ```
 
-### How it works
+The CLI generates Markdown from changes since the last snapshot. Edit the body to explain the effect on consumers. [Review the format](/versioning/changeset-format/) before committing. Check pending changesets before generating another for the same edit.
 
-`contractual changeset` reads the diff between current specs and the last snapshot and opens an interactive prompt to describe changes and confirm the bump type (major, minor, or patch). The result is a Markdown file written to `.contractual/changesets/`.
-
-**Interactive mode (default):** Displays detected changes, pre-fills a suggested bump type, and allows editing the summary before writing the file.
-
-**Non-interactive mode (`--no-interactive`):** Auto-generates the changeset using the highest detected bump type. Use this in CI pipelines.
-
-**Empty changesets (`--empty`):** Creates a changeset with no associated spec changes. Useful for changelog-only updates.
-
-### Options
-
-| Flag | Description | Default |
-|---|---|---|
-| `--no-interactive` | Skip the interactive prompt and auto-generate | Off |
-| `--empty` | Create a changeset with no detected changes | Off |
-
-### Examples
-
-#### Interactive changeset creation
-
-<Terminal
-  command="contractual changeset"
-  output={`Detected changes in payments-api (openapi):
-  <span class="error">✖</span>  <span class="breaking">[breaking]</span>      DELETE /v1/charges/&#123;id&#125;  Endpoint removed
-  <span class="success">✔</span>  <span class="minor">[non-breaking]</span>  GET /v1/charges          Response field <span class="code">\`metadata\`</span> added
-
-<span class="prompt">?</span> Bump type for payments-api: (major)
-<span class="prompt">?</span> Summary: Remove deprecated DELETE /v1/charges/&#123;id&#125; endpoint and add metadata field
-
-Wrote .contractual/changesets/fuzzy-lion-dances.md`}
-/>
-
-#### Non-interactive mode for CI
-
-<Terminal
-  command="contractual changeset --no-interactive"
-  output={`Auto-generating changeset for detected changes...
-
-  payments-api: major bump detected (breaking changes found)
-
-Wrote .contractual/changesets/silver-hawk-runs.md`}
-/>
-
-#### Create an empty changeset
-
-<Terminal
-  command="contractual changeset --empty"
-  output={`<span class="prompt">?</span> Bump type: (patch)
-<span class="prompt">?</span> Summary: Update changelog with maintainer notes
-
-Wrote .contractual/changesets/brave-wolf-leaps.md`}
-/>
-
----
-
-## Consuming changesets
-
-### Command
+## Preview the release
 
 ```sh
-contractual version [--dry-run]
+contractual version --dry-run
+contractual version --dry-run --json
 ```
 
-### How it works
+Both commands leave the working files untouched. Check that every expected contract appears and the proposed versions match the intended migration.
 
-`contractual version` is the release command. It reads every changeset file in `.contractual/changesets/`, flattens their bump types (highest wins per contract), then:
+## Choose where to apply it
 
-1. **Resolves bump types.** For each contract, the highest bump across all pending changesets wins: `major` > `minor` > `patch`.
-2. **Updates versions.** Writes new version numbers to `.contractual/versions.json`.
-3. **Syncs spec versions.** For each contract where `syncVersion` is `true` (the default), writes the new version into the spec file itself — `info.version` for OpenAPI and AsyncAPI, `version` for ODCS. JSON Schema contracts are skipped (no standard version field).
-4. **Snapshots specs.** Copies the updated spec into `.contractual/snapshots/` tagged with the new version. Because the spec is updated before the copy, snapshots always contain the correct version.
-5. **Generates changelog.** Appends a new entry to `CHANGELOG.md` grouped by contract and bump type.
-6. **Deletes consumed changesets.** Removes the processed files from `.contractual/changesets/`.
+For the [GitHub workflow](/concepts/release-flow/), commit the changeset and schema. Let the release workflow create the version PR.
 
-### Options
+For local versioning, run `contractual version`. Confirm the plan, then inspect the snapshots, version records, embedded versions and changelog before committing. The command consumes the pending changesets.
 
-| Flag | Description | Default |
-|---|---|---|
-| `--dry-run` | Preview without writing any files | Off |
-| `--no-sync-version` | Skip writing the new version into spec files for this run | Off |
+| Option | Effect |
+| --- | --- |
+| `--yes` | Apply without asking for confirmation |
+| `--json` | Emit JSON and imply confirmation. Combine with `--dry-run` to preview. |
+| `--no-sync-version` | Skip writing version fields inside the spec files |
 
-### Examples
-
-#### Apply all pending changesets
-
-<Terminal
-  command="contractual version"
-  output={`Reading changesets...
-  fuzzy-lion-dances.md   →  payments-api  major
-  silver-hawk-runs.md    →  user-schema   minor
-
-Resolved bump types:
-  payments-api   1.4.2  →  <span class="breaking">2.0.0</span>  (major)
-  user-schema    0.9.1  →  <span class="minor">0.10.0</span> (minor)
-
-Syncing spec versions...
-  <span class="success">✔</span>  payments-api  specs/payments.yaml  info.version → 2.0.0
-  <span class="success">-</span>  user-schema   schemas/user.json    skipped (json-schema)
-
-Snapshotting specs...
-  <span class="success">✔</span>  .contractual/snapshots/payments-api@2.0.0.yaml
-  <span class="success">✔</span>  .contractual/snapshots/user-schema@0.10.0.json
-
-Updated .contractual/versions.json
-Updated CHANGELOG.md
-Deleted 2 changeset file(s)
-
-Done. Commit these changes to complete the release.`}
-/>
-
-#### Dry run to preview changes
-
-<Terminal
-  command="contractual version --dry-run"
-  output={`<span class="muted">[dry-run]</span> Reading changesets...
-  fuzzy-lion-dances.md   →  payments-api  major
-  silver-hawk-runs.md    →  user-schema   minor
-
-<span class="muted">[dry-run]</span> Resolved bump types:
-  payments-api   1.4.2  →  <span class="breaking">2.0.0</span>  (major)
-  user-schema    0.9.1  →  <span class="minor">0.10.0</span> (minor)
-
-<span class="muted">[dry-run]</span> No files were written.`}
-/>
-
----
-
-## The full workflow
-
-```mermaid
-flowchart TD
-    A([Developer opens PR\nwith spec change]) --> B[GitHub Action runs\ncontractual breaking]
-    B --> C{Breaking changes\ndetected?}
-    C -->|Yes| D[Changeset generated\nas major bump]
-    C -->|No| E[Changeset generated\nas minor or patch]
-    D --> F[Changeset committed\nto PR branch]
-    E --> F
-    F --> G[PR comment posted\nwith diff table]
-    G --> H([Developer reviews\nchangeset file])
-    H --> I{Override needed?}
-    I -->|Yes| J[Developer edits\nchangeset frontmatter]
-    I -->|No| K[PR approved and merged]
-    J --> K
-    K --> L[Changeset lands on main]
-    L --> M[contractual version runs]
-    M --> N[Changesets consumed]
-    N --> O[Version Contracts PR opened]
-    O --> P([Maintainer merges to release])
-```
-
-### Step by step
-
-**1. PR opened with a spec change**
-
-The GitHub Action runs `contractual breaking` to compare the modified spec against the latest snapshot.
-
-**2. Changeset generated**
-
-Based on detected changes, Contractual creates a changeset file and commits it to the PR branch.
-
-**3. Developer reviews the changeset**
-
-The PR comment shows a diff table. If the developer disagrees with the classification, the changeset frontmatter is edited directly.
-
-**4. PR merges**
-
-The changeset file lands on main alongside the spec change.
-
-**5. `contractual version` runs**
-
-The GitHub Action runs `contractual version`, which bumps versions, syncs the new version into each spec file (for OpenAPI, AsyncAPI, and ODCS contracts), creates snapshots, updates the changelog, and deletes consumed changesets. Pass `--no-sync-version` to skip writing the version into spec files for a specific run, or set `syncVersion: false` on an individual contract in `contractual.yaml` to opt that contract out permanently.
-
-**6. Version Contracts PR opened**
-
-The Action opens a pull request with all version bumps. Merging this PR is the release.
-
----
-
-## Multiple changesets: highest bump wins
-
-If multiple changesets land on main before `contractual version` runs, Contractual takes the highest bump for each contract:
-
-```
-fuzzy-lion-dances.md:   orders-api: minor
-silver-hawk-runs.md:    orders-api: patch, order-schema: minor
-brave-wolf-leaps.md:    orders-api: major
-```
-
-Result: `orders-api` gets a `major` bump. `order-schema` gets a `minor` bump.
-
----
-
-## Overriding auto-detected classifications
-
-If auto-detection classifies a change incorrectly, edit the frontmatter directly:
-
-**Before (auto-generated):**
-
-```markdown
----
-"orders-api": major
----
-
-Removed field `internal_trace_id` from Order response.
-```
-
-**After (corrected):**
-
-```markdown
----
-"orders-api": patch
----
-
-Removed the internal `internal_trace_id` field from the Order response. This
-field was never documented and no external consumers reference it.
-```
-
-Contractual uses the value in the file at `contractual version` time. It does not re-run detection or override edits.
-
-<Aside type="tip">
-Update the markdown body to explain why the classification was overridden. This text appears in the changelog.
-</Aside>
-
----
-
-## Exit codes
-
-### `contractual changeset`
-
-| Code | Meaning |
-|---|---|
-| `0` | Changeset file created successfully |
-| `2` | Configuration error |
-
-### `contractual version`
-
-| Code | Meaning |
-|---|---|
-| `0` | Versions bumped successfully (or `--dry-run` completed) |
-| `2` | Configuration error, malformed changeset, or no changesets found |
-
----
-
-## Next steps
-
-- [Overview](/versioning/overview): The changeset model explained
-- [Changeset Format](/versioning/changeset-format): Full file format reference
-- [GitHub Action](/github-action/setup): Automate the workflow
+Run `contractual diff` again. A newly recorded schema should have no remaining changes against its snapshot.
