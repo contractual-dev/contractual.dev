@@ -5,7 +5,7 @@ description: "Verify changes against a reviewed OpenAPI or JSON Schema contract,
 
 Contractual is an open-source schema lifecycle manager for OpenAPI and JSON Schema. It gives developers, coding agents and CI the same reviewed version to check when a service changes.
 
-Imagine a checkout client that reads `order.items.length`. The Orders service changes its API so it can omit `items` from a successful response. Both versions of the API pass linting. The second breaks a promise to the client.
+Imagine a Checkout client that reads `order.items.length`. The Orders service changes its API so it can omit `items` from a successful response. Both versions pass linting. The second breaks a promise to the client.
 
 Contractual flags the lost guarantee, suggests a major version bump and helps the team describe and release the change. Even if an agent updates the handler and its tests in the same PR, CI can still compare the proposal with the accepted snapshot.
 
@@ -23,12 +23,20 @@ Contractual flags the lost guarantee, suggests a major version bump and helps th
 
 Use the same workflow for [public and internal REST APIs](/reference/openapi-support/), [event payloads](/recipes/json-schema-events/) and [multiple contracts in a monorepo](/recipes/monorepo/). Contractual compares schema files. Test deployed services and message delivery separately.
 
-## What verification looks like
+## Verification in the agentic era
 
-Ask an agent to produce a payload that the new schema accepts and the old one rejects. Run the same comparison independently in CI. If you own the client, test that payload against its real parser. [Follow the agent review example](/concepts/coding-agents/).
+**Before implementation**, give the agent the versioned schema the client was built against. That version records the expectations in place before the agent started editing.
 
-## Where this leads
+**During review**, ask for a payload the new response schema allows and the old one rejects. Run `contractual breaking` independently in CI against the accepted snapshot. The same rules apply to every author, with no model involved in the check.
 
-The producer knows what it last released. A consumer may still depend on a different version. Our goal is to let a service declare its contract dependencies, reproduce the exact schemas it selected and review upgrades in its own repository.
+[Try the Checkout client](/#verification) to see what happens when the list is missing. Then [follow the agent review example](/concepts/coding-agents/) to repeat the check in your own project.
 
-The current beta can attach schemas to GitHub Releases. Publishing through registries, starting with GitHub Packages, and checking proposals against known consumers are planned. The [roadmap](https://github.com/contractual-dev/contractual/blob/next/ROADMAP.md) explains the proposed manifest, lockfile and update workflow.
+## Contracts as first-class dependencies
+
+The producer knows what it last released. A consumer may still depend on a different version. We want each service to be able to declare its dependencies, retrieve the exact schemas it selected and review upgrades in its own repository.
+
+- **Available today.** Compare local schemas with reviewed snapshots, version each contract independently and attach schemas to GitHub Releases.
+- **Planned.** Publish and retrieve contracts through GitHub Packages, provide versioned context to agents and show potential impact on declared consumers through a GitHub App.
+- **Exploring.** Manifests and lockfiles, automated upgrade PRs, additional registry adapters, a standalone binary, MCP and agent skills for service discovery.
+
+[Read the full roadmap](https://github.com/contractual-dev/contractual/blob/next/ROADMAP.md)

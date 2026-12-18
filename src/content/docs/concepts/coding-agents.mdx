@@ -3,7 +3,9 @@ title: "Verify a schema change made by a coding agent"
 description: "Give an agent a reviewed contract, ask for a counterexample and repeat the compatibility check in CI."
 ---
 
-When an agent changes a handler, it can also rewrite the tests and the OpenAPI document to agree with the new behavior. A deployed client has had no opportunity to agree. Keep the previously accepted contract available as independent evidence.
+An agent can change a handler, its tests and its OpenAPI document in the same pull request. All three can agree while a client that shipped last week still expects the old response.
+
+**A versioned contract gives us an expectation that existed before the agent started working.** Use that contract to guide the change and then verify it independently.
 
 ## Before editing, establish the baseline
 
@@ -42,10 +44,14 @@ contractual breaking --contract orders
 
 For this edit, lint succeeds and the compatibility check exits with status `1`. No model participates in that decision. Review changes to `contractual.yaml`, the workflow and the snapshots. Replacing a snapshot in the feature PR can hide the change under review. Reserve baseline updates for [version review](/concepts/release-flow/).
 
-If you have access to the consumer, run its real response parser against the example payload. A failing test provides stronger evidence than a possible failure inferred from the schema. Keep that test in the consumer's suite.
+## Test the client assumption
+
+[Run the Checkout example](/#verification) with and without `items`. In this small client, reading `order.items.length` throws a `TypeError` when the list is missing. Another client might already handle a missing list.
+
+If you have access to the consumer, run its real response parser against the example payload. Keep that test in the consumer's suite. To find out what Orders actually returns, exercise the running service separately.
 
 ## What changes when consumers record dependencies?
 
-**Future direction.** Suppose Checkout records the exact Orders schema it selected. An agent could retrieve that version before editing the client. A producer PR could compare its proposal with Checkout's version and show the lost guarantee. After publication, Checkout could review an update PR with the schema diff and its own test results.
+**Planned.** Suppose Checkout declares its dependency on Orders. An agent could retrieve the selected schema before editing the client. A producer PR could compare its proposal with Checkout's version and show the lost guarantee.
 
-The beta supports the local workflow above. Cross-repository retrieval, dependency reports and automated consumer PRs are on the [roadmap](https://github.com/contractual-dev/contractual/blob/next/ROADMAP.md).
+**Exploring.** A lockfile could record Checkout's exact schema and digest. An automated upgrade PR could then include the diff and run Checkout's own tests. The [roadmap](https://github.com/contractual-dev/contractual/blob/next/ROADMAP.md) separates these proposals from the local workflow you can use today.

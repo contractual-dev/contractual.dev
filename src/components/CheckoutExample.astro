@@ -1,0 +1,92 @@
+<section class="checkout" aria-labelledby="checkout-heading">
+  <header>
+    <h3 id="checkout-heading">Try the Checkout client</h3>
+    <label>
+      <input id="omit-items" type="checkbox" checked />
+      Omit <code>items</code>
+    </label>
+  </header>
+  <div class="example">
+    <span>POST /orders · 201 response</span>
+    <code id="order-payload">{'{"id":"o-123"}'}</code>
+    <span>Checkout reads the response</span>
+    <code>const itemCount = order.items.length</code>
+  </div>
+  <output for="omit-items" id="client-result" data-failed="true">TypeError · Cannot read length of undefined</output>
+</section>
+
+<script>
+  const omit = document.querySelector<HTMLInputElement>('#omit-items');
+  const payload = document.querySelector('#order-payload');
+  const result = document.querySelector<HTMLOutputElement>('#client-result');
+
+  if (omit && payload && result) {
+    const runExample = () => {
+      const response = omit.checked ? { id: 'o-123' } : { id: 'o-123', items: ['book'] };
+      const json = JSON.stringify(response);
+      payload.textContent = json;
+
+      // Reproduce the assumption made by an existing client of Orders 1.0.0.
+      const order = JSON.parse(json);
+      try {
+        const itemCount = order.items.length;
+        result.value = 'Success · itemCount = ' + itemCount;
+        result.dataset.failed = 'false';
+      } catch (error) {
+        if (!(error instanceof TypeError)) throw error;
+        result.value = 'TypeError · Cannot read length of undefined';
+        result.dataset.failed = 'true';
+      }
+    };
+
+    omit.addEventListener('change', runExample);
+    runExample();
+  }
+</script>
+
+<style>
+  .checkout {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: #0c111c;
+  }
+  header, label {
+    display: flex;
+    gap: 0.45rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  header {
+    justify-content: space-between;
+    padding: 0.9rem 1.25rem;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+  }
+  h3 { margin: 0; font-size: 1rem; color: var(--ink); }
+  label { font-size: 0.9rem; cursor: pointer; color: var(--ink-2); min-height: 2rem; }
+  input { height: 1.1rem; width: 1.1rem; accent-color: var(--accent-2); cursor: pointer; }
+  .example {
+    display: grid;
+    padding: 1.3rem;
+    gap: 0.4rem;
+    color: var(--muted-2);
+    font-size: 0.88rem;
+  }
+  .example span:not(:first-child) { margin-top: 1rem; }
+  code { font-family: var(--font-mono); font-size: 0.88rem; color: var(--ink); overflow-wrap: anywhere; }
+  #order-payload { color: var(--accent-2); }
+  output {
+    display: block;
+    padding: 1rem 1.25rem;
+    background: rgba(52, 211, 153, 0.08);
+    color: #73e6bc;
+    font: 0.85rem/1.55 var(--font-mono);
+  }
+  output[data-failed="true"] { background: rgba(248, 113, 113, 0.09); color: #fca5a5; }
+  @media (max-width: 520px) {
+    .example, header, output { padding: 1rem; }
+    code, output { font-size: 0.79rem; }
+  }
+</style>

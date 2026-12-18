@@ -1,5 +1,6 @@
 ---
 // Landing.astro - Developer tool landing page for contractual.dev
+import CheckoutExample from './CheckoutExample.astro';
 import LifecycleSimulator from './LifecycleSimulator.astro';
 ---
 
@@ -13,8 +14,9 @@ import LifecycleSimulator from './LifecycleSimulator.astro';
       <a href="/" class="header-logo">Contractual</a>
       <nav class="header-nav">
         <a href="/getting-started/" class="header-link">Docs</a>
-        <a href="#how-it-works" class="header-link">How It Works</a>
-        <a href="https://github.com/contractual-dev/contractual/blob/next/ROADMAP.md" class="header-link">Roadmap</a>
+        <a href="#verification" class="header-link">Verification</a>
+        <a href="#how-it-works" class="header-link">How it works</a>
+        <a href="#roadmap" class="header-link">Roadmap</a>
         <a
           href="https://github.com/contractual-dev/contractual"
           target="_blank"
@@ -34,8 +36,9 @@ import LifecycleSimulator from './LifecycleSimulator.astro';
           <p class="hero-eyebrow">Open-source schema lifecycle manager</p>
           <h1 class="hero-headline">Contractual</h1>
           <p class="hero-tagline">
-            Help developers and coding agents verify changes to OpenAPI and JSON Schema
-            against the last accepted contract. Catch breaking changes before merge and release each schema independently.
+            Catch breaking changes in OpenAPI and JSON Schema before merge.
+            Give developers and coding agents the same compatibility check in CI.
+            Version and release each contract independently.
           </p>
 
           <div class="hero-cta">
@@ -44,19 +47,24 @@ import LifecycleSimulator from './LifecycleSimulator.astro';
           </div>
 
           <div class="hero-install">
-            <span class="install-label">Public beta · Node.js 22.12+</span>
-            <code class="install-cmd">npm install -g @contractual/cli@0.1.0-beta.5</code>
+            <code class="install-cmd">npm i -g @contractual/cli@0.1.0-beta.5</code>
+            <button type="button" class="copy-install" aria-label="Copy install command" title="Copy install command" hidden>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <rect x="8" y="8" width="13" height="13" rx="2" />
+                <path d="M16 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1" />
+              </svg>
+            </button>
+            <span role="status" class="copy-status"></span>
           </div>
         </div>
 
         <div class="hero-visual">
           <div class="demo-pane">
             <div class="demo-header">
-              <span class="window-dot dot-red"></span>
-              <span class="window-dot dot-yellow"></span>
-              <span class="window-dot dot-green"></span>
+              <span class="demo-filename">orders.openapi.yaml</span>
+              <span class="badge badge-breaking">1 breaking change</span>
             </div>
-            <div class="demo-tabs">
+            <div class="demo-tabs" role="radiogroup" aria-label="Orders release example">
               <input type="radio" id="demo-tab-config" name="demo-tabs" checked />
               <label for="demo-tab-config">Response</label>
               <input type="radio" id="demo-tab-breaking" name="demo-tabs" />
@@ -73,17 +81,18 @@ import LifecycleSimulator from './LifecycleSimulator.astro';
 <span class="code-breaking">- required: [id, items]</span>
 <span class="code-added">+ required: [id]</span>
 
-<span class="code-comment"># Can checkout still read items.length?</span></code></pre>
+<span class="code-comment"># Now valid without items</span>
+<span class="code-contract">{'{"id":"o-123"}'}</span></code></pre>
                 </div>
 
                 <div class="demo-panel panel-breaking">
                   <pre class="pane-body"><code>$ contractual diff
 
 <span class="code-contract">orders</span>: 1 change(s) (1 breaking)
-<span class="code-breaking">BREAKING</span>  Field "items" made optional
-          POST /orders · 201 response
+— suggested bump: <span class="code-breaking">major</span>
 
-Suggested bump: <span class="code-breaking">major</span></code></pre>
+<span class="code-breaking">BREAKING</span>  Field "items" made optional
+          POST /orders · 201 response</code></pre>
                 </div>
 
                 <div class="demo-panel panel-changeset">
@@ -117,15 +126,22 @@ Dry run - no changes applied</code></pre>
 
     <section class="use-cases-section" id="use-cases">
       <div class="use-cases-inner">
-        <div class="section-header">
-          <h2>Your tests pass. What about the client that already shipped?</h2>
-          <p>An agent can change a service, its tests and its schema in one pull request. A client deployed last month still expects the old response.</p>
+        <div class="verification" id="verification">
+          <div class="section-header">
+            <span class="eyebrow">Verification in the agentic era</span>
+            <h2>Your tests pass. What about the client that already shipped?</h2>
+            <p>An agent updates Orders, its tests and its OpenAPI document together. The new response can omit <code>items</code>. Checkout still expects a list.</p>
+            <p><strong>A versioned contract gives us an expectation that existed before the agent started working.</strong></p>
+            <p>Contractual flags the lost guarantee. This example runs a small client in your browser so you can see what happens when the list is missing.</p>
+            <a href="/concepts/coding-agents/" class="text-link">Verify an agent’s change in CI</a>
+          </div>
+          <CheckoutExample />
         </div>
 
         <div class="use-cases-grid">
           <a href="/recipes/openapi-typescript/" class="use-case-card">
             <h3>REST APIs</h3>
-            <p>Checkout expects an array on every order. Catch a lost response guarantee before it reaches an internal service or a public client.</p>
+            <p>Check requests and responses in OpenAPI 3.0 and 3.1. See how a schema change affects a typed client.</p>
             <code class="file-hint">orders.openapi.yaml</code>
           </a>
           <a href="/recipes/json-schema-events/" class="use-case-card">
@@ -133,10 +149,10 @@ Dry run - no changes applied</code></pre>
             <p>A producer changes an order ID from a string to an integer. Review the JSON Schema change before subscribers receive the new payload.</p>
             <code class="file-hint">order-created.schema.json</code>
           </a>
-          <a href="/concepts/coding-agents/" class="use-case-card">
-            <h3>Coding agents</h3>
-            <p>Ask an agent for a response the old contract would reject. Run the compatibility check in CI against the same reviewed snapshot.</p>
-            <code class="file-hint">contractual diff --format json</code>
+          <a href="/recipes/monorepo/" class="use-case-card">
+            <h3>Monorepos</h3>
+            <p>Track an API and an event in the same repository. Review each contract against its own snapshot and release it independently.</p>
+            <code class="file-hint">contractual contract list</code>
           </a>
         </div>
       </div>
@@ -177,7 +193,7 @@ Dry run - no changes applied</code></pre>
 
         <div class="philosophy-note">
           <strong>Prefer a local workflow?</strong> The CLI updates local files.
-          You control your git history. The Action handles release automation.
+          You control your Git history. The Action handles release automation.
           <a href="/concepts/local-vs-ci/" class="philosophy-link">Compare workflows</a>
         </div>
       </div>
@@ -198,7 +214,7 @@ Dry run - no changes applied</code></pre>
       <div class="differ-inner">
         <div class="section-header">
           <h2>Breaking change detection</h2>
-          <p>Making a required response field optional can break a reader. Adding an optional request field generally leaves existing callers free to omit it.</p>
+          <p>Making a field optional in a request lets existing callers keep sending it. In a response, the same edit removes a guarantee. Contractual checks which side of the API changed.</p>
         </div>
 
         <div class="breaking-terminal">
@@ -210,17 +226,17 @@ Dry run - no changes applied</code></pre>
           <pre class="terminal-code"><code><span class="term-prompt">$</span> contractual breaking
 
 <span class="code-contract">orders</span>
-  <span class="code-breaking">BREAKING</span>  Field "items" made optional
+  Summary: <span class="code-breaking">1 breaking</span>, 0 non-breaking, 0 patch, 0 unknown
   Suggested bump: major
 
-Exit code: 1</code></pre>
+<span class="code-comment"># Exit code 1</span></code></pre>
         </div>
 
         <div class="tab-group">
-          <div class="tab-bar">
-            <input type="radio" id="tab-json" name="diff-tabs" checked />
+          <div class="tab-bar" role="radiogroup" aria-label="Classification examples by schema type">
+            <input type="radio" id="tab-json" name="diff-tabs" />
             <label for="tab-json">JSON Schema</label>
-            <input type="radio" id="tab-openapi" name="diff-tabs" />
+            <input type="radio" id="tab-openapi" name="diff-tabs" checked />
             <label for="tab-openapi">OpenAPI</label>
           </div>
 
@@ -275,6 +291,14 @@ Exit code: 1</code></pre>
                   </thead>
                   <tbody>
                     <tr>
+                      <td>Make a required response field optional</td>
+                      <td><span class="badge badge-breaking">Breaking</span></td>
+                    </tr>
+                    <tr>
+                      <td>Make a required request field optional</td>
+                      <td><span class="badge badge-minor">Minor</span></td>
+                    </tr>
+                    <tr>
                       <td>Remove endpoint</td>
                       <td><span class="badge badge-breaking">Breaking</span></td>
                     </tr>
@@ -313,7 +337,7 @@ Exit code: 1</code></pre>
       <div class="action-inner">
         <div class="section-header">
           <h2>GitHub Action</h2>
-          <p>Check changes on a pull request. Add a release workflow to automate version PRs and attach schema files to GitHub Releases.</p>
+          <p>Report compatibility in pull requests and block breaking changes in CI. A separate workflow can open a Version Contracts PR and attach schema files to GitHub Releases after merge.</p>
         </div>
 
         <div class="action-code">
@@ -323,7 +347,7 @@ Exit code: 1</code></pre>
             <span class="window-dot dot-green"></span>
           </div>
           <pre><code><span class="code-comment"># After checkout in a pull_request job</span>
-- uses: contractual-dev/action@v0.1.0-beta.4
+- uses: codotech/contractual-action@v0.1.0-beta.4
   with:
     mode: pr-check
     auto-changeset: 'false'
@@ -335,11 +359,19 @@ Exit code: 1</code></pre>
     </section>
     <section class="roadmap-section" id="roadmap">
       <div class="section-header">
-        <h2>On the roadmap · Contracts as dependencies</h2>
-        <p>Which version of Orders did Checkout build against? We want that answer in the pull request, alongside the exact guarantee that changed. We plan to start with GitHub Packages and give developers, agents and CI the same versioned schema to check.</p>
-        <p class="roadmap-future">Further ahead, we’re exploring automated upgrade PRs in consumer repositories and adapters for more package ecosystems. The beta uses local snapshots and GitHub Release attachments.</p>
-        <a href="https://github.com/contractual-dev/contractual/blob/next/ROADMAP.md" class="text-link">Read the public roadmap</a>
+        <span class="eyebrow">Roadmap</span>
+        <h2>Contracts as first-class dependencies</h2>
+        <p>Which version of Orders did Checkout build against? We want developers, agents and CI to retrieve that exact schema and verify changes against it.</p>
+        <a href="https://github.com/contractual-dev/contractual/blob/next/ROADMAP.md" class="text-link">Read the full roadmap</a>
       </div>
+      <dl class="milestones">
+        <dt>Available today</dt>
+        <dd>The beta checks local snapshots, versions contracts independently and attaches schemas to GitHub Releases.</dd>
+        <dt>Planned</dt>
+        <dd>Publish and retrieve schemas through GitHub Packages. Give agents versioned context and show potential impact on declared consumers in PRs through a GitHub App.</dd>
+        <dt>Exploring</dt>
+        <dd>Manifests and lockfiles, automated upgrade PRs, more registry adapters, a standalone binary, MCP and agent skills for service discovery.</dd>
+      </dl>
     </section>
   </main>
 
@@ -351,10 +383,30 @@ Exit code: 1</code></pre>
       <span class="footer-sep">·</span>
       <a href="https://github.com/contractual-dev/contractual" target="_blank" rel="noopener noreferrer" class="footer-link">GitHub</a>
       <span class="footer-sep">·</span>
-      <a href="https://github.com/contractual-dev/contractual/blob/next/LICENSE" target="_blank" rel="noopener noreferrer" class="footer-link">MIT License</a>
+      <a href="https://github.com/contractual-dev/contractual/blob/next/LICENSE" target="_blank" rel="noopener noreferrer" class="footer-link">Apache License 2.0</a>
     </div>
   </footer>
 </div>
+
+<script>
+  const copy = document.querySelector<HTMLButtonElement>('.copy-install');
+  const command = document.querySelector('.install-cmd')?.textContent;
+  const status = document.querySelector('.copy-status');
+  if (copy && command && status && navigator.clipboard) {
+    copy.hidden = false;
+    let clearStatus: number;
+    copy.addEventListener('click', async () => {
+      window.clearTimeout(clearStatus);
+      try {
+        await navigator.clipboard.writeText(command);
+        status.textContent = 'Copied';
+      } catch {
+        status.textContent = 'Select the command to copy it manually.';
+      }
+      clearStatus = window.setTimeout(() => { status.textContent = ''; }, 2500);
+    });
+  }
+</script>
 
 <style is:global>
   @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
@@ -383,7 +435,7 @@ Exit code: 1</code></pre>
     background: var(--surface);
     color: var(--ink);
     font-family: 'Space Grotesk', system-ui, sans-serif;
-    overflow: hidden;
+    overflow: clip;
   }
 
   code {
@@ -500,7 +552,8 @@ Exit code: 1</code></pre>
     margin: 0 auto;
   }
 
-  .hero-eyebrow {
+  .hero-eyebrow, .eyebrow {
+    display: block;
     text-transform: uppercase;
     letter-spacing: 0.18em;
     font-size: 0.75rem;
@@ -563,27 +616,39 @@ Exit code: 1</code></pre>
   }
 
   .hero-install {
-    display: flex;
-    flex-direction: column;
+    position: relative;
+    display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-  }
-
-  .install-label {
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    font-size: 0.7rem;
-    color: var(--muted-2);
-  }
-
-  .install-cmd {
+    max-width: 100%;
+    gap: 0.45rem;
+    padding: 0.25rem 0.35rem 0.25rem 0.85rem;
     background: rgba(99, 102, 241, 0.08);
-    border: 1px solid rgba(99, 102, 241, 0.15);
-    padding: 0.6rem 1.2rem;
-    border-radius: 8px;
-    font-size: 0.9rem;
-    color: var(--accent-2);
+    border: 1px solid rgba(99, 102, 241, 0.2);
+    border-radius: 9px;
   }
+
+  .hero-install .install-cmd {
+    font-size: clamp(0.72rem, 2.8vw, 0.88rem);
+    padding: 0;
+    background: transparent;
+    border: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: var(--accent-2);
+    user-select: all;
+    text-align: left;
+  }
+  .copy-install {
+    flex: none;
+    padding: 0.55rem;
+    background: transparent;
+    color: var(--muted-2);
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  .copy-install svg { display: block; }
+  .copy-install:hover { color: var(--ink); background: var(--surface-3); }
+  .copy-status { position: absolute; right: 0; top: 105%; font-size: 0.85rem; color: var(--ink-2); }
 
   .hero-visual {
     width: 100%;
@@ -607,6 +672,13 @@ Exit code: 1</code></pre>
     border-bottom: 1px solid var(--border);
   }
 
+  .demo-header {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    padding: 1rem 1.25rem;
+  }
+  .demo-filename { color: var(--ink-2); font: 0.84rem var(--font-mono); }
+
   .window-dot {
     width: 12px;
     height: 12px;
@@ -629,7 +701,8 @@ Exit code: 1</code></pre>
 
   .pane-body code {
     display: block;
-    white-space: pre;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
 
   .demo-tabs {
@@ -911,6 +984,15 @@ Exit code: 1</code></pre>
     max-width: 1120px;
     margin: 0 auto;
   }
+
+  .verification {
+    scroll-margin-top: 6rem;
+    margin-bottom: 3rem;
+  }
+  .verification .section-header p + p { margin-top: 0.85rem; }
+  .verification strong { color: var(--ink-2); font-weight: 600; }
+  .verification code { color: var(--accent-2); }
+  .verification .section-header { margin-bottom: 1.5rem; }
 
   .use-cases-grid {
     display: grid;
@@ -1263,7 +1345,19 @@ Exit code: 1</code></pre>
     margin: 0 auto;
     padding: 4rem 1.5rem 2rem;
   }
-  .roadmap-section .roadmap-future { margin-top: 1rem; }
+  .milestones { margin: 0; }
+  .milestones dt { font-weight: 600; color: var(--accent-2); margin-bottom: 0.4rem; }
+  .milestones dt:first-of-type { color: #66e5ae; }
+  .milestones dd { margin: 0 0 1.5rem; color: var(--muted); line-height: 1.6; }
+  @media (min-width: 900px) {
+    .verification, .roadmap-section {
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      align-items: center;
+      gap: 3rem;
+    }
+    .verification .section-header, .roadmap-section .section-header { margin-bottom: 0; }
+  }
   .code-added { color: #66e5ae; }
   .demo-tabs input:focus-visible + label,
   .tab-group input:focus-visible + label {
@@ -1271,7 +1365,6 @@ Exit code: 1</code></pre>
     outline-offset: 3px;
   }
   .hero-copy, .hero-visual, .demo-panels { min-width: 0; }
-  .install-cmd { max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; }
   .action-code pre, .differ-table-wrap { overflow-x: auto; }
   .pane-body { min-height: 15rem; }
   @media (min-width: 1000px) {
@@ -1283,7 +1376,6 @@ Exit code: 1</code></pre>
     }
     .hero-copy { text-align: left; }
     .hero-cta { justify-content: flex-start; }
-    .hero-install { align-items: flex-start; }
     .hero-headline { font-size: clamp(3.7rem, 5.8vw, 5rem); }
     .btn-primary, .btn-secondary { padding-inline: 1.1rem; }
     .demo-tabs label { padding-inline: 0.7rem; }
@@ -1293,29 +1385,45 @@ Exit code: 1</code></pre>
     .header-inner { gap: 0.8rem; padding: 1rem; }
     .header-nav { gap: 0.7rem; }
     .header-link { font-size: 0.85rem; }
-    .header-link[href="#how-it-works"] { display: none; }
-    .install-cmd { font-size: 0.8rem; padding: 0.6rem; }
+    .header-link[href="#verification"], .header-link[href="#how-it-works"] { display: none; }
+    .hero-install { padding-left: 0.5rem; padding-right: 0.1rem; gap: 0.1rem; }
+    .demo-header { padding: 0.8rem; }
+    .demo-filename { font-size: 0.75rem; }
+    .demo-header .badge { font-size: 0.67rem; padding-inline: 0.45rem; }
+    .landing-root main > section { padding: 2.7rem 1rem; }
+    .verification, section[id] { scroll-margin-top: 4.5rem; }
+    .action-code pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: 1rem; font-size: 0.8rem; }
+    .section-header h2 { font-size: 1.75rem; }
+    .hero-tagline { font-size: 1rem; line-height: 1.55; margin-bottom: 1.5rem; }
+    .hero-cta { margin-bottom: 1.4rem; }
+    .hero-inner { gap: 2.1rem; }
+    .tab-bar { max-width: 100%; }
+    .tab-group label { padding: 0.65rem 0.5rem; font-size: 0.8rem; }
     .use-cases-grid { grid-template-columns: minmax(0, 1fr); }
     .file-hint { max-width: 100%; overflow-wrap: anywhere; }
     .footer-inner { flex-wrap: wrap; }
-    .hero-section {
-      padding-top: 3.5rem;
-    }
-    .hero-cta {
-      flex-direction: column;
-      align-items: center;
-    }
+    .hero-cta { align-items: center; }
+    .btn-primary, .btn-secondary { font-size: 0.86rem; padding-inline: 0.85rem; }
+    .hero-eyebrow { font-size: 0.68rem; letter-spacing: 0.13em; }
     .pane-body {
       padding: 1rem;
       font-size: 0.82rem;
     }
     .demo-tabs {
-      padding: 0.85rem 1rem;
-      justify-content: center;
+      padding: 0.6rem;
+      gap: 0.1rem;
+      justify-content: space-between;
     }
     .demo-tabs label {
-      padding: 0.4rem 0.75rem;
-      font-size: 0.8rem;
+      padding: 0.6rem 0.24rem;
+      font-size: clamp(0.66rem, 3.1vw, 0.8rem);
     }
+  }
+  @media (max-width: 360px) {
+    .header-link[href^="https://github.com/"] { display: none; }
+    .hero-install .install-cmd { font-size: 0.68rem; }
+    .copy-install { padding-inline: 0.35rem; }
+    .demo-header { padding: 0.7rem 0.55rem; }
+    .demo-header .badge { font-size: 0.61rem; }
   }
 </style>

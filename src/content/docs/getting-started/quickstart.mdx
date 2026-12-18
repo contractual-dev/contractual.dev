@@ -23,8 +23,8 @@ info:
   title: Orders
   version: 1.0.0
   license:
-    name: MIT
-    identifier: MIT
+    name: Apache License 2.0
+    identifier: Apache-2.0
 servers:
   - url: https://orders.example.org
 security: []
@@ -86,7 +86,9 @@ orders: 1 change(s) (1 breaking) — suggested bump: major
 contractual breaking
 ```
 
-Expect exit code `1`. A valid server response can now omit `items` and break the checkout client. If that was accidental, restore the requirement. To explore an intentional major release, leave the change in place.
+Expect exit code `1`. A valid server response can now omit `items`. [Try the Checkout client](/#verification) with and without the list to see why that matters.
+
+If the change was accidental, restore the requirement. To explore an intentional major release, leave the change in place.
 
 ## 3. Explain the migration
 

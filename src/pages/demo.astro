@@ -687,7 +687,7 @@ before reading its length.</pre>
         <div class="file-sim">
           <div class="file-bar">
             <svg class="file-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm-1 2l5 5h-5V4zM6 20V4h6v6h6v10H6z"/></svg>
-            <span class="file-name">.github/workflows/contracts.yml</span>
+            <span class="file-name">.github/workflows/contracts-check.yml</span>
           </div>
           <pre class="file-body">name: Check contracts
 on:
@@ -706,7 +706,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: contractual-dev/action@v0.1.0-beta.4
+      - uses: codotech/contractual-action@v0.1.0-beta.4
         with:
           mode: pr-check
           auto-changeset: 'false'
@@ -719,11 +719,11 @@ jobs:
           <span class="card-title">Release workflow</span>
           <span class="card-source">github-action/release.mdx</span>
         </div>
-        <p class="card-desc">Auto-version on merge to main</p>
+        <p class="card-desc">Open a Version Contracts PR and release after version review</p>
         <div class="file-sim">
           <div class="file-bar">
             <svg class="file-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm-1 2l5 5h-5V4zM6 20V4h6v6h6v10H6z"/></svg>
-            <span class="file-name">.github/workflows/release.yml</span>
+            <span class="file-name">.github/workflows/contracts-release.yml</span>
           </div>
           <pre class="file-body">name: Release contracts
 on:
@@ -745,7 +745,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: contractual-dev/action@v0.1.0-beta.4
+      - uses: codotech/contractual-action@v0.1.0-beta.4
         with:
           mode: release
           base-branch: main

@@ -33,4 +33,4 @@ For a manual workflow, [apply the version locally](/versioning/usage/) and manag
 
 A consumer can download a release asset, record which version it used and run its own checks against the proposed payloads. The producer's latest snapshot and the schema that a client was built against may differ.
 
-On the [roadmap](https://github.com/contractual-dev/contractual/blob/next/ROADMAP.md), we plan to make that relationship explicit. A proposed lockfile would record the exact schema and digest. The producer could warn known consumers before merge. After publication, an automated upgrade PR could give each consumer a separate decision about adoption. These would be additional reviews in consumer repositories.
+We plan to support publication through GitHub Packages and let producers check changes against versions selected by declared consumers. We're exploring lockfiles to pin exact schemas and automated upgrade PRs to let consumers review each release in their own repositories. See the [roadmap](https://github.com/contractual-dev/contractual/blob/next/ROADMAP.md).

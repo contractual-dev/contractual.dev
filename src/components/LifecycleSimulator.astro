@@ -38,7 +38,7 @@
   <!-- Main Content Area -->
   <div class="lifecycle-content">
     <!-- Phase Title -->
-    <div class="phase-header">
+    <div class="phase-header" aria-live="polite" aria-atomic="true">
       <span class="phase-number"></span>
       <h3 class="phase-title"></h3>
       <p class="phase-description"></p>
@@ -407,7 +407,7 @@ No changes detected. Spec matches snapshot at version 1.0.0.`
   let typingTimeout: ReturnType<typeof setTimeout> | null = null;
 
   // DOM elements
-  const progressDots = document.querySelectorAll('.progress-dot');
+  const progressDots = document.querySelectorAll<HTMLButtonElement>('.progress-dot');
   const phaseNumber = document.querySelector('.phase-number');
   const phaseTitle = document.querySelector('.phase-title');
   const phaseDescription = document.querySelector('.phase-description');
@@ -420,27 +420,18 @@ No changes detected. Spec matches snapshot at version 1.0.0.`
   const currentPhaseSpan = document.querySelector('.current-phase');
   const replayBtn = document.querySelector('.terminal-replay');
 
-  function typeText(element: Element, text: string, callback?: () => void) {
-    if (typingTimeout) clearTimeout(typingTimeout);
-
-    let index = 0;
-    element.innerHTML = '';
-
-    function type() {
-      if (index < text.length) {
-        // Handle newlines
-        if (text[index] === '\n') {
-          element.innerHTML += '<br>';
-        } else {
-          element.innerHTML += text[index];
-        }
-        index++;
-        typingTimeout = setTimeout(type, 8); // Fast typing
-      } else if (callback) {
-        callback();
-      }
+  function typeText(element: Element, text: string) {
+    if (typingTimeout !== null) clearTimeout(typingTimeout);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      element.textContent = text;
+      return;
     }
 
+    let index = 0;
+    function type() {
+      element.textContent = text.slice(0, ++index);
+      if (index < text.length) typingTimeout = setTimeout(type, 8);
+    }
     type();
   }
 
@@ -509,6 +500,8 @@ No changes detected. Spec matches snapshot at version 1.0.0.`
     // Update progress dots
     progressDots.forEach((dot, i) => {
       dot.classList.toggle('active', i === index);
+      if (i === index) dot.setAttribute('aria-current', 'step');
+      else dot.removeAttribute('aria-current');
       dot.classList.toggle('completed', i < index);
     });
 
@@ -530,6 +523,7 @@ No changes detected. Spec matches snapshot at version 1.0.0.`
 
   // Event listeners
   progressDots.forEach((dot, index) => {
+    dot.setAttribute('aria-label', `Step ${index + 1}. ${phases[index].title}`);
     dot.addEventListener('click', () => updatePhase(index));
   });
 
@@ -545,12 +539,16 @@ No changes detected. Spec matches snapshot at version 1.0.0.`
     renderTerminal(phases[currentPhase]);
   });
 
-  // Keyboard navigation
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowLeft' && currentPhase > 0) {
-      updatePhase(currentPhase - 1);
-    } else if (e.key === 'ArrowRight' && currentPhase < phases.length - 1) {
-      updatePhase(currentPhase + 1);
+  // Keep arrow keys local to the step buttons. Other controls use them for radio selection.
+  document.querySelector<HTMLElement>('.lifecycle-progress')?.addEventListener('keydown', (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    const index = currentPhase + (event.key === 'ArrowLeft' ? -1 : 1);
+    const button = progressDots[index];
+    if (button) {
+      updatePhase(index);
+      button.focus();
     }
   });
 
@@ -560,6 +558,7 @@ No changes detected. Spec matches snapshot at version 1.0.0.`
 
 <style>
   .lifecycle-simulator {
+    --color-text-faint: #94a3b8;
     background: var(--color-bg-elevated, #0d1424);
     border: 1px solid var(--color-border-default, rgba(255, 255, 255, 0.08));
     border-radius: var(--radius-xl, 1rem);
@@ -590,7 +589,7 @@ No changes detected. Spec matches snapshot at version 1.0.0.`
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.1em;
-    color: var(--color-text-faint, #475569);
+    color: var(--color-text-faint, #94a3b8);
   }
 
   .progress-dots {
@@ -604,7 +603,7 @@ No changes detected. Spec matches snapshot at version 1.0.0.`
     border-radius: 50%;
     border: 2px solid var(--color-border-default, rgba(255, 255, 255, 0.15));
     background: transparent;
-    color: var(--color-text-faint, #475569);
+    color: var(--color-text-faint, #94a3b8);
     font-size: 0.7rem;
     font-weight: 600;
     cursor: pointer;
@@ -616,7 +615,7 @@ No changes detected. Spec matches snapshot at version 1.0.0.`
 
   .progress-dot:hover {
     border-color: var(--sl-color-accent, #6366f1);
-    color: var(--sl-color-accent, #6366f1);
+    color: var(--sl-color-accent-high, #a5b4fc);
   }
 
   .progress-dot.active {
@@ -628,7 +627,7 @@ No changes detected. Spec matches snapshot at version 1.0.0.`
   .progress-dot.completed {
     background: rgba(99, 102, 241, 0.2);
     border-color: var(--sl-color-accent, #6366f1);
-    color: var(--sl-color-accent, #6366f1);
+    color: var(--sl-color-accent-high, #a5b4fc);
   }
 
   .progress-connector {
@@ -648,7 +647,7 @@ No changes detected. Spec matches snapshot at version 1.0.0.`
     display: inline-block;
     font-size: 0.75rem;
     font-weight: 700;
-    color: var(--sl-color-accent, #6366f1);
+    color: var(--sl-color-accent-high, #a5b4fc);
     background: rgba(99, 102, 241, 0.15);
     padding: 0.25rem 0.75rem;
     border-radius: 999px;
@@ -671,12 +670,13 @@ No changes detected. Spec matches snapshot at version 1.0.0.`
   /* Content Layout */
   .lifecycle-content {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-lg, 1.5rem);
   }
 
   @media (min-width: 768px) {
     .lifecycle-content {
-      grid-template-columns: 1fr 280px;
+      grid-template-columns: minmax(0, 1fr) 280px;
       grid-template-rows: auto 1fr auto;
     }
 
@@ -729,7 +729,7 @@ No changes detected. Spec matches snapshot at version 1.0.0.`
 
   .terminal-title {
     font-size: 0.75rem;
-    color: var(--color-text-faint, #475569);
+    color: var(--color-text-faint, #94a3b8);
     margin-left: auto;
     margin-right: auto;
   }
@@ -737,7 +737,7 @@ No changes detected. Spec matches snapshot at version 1.0.0.`
   .terminal-replay {
     background: none;
     border: none;
-    color: var(--color-text-faint, #475569);
+    color: var(--color-text-faint, #94a3b8);
     cursor: pointer;
     padding: 0.25rem;
     border-radius: 0.25rem;
@@ -763,11 +763,11 @@ No changes detected. Spec matches snapshot at version 1.0.0.`
     word-break: break-word;
   }
 
-  .terminal-prompt {
+  .terminal-output :global(.terminal-prompt) {
     color: var(--color-patch, #22c55e);
   }
 
-  .terminal-command {
+  .terminal-output :global(.terminal-command) {
     color: var(--color-text-primary, #f8fafc);
   }
 
@@ -785,7 +785,7 @@ No changes detected. Spec matches snapshot at version 1.0.0.`
 
   .file-tree-container .file-tree {
     overflow-y: auto;
-    max-height: 220px;
+    max-height: 280px;
     padding: 0.75rem 1rem;
   }
 
@@ -802,7 +802,7 @@ No changes detected. Spec matches snapshot at version 1.0.0.`
   }
 
   .file-tree-header svg {
-    color: var(--color-text-faint, #475569);
+    color: var(--color-text-faint, #94a3b8);
   }
 
   .file-tree {
@@ -810,7 +810,7 @@ No changes detected. Spec matches snapshot at version 1.0.0.`
     font-size: 0.75rem;
   }
 
-  .file-entry {
+  .file-tree :global(.file-entry) {
     display: flex;
     align-items: center;
     color: var(--color-text-secondary, #94a3b8);
@@ -820,25 +820,25 @@ No changes detected. Spec matches snapshot at version 1.0.0.`
     white-space: nowrap;
   }
 
-  .file-entry:hover {
+  .file-tree :global(.file-entry:hover) {
     background: rgba(255, 255, 255, 0.04);
   }
 
-  .tree-indent {
+  .file-tree :global(.tree-indent) {
     display: inline-block;
     width: 1.5rem;
     flex-shrink: 0;
   }
 
-  .tree-branch {
-    color: var(--color-text-faint, #475569);
+  .file-tree :global(.tree-branch) {
+    color: var(--color-text-faint, #94a3b8);
     font-size: 0.75rem;
     margin-right: 4px;
     margin-left: 4px;
     flex-shrink: 0;
   }
 
-  .file-icon {
+  .file-tree :global(.file-icon) {
     width: 14px;
     height: 14px;
     min-width: 14px;
@@ -850,18 +850,18 @@ No changes detected. Spec matches snapshot at version 1.0.0.`
     margin-right: 6px;
   }
 
-  .folder-icon {
+  .file-tree :global(.folder-icon) {
     color: #fbbf24;
   }
 
-  .file-name {
+  .file-tree :global(.file-name) {
     flex: 1;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
-  .status-dot {
+  .file-tree :global(.status-dot) {
     width: 6px;
     height: 6px;
     border-radius: 50%;
@@ -869,27 +869,27 @@ No changes detected. Spec matches snapshot at version 1.0.0.`
     margin-left: 8px;
   }
 
-  .status-added {
+  .file-tree :global(.status-added) {
     background: var(--color-patch, #4ade80);
   }
 
-  .status-modified {
+  .file-tree :global(.status-modified) {
     background: var(--color-minor, #fbbf24);
   }
 
-  .status-deleted {
+  .file-tree :global(.status-deleted) {
     background: var(--color-breaking, #f87171);
   }
 
-  .file-entry.file-added .file-name {
+  .file-tree :global(.file-entry.file-added .file-name) {
     color: var(--color-patch, #4ade80);
   }
 
-  .file-entry.file-modified .file-name {
+  .file-tree :global(.file-entry.file-modified .file-name) {
     color: var(--color-minor, #fbbf24);
   }
 
-  .file-entry.file-deleted .file-name {
+  .file-tree :global(.file-entry.file-deleted .file-name) {
     color: var(--color-breaking, #f87171);
   }
 
@@ -925,7 +925,7 @@ No changes detected. Spec matches snapshot at version 1.0.0.`
 
   .pr-meta {
     font-size: 0.75rem;
-    color: var(--color-text-faint, #475569);
+    color: var(--color-text-faint, #94a3b8);
   }
 
   .pr-body {
@@ -1066,11 +1066,11 @@ No changes detected. Spec matches snapshot at version 1.0.0.`
 
   .nav-info {
     font-size: 0.85rem;
-    color: var(--color-text-faint, #475569);
+    color: var(--color-text-faint, #94a3b8);
   }
 
   .nav-info .current-phase {
-    color: var(--sl-color-accent, #6366f1);
+    color: var(--sl-color-accent-high, #a5b4fc);
     font-weight: 600;
   }
 
@@ -1099,5 +1099,15 @@ No changes detected. Spec matches snapshot at version 1.0.0.`
       height: 220px;
       font-size: 0.75rem;
     }
+  }
+
+  @media (max-width: 400px) {
+    .lifecycle-progress { gap: 0.65rem; }
+    .progress-dots { gap: 0.1rem; }
+    .nav-btn { padding-inline: 0.6rem; gap: 0.3rem; }
+    .pr-body { overflow-wrap: anywhere; padding-inline: 0.75rem; }
+    .file-tree-container .file-tree { padding-inline: 0.35rem; }
+    .file-tree :global(.tree-indent) { width: 0.7rem; }
+    .file-tree :global(.file-name) { white-space: normal; overflow-wrap: anywhere; }
   }
 </style>
