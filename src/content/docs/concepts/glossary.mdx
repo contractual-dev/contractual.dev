@@ -1,0 +1,49 @@
+---
+title: Glossary
+description: Terms used in Contractual's documentation and tooling output.
+---
+
+## Bump
+
+An increment to a contract's semantic version. A breaking change requires a `major` bump, a backward-compatible change requires a `minor` bump, and a metadata-only change requires a `patch` bump. When multiple changesets affect the same contract, the highest bump wins. See [Versioning](/versioning/overview/).
+
+## Breaking change
+
+A structural change to a contract that could cause existing consumers to fail. Examples include removing a field, adding a required request property, and narrowing the accepted values of a field. See [Classifications](/breaking/classifications/) for the rules Contractual applies to different spec formats.
+
+## Changeset
+
+A Markdown file in `.contractual/changesets/` that declares which contracts are changing, the required version bumps, and a description that becomes the changelog entry. Contractual consumes changesets when running `contractual version`. See [Changeset Format](/versioning/changeset-format/).
+
+## Contract
+
+A schema or specification managed by Contractual. Each contract has a unique name, a type, and a path to its source file in `contractual.yaml`.
+
+```yaml
+contracts:
+  - name: orders-api
+    type: openapi
+    path: ./specs/orders.openapi.yaml
+```
+
+See [Configuration](/reference/configuration/#contracts) and [Contract Management](/reference/contract/).
+
+## Governance
+
+The checks that validate a contract and detect changes before release. Linting validates the current spec, and breaking change detection compares it with its snapshot. Each contract can configure its own linter or differ. See [Linting](/linting/overview/) and [Breaking Change Detection](/breaking/overview/).
+
+## Non-breaking change
+
+A backward-compatible structural change, such as adding an optional field or loosening a constraint. Non-breaking changes map to `minor` bumps. See [Classifications](/breaking/classifications/).
+
+## Patch change
+
+A metadata-only change with no behavioral effect, such as updating a description or example. Patch changes map to `patch` bumps. See [Classifications](/breaking/classifications/).
+
+## Snapshot
+
+A stored copy of a released contract that provides a baseline for structural comparison. Contractual keeps snapshots in `.contractual/snapshots/` and updates them when applying version changes. See [Versioning](/versioning/overview/).
+
+## Version Contracts PR
+
+A pull request created by the GitHub Action to apply pending changesets. It contains version updates, snapshot and changelog changes, and consumed changesets. Merging it completes the versioning workflow, with publishing controlled by the configured release options. See [Release Automation](/github-action/release/).

@@ -55,7 +55,7 @@ export default defineConfig({
         },
       ],
       editLink: {
-        baseUrl: 'https://github.com/contractual-dev/contractual-docs/edit/main/',
+        baseUrl: 'https://github.com/contractual-dev/contractual.dev/edit/master/',
       },
       customCss: ['./src/styles/custom.css'],
       sidebar: [
@@ -72,6 +72,7 @@ export default defineConfig({
           items: [
             { label: 'Release Flow', slug: 'concepts/release-flow' },
             { label: 'Local vs CI', slug: 'concepts/local-vs-ci' },
+            { label: 'Glossary', slug: 'concepts/glossary' },
           ],
         },
         {
@@ -128,6 +129,7 @@ export default defineConfig({
             { label: 'Monorepo', slug: 'recipes/monorepo' },
           ],
         },
+        { label: 'Contact', slug: 'contact' },
       ],
     }),
   ],
