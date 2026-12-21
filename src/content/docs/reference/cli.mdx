@@ -3,16 +3,18 @@ title: "CLI commands"
 description: "Commands and options for the Contractual CLI."
 ---
 
+<span id="global-options" />
+
 Run `contractual --version` to identify your installed CLI. Use `contractual <command> --help` for the options accepted by that build. Run commands from your configured project root.
 
 ## Initialize and inspect
 
 | Command | Options |
 | --- | --- |
-| `contractual init` | `--initial-version <version>`, `--versioning independent`, `--yes`, `--force` |
-| `contractual contract add` | `--name`, `--type`, `--path`, `--initial-version`, `--skip-validation`, `--yes` |
+| <span id="init" />`contractual init` | `--initial-version <version>`, `--versioning independent`, `--yes`, `--force` |
+| <span id="contract" />`contractual contract add` | `--name`, `--type`, `--path`, `--initial-version`, `--skip-validation`, `--yes` |
 | `contractual contract list [name]` | `--json` |
-| `contractual status` | Show versions and pending changesets |
+| <span id="status" />`contractual status` | Show versions and pending changesets |
 
 Use `--force` only when intentionally reinitializing. Check the original files first. See [configuration](/reference/configuration/) and [contract management](/reference/contract/).
 
@@ -22,9 +24,9 @@ The following commands accept `--contract <name>` (short form `-c`) and `--forma
 
 | Command | Purpose | Additional flags |
 | --- | --- | --- |
-| `contractual lint` | Run configured linters | `--fail-on-warn` |
-| `contractual diff` | Show changes from saved snapshots | `--verbose`, `--severity` with `all`, `breaking`, `non-breaking` or `patch` |
-| `contractual breaking` | Fail on changes meeting a threshold | `--fail-on` with `breaking`, `non-breaking` or `any` |
+| <span id="lint" />`contractual lint` | Run configured linters | `--fail-on-warn` |
+| <span id="diff" />`contractual diff` | Show changes from saved snapshots | `--verbose`, `--severity` with `all`, `breaking`, `non-breaking` or `patch` |
+| <span id="breaking" />`contractual breaking` | Fail on changes meeting a threshold | `--fail-on` with `breaking`, `non-breaking` or `any` |
 
 ```sh
 contractual lint --format json > lint.json
@@ -32,18 +34,18 @@ contractual diff -c orders --format json > orders-diff.json
 contractual breaking -c orders --fail-on breaking
 ```
 
-[Read exit codes](/reference/exit-codes/) before interpreting a failed check.
+<span id="exit-codes" />[Read exit codes](/reference/exit-codes/) before interpreting a failed check.
 
 ## Record and version
 
 | Command | Effect |
 | --- | --- |
-| `contractual changeset` | Generate a Markdown file from the detected changes |
-| `contractual version --dry-run` | Preview version changes without applying them |
+| <span id="changeset" />`contractual changeset` | Generate a Markdown file from the detected changes |
+| <span id="version" />`contractual version --dry-run` | Preview version changes without applying them |
 | `contractual version` | Confirm and apply pending changesets |
 | `contractual version --yes` | Apply without the prompt |
 | `contractual version --no-sync-version` | Leave embedded version fields alone when applying |
-| `contractual pre enter <tag>` | Enter prerelease mode |
+| <span id="pre" />`contractual pre enter <tag>` | Enter prerelease mode |
 | `contractual pre status` | Inspect prerelease state |
 | `contractual pre exit` | Leave prerelease mode |
 
