@@ -26,12 +26,12 @@ The native resolver and default linter preserve the tested behavior of the previ
 
 The native differ system shares a structural walker across schema formats:
 
-- `native/packages/differs/core`: schema walker, classifiers, local reference resolution and result assembly.
-- `native/packages/differs/jsonschema`: standalone JSON Schema file and object comparison.
-- `native/packages/differs/openapi`: OpenAPI paths, operations, parameters and responses, with schema-level comparison delegated to the shared walker.
-- `native/packages/openapi/bundle`: OpenAPI document loading and external reference resolution.
+- `packages/differs/core`: schema walker, classifiers, local reference resolution and result assembly.
+- `packages/differs/jsonschema`: standalone JSON Schema file and object comparison.
+- `packages/differs/openapi`: OpenAPI paths, operations, parameters and responses, with schema-level comparison delegated to the shared walker.
+- `packages/openapi/bundle`: OpenAPI document loading and external reference resolution.
 
-Use the CLI for normal workflows. For programmatic Go integrations, install a published native module version, then import `github.com/contractual-dev/contractual/native/packages/differs/openapi`. The `DiffOpenAPI` function accepts two file paths and returns the classified changes. `DiffOpenAPIObjects` accepts two resolved `*core.Object` values when resolution has already been performed.
+Use the CLI for normal workflows. For programmatic Go integrations, install a published native module version, then import `github.com/contractual-dev/contractual/packages/differs/openapi`. The `DiffOpenAPI` function accepts two file paths and returns the classified changes. `DiffOpenAPIObjects` accepts two resolved `*core.Object` values when resolution has already been performed.
 
 ---
 
