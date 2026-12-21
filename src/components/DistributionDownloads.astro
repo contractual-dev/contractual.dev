@@ -17,7 +17,7 @@ const ordered = [...new Set([stable, beta, ...releases].filter(Boolean))];
   <p>The default installer selects <strong>{defaultRelease.version}</strong> ({defaultRelease.channel}). To pin a version or channel, see <a href="/getting-started/installation/">installation options</a>.</p>
 ) : (
   <Aside type="note" title="No native release promoted to a default channel">
-    {ordered.length ? 'The installer requires an exact version until a default channel is promoted.' : 'Native release archives will appear here after publication and verification. No native download is available yet.'}
+    Native release archives will appear here after publication and verification. No native download is available yet.
   </Aside>
 )}
 

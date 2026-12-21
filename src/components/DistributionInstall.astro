@@ -3,7 +3,7 @@ import { Aside, Code } from '@astrojs/starlight/components';
 import { installerCommand, readDistribution } from '../lib/distribution.mjs';
 
 const { stable, beta, defaultRelease, releases } = readDistribution();
-const pin = defaultRelease ?? releases[0];
+const pin = defaultRelease;
 ---
 
 {defaultRelease ? (
@@ -15,7 +15,6 @@ const pin = defaultRelease ?? releases[0];
   <Aside type="note" title="Native downloads forthcoming">
     No default native release is promoted yet. The installer commands below describe the planned installation flow.
     Check <a href="/getting-started/downloads/">release availability</a> before running them.
-    {pin && <p>Previously promoted versions are available by exact version on the release page.</p>}
   </Aside>
 )}
 

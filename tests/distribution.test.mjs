@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { parseDistribution, windowsInstallScript } from '../src/lib/distribution.mjs';
+import { assertReleaseHistory, parseDistribution, windowsInstallScript } from '../src/lib/distribution.mjs';
 
 const header = '# contractual-distribution-v1';
 const commit = 'a'.repeat(40);
@@ -23,7 +23,39 @@ test('uses the promoted stable release, otherwise beta, and retains exact histor
   assert.equal(distribution.beta.version, '1.1.0-beta.3');
   assert.deepEqual(distribution.releases.map(release => release.version), ['0.9.0-beta.5', '1.1.0-beta.3', '1.0.0']);
   assert.equal(parseDistribution(manifest('-', '1.1.0-beta.3', beta)).defaultRelease.version, '1.1.0-beta.3');
-  assert.equal(parseDistribution(manifest('-', '-', historical)).defaultRelease, null);
+  assert.equal(parseDistribution(manifest('-', '0.9.0-beta.5', historical)).defaultRelease.version, '0.9.0-beta.5');
+});
+
+test('requires the highest numeric release in each channel', () => {
+  const versions = ['1.9.0', '1.10.0', '2.0.0-beta.9', '2.0.0-beta.10'];
+  const parsed = parseDistribution(manifest('1.10.0', '2.0.0-beta.10', ...versions.map(row)));
+  assert.equal(parsed.defaultRelease.version, '1.10.0');
+  assert.equal(parsed.beta.version, '2.0.0-beta.10');
+  assert.throws(() => parseDistribution(manifest('1.9.0', '2.0.0-beta.10', ...versions.map(row))), /highest release/);
+  assert.throws(() => parseDistribution(manifest('1.10.0', '2.0.0-beta.9', ...versions.map(row))), /highest release/);
+  assert.throws(() => parseDistribution(manifest('-', '-', row('1.0.0'))), /highest release/);
+  assert.throws(() => parseDistribution(manifest('-', '-', row('1.0.0-beta.1'))), /highest release/);
+  assert.equal(parseDistribution(manifest('1.0.9223372036854775808', '-', row('1.0.9223372036854775807'), row('1.0.9223372036854775808'))).defaultRelease.version, '1.0.9223372036854775808');
+});
+
+test('preserves every previously promoted identity when adding new releases', () => {
+  const historicalRow = row('0.9.0-beta.5');
+  const stableRow = row('1.0.0');
+  const historical = parseDistribution(manifest('1.0.0', '0.9.0-beta.5', historicalRow, stableRow));
+  const newStable = row('1.0.1');
+  const newBeta = row('1.1.0-beta.0');
+  const advanced = parseDistribution(manifest('1.0.1', '1.1.0-beta.0', newBeta, stableRow, historicalRow, newStable));
+  assert.doesNotThrow(() => assertReleaseHistory(historical, advanced));
+  assert.doesNotThrow(() => assertReleaseHistory(parseDistribution(manifest('-', '-')), advanced));
+
+  const missing = parseDistribution(manifest('1.0.1', '1.1.0-beta.0', newBeta, historicalRow, newStable));
+  assert.throws(() => assertReleaseHistory(historical, missing), /1\.0\.0 must retain/);
+  const changedCommit = parseDistribution(manifest('1.0.0', '0.9.0-beta.5', historicalRow, stableRow.replace(commit, '0'.repeat(40))));
+  assert.throws(() => assertReleaseHistory(historical, changedCommit), /1\.0\.0 must retain/);
+  for (const checksum of hashes) {
+    const changedChecksum = parseDistribution(manifest('1.0.0', '0.9.0-beta.5', historicalRow, stableRow.replace(checksum, '1'.repeat(64))));
+    assert.throws(() => assertReleaseHistory(historical, changedChecksum), /1\.0\.0 must retain/);
+  }
 });
 
 test('download archives match the native release naming and configured checksum order', () => {

@@ -27,6 +27,16 @@ function readChannel(row, name) {
   return version;
 }
 
+function compareVersions(left, right) {
+  const leftParts = versionPattern.exec(left).slice(1).map(part => BigInt(part ?? '0'));
+  const rightParts = versionPattern.exec(right).slice(1).map(part => BigInt(part ?? '0'));
+  for (let index = 0; index < leftParts.length; index++) {
+    if (leftParts[index] > rightParts[index]) return 1;
+    if (leftParts[index] < rightParts[index]) return -1;
+  }
+  return 0;
+}
+
 export function parseDistribution(source) {
   if (!source.endsWith('\n') || source.includes('\r')) {
     throw new Error('distribution.tsv must use LF endings and a final newline');
@@ -38,6 +48,7 @@ export function parseDistribution(source) {
   const stableVersion = readChannel(stableRow, 'stable');
   const betaVersion = readChannel(betaRow, 'beta');
   const releases = new Map();
+  const highest = { stable: null, beta: null };
   for (const row of releaseRows) {
     const [kind, version, commit, ...hashes] = row.split('\t');
     if (
@@ -57,10 +68,14 @@ export function parseDistribution(source) {
       const name = `contractual_${version}_${os}_${arch}.${extension}`;
       return { os, arch, label, name, sha256: hashes[index], url: `${downloadBase}/${name}` };
     });
+    const channel = version.includes('-beta.') ? 'beta' : 'stable';
+    if (!highest[channel] || compareVersions(version, highest[channel]) > 0) {
+      highest[channel] = version;
+    }
     releases.set(version, {
       version,
       commit,
-      channel: version.includes('-beta.') ? 'beta' : 'stable',
+      channel,
       releaseUrl,
       sourceUrl: `${repository}/commit/${commit}`,
       checksumsUrl: `${downloadBase}/checksums.txt`,
@@ -72,9 +87,26 @@ export function parseDistribution(source) {
       throw new Error(`Channel points to an unlisted release: ${version}`);
     }
   }
+  if (stableVersion !== highest.stable || betaVersion !== highest.beta) {
+    throw new Error('Each channel in distribution.tsv must select its highest release');
+  }
   const stable = releases.get(stableVersion) ?? null;
   const beta = releases.get(betaVersion) ?? null;
   return { stable, beta, defaultRelease: stable ?? beta, releases: [...releases.values()] };
+}
+
+export function assertReleaseHistory(base, current) {
+  const currentReleases = new Map(current.releases.map(release => [release.version, release]));
+  for (const previous of base.releases) {
+    const release = currentReleases.get(previous.version);
+    if (
+      !release ||
+      release.commit !== previous.commit ||
+      previous.archives.some((archive, index) => archive.sha256 !== release.archives[index].sha256)
+    ) {
+      throw new Error(`Previously promoted release ${previous.version} must retain its commit and all six archive checksums`);
+    }
+  }
 }
 
 export function readDistribution() {

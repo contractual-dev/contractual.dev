@@ -11,6 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: pnpm/action-setup@v6
         with:
@@ -21,6 +22,20 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: node --test tests/distribution.test.mjs
+      - name: Preserve promoted release identities
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git cat-file -e "$BASE_SHA^{commit}"
+          if git cat-file -e "$BASE_SHA:public/distribution.tsv" 2>/dev/null; then
+            git show "$BASE_SHA:public/distribution.tsv" > "$RUNNER_TEMP/distribution-base.tsv"
+            node --input-type=module - "$RUNNER_TEMP/distribution-base.tsv" <<'NODE'
+          import { readFileSync } from 'node:fs';
+          import { assertReleaseHistory, parseDistribution, readDistribution } from './src/lib/distribution.mjs';
+          assertReleaseHistory(parseDistribution(readFileSync(process.argv[2], 'utf8')), readDistribution());
+          NODE
+          fi
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm build
   installer:
