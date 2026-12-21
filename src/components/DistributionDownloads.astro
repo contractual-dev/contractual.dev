@@ -1,0 +1,70 @@
+---
+import { Aside, Code } from '@astrojs/starlight/components';
+import { readDistribution, windowsInstallScript } from '../lib/distribution.mjs';
+
+const { stable, beta, defaultRelease, releases } = readDistribution();
+const ordered = [...new Set([stable, beta, ...releases].filter(Boolean))];
+---
+
+<dl>
+  <dt>Stable channel</dt>
+  <dd>{stable ? <a href={`#v${stable.version}`}>{stable.version}</a> : 'Not available yet'}</dd>
+  <dt>Beta channel</dt>
+  <dd>{beta ? <a href={`#v${beta.version}`}>{beta.version}</a> : 'Not available yet'}</dd>
+</dl>
+
+{defaultRelease ? (
+  <p>The default installer selects <strong>{defaultRelease.version}</strong> ({defaultRelease.channel}). To pin a version or channel, see <a href="/getting-started/installation/">installation options</a>.</p>
+) : (
+  <Aside type="note" title="No native release promoted to a default channel">
+    {ordered.length ? 'The installer requires an exact version until a default channel is promoted.' : 'Native release archives will appear here after publication and verification. No native download is available yet.'}
+  </Aside>
+)}
+
+<h2>Release archives</h2>
+<p>Each promoted release lists the six verified archive checksums from the <a href="/distribution.tsv">distribution manifest</a>. Versions are CLI releases and are independent of the contracts you version.</p>
+
+{ordered.map(release => (
+  <section aria-labelledby={`v${release.version}`}>
+    <h3 id={`v${release.version}`}>{release.version} ({release.channel})</h3>
+    <p>
+      <a href={release.releaseUrl}>GitHub release</a> · <a href={release.checksumsUrl}>checksums.txt</a> · <a href={release.sourceUrl}>Source commit</a>
+    </p>
+    <div class="archive-table-wrap">
+      <table class="archive-table">
+        <thead><tr><th scope="col">Platform</th><th scope="col">Archive</th><th scope="col">SHA-256</th></tr></thead>
+        <tbody>
+          {release.archives.map(archive => (
+            <tr>
+              <th scope="row">{archive.label}</th>
+              <td><a href={archive.url} aria-label={`Download ${archive.label} ${release.version}`}>{archive.name}</a></td>
+              <td><code>{archive.sha256}</code></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+))}
+
+<h2 id="windows-installation">Windows installation</h2>
+{ordered.length ? (
+  <>
+    <p>In PowerShell, select the archive for your architecture. The commands below verify the SHA-256 against the promoted manifest before extracting the executable to your user installation directory and updating <code>PATH</code>. Choose the desired release.</p>
+    {ordered.map(release => (
+      <details>
+        <summary>Install {release.version} with PowerShell</summary>
+        <Code lang="powershell" code={windowsInstallScript(release)} />
+      </details>
+    ))}
+    <p>After installation, open a new terminal and run <code>contractual --version</code>. To remove the binary, delete <code>$env:LOCALAPPDATA/Contractual/bin/contractual.exe</code> and remove the corresponding directory from your user <code>PATH</code>.</p>
+  </>
+) : (
+  <p>Version-specific PowerShell instructions will appear here when a native release is promoted.</p>
+)}
+
+<style>
+  .archive-table-wrap { overflow-x: auto; }
+  .archive-table th { text-align: left; }
+  .archive-table a, .archive-table code { overflow-wrap: anywhere; white-space: normal; }
+</style>

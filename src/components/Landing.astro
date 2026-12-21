@@ -2,6 +2,9 @@
 // Landing.astro - Developer tool landing page for contractual.dev
 import CheckoutExample from './CheckoutExample.astro';
 import LifecycleSimulator from './LifecycleSimulator.astro';
+import { installerCommand, readDistribution } from '../lib/distribution.mjs';
+
+const { defaultRelease } = readDistribution();
 ---
 
 <div class="landing-root">
@@ -46,15 +49,23 @@ import LifecycleSimulator from './LifecycleSimulator.astro';
             <a href="#lifecycle" class="btn-secondary">Explore the workflow</a>
           </div>
 
-          <div class="hero-install">
-            <code class="install-cmd">npm i -g @contractual/cli@0.1.0-beta.5</code>
-            <button type="button" class="copy-install" aria-label="Copy install command" title="Copy install command" hidden>
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                <rect x="8" y="8" width="13" height="13" rx="2" />
-                <path d="M16 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1" />
-              </svg>
-            </button>
-            <span role="status" class="copy-status"></span>
+          <div class="hero-distribution">
+            {defaultRelease ? (
+              <>
+                <p class="release-label">Native CLI {defaultRelease.version} · macOS and Linux</p>
+                <div class="hero-install">
+                  <code class="install-cmd">{installerCommand}</code>
+                  <button type="button" class="copy-install" aria-label="Copy install command" title="Copy install command" hidden>
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                      <rect x="8" y="8" width="13" height="13" rx="2" />
+                      <path d="M16 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1" />
+                    </svg>
+                  </button>
+                  <span role="status" class="copy-status"></span>
+                </div>
+              </>
+            ) : <p class="release-label">Native CLI downloads are forthcoming.</p>}
+            <a href="/getting-started/downloads/" class="text-link">{defaultRelease ? 'All platforms and checksums' : 'Check native release availability'}</a>
           </div>
         </div>
 
@@ -366,11 +377,11 @@ Dry run - no changes applied</code></pre>
       </div>
       <dl class="milestones">
         <dt>Available today</dt>
-        <dd>The beta checks local snapshots, versions contracts independently and attaches schemas to GitHub Releases.</dd>
+        <dd>The CLI checks local snapshots, versions contracts independently and attaches schemas to GitHub Releases through the Action.{defaultRelease && ` The native CLI ${defaultRelease.version} is available.`}</dd>
         <dt>Planned</dt>
-        <dd>Publish and retrieve schemas through GitHub Packages. Give agents versioned context and show potential impact on declared consumers in PRs through a GitHub App.</dd>
+        <dd>{!defaultRelease && 'Publish native CLI archives after release verification. '}Publish and retrieve schemas through GitHub Packages. Give agents versioned context and show potential impact on declared consumers in PRs through a GitHub App.</dd>
         <dt>Exploring</dt>
-        <dd>Manifests and lockfiles, automated upgrade PRs, more registry adapters, a standalone binary, MCP and agent skills for service discovery.</dd>
+        <dd>Manifests and lockfiles, automated upgrade PRs, more registry adapters, MCP and agent skills for service discovery.</dd>
       </dl>
     </section>
   </main>
@@ -613,6 +624,19 @@ Dry run - no changes applied</code></pre>
   .btn-secondary:hover {
     border-color: rgba(99, 102, 241, 0.3);
     background: var(--surface-3);
+  }
+
+  .hero-distribution {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.45rem;
+  }
+
+  .release-label {
+    color: var(--ink-2);
+    font-size: 0.86rem;
+    margin: 0;
   }
 
   .hero-install {

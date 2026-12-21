@@ -11,63 +11,27 @@ Contractual's built-in OpenAPI differ supports **both OpenAPI 3.0 and 3.1** with
 
 ## How resolution works
 
-Before comparing two specs, Contractual uses [`@redocly/openapi-core`](https://redocly.com/docs/cli/) to load and dereference each document. This step:
+Before comparing two specs, the native CLI loads documents with its built-in Go reference resolver. This step:
 
 - Resolves accessible `$ref` pointers, including cross-file references
 - Normalizes multi-file specs into a single in-memory document
-- Handles both 3.0 and 3.1 parsing rules correctly
-- Produces a plain JavaScript object that the structural differ can walk
+- Handles OpenAPI 3.0 and 3.1 and preserves circular-reference safety
+- Produces an ordered schema object that the structural differ can walk
 
-You do not need to install `@redocly/openapi-core` yourself. It ships as a dependency of `@contractual/differs.openapi`.
+The native resolver and default linter preserve the tested behavior of the previous Redocly-based implementation. Supported declarative `redocly.yaml` configuration works without Node.js. Executable JavaScript plugins and unsupported preprocessors or decorators require a custom command configured through [Contractual's configuration](/reference/configuration/).
 
 ---
 
 ## Package architecture
 
-The differ system is split into three packages that compose together:
+The native differ system shares a structural walker across schema formats:
 
-```
-@contractual/differs.core
-  Walker, classifiers, ref-resolver, result assembly.
-  Shared by all differs.
+- `native/packages/differs/core`: schema walker, classifiers, local reference resolution and result assembly.
+- `native/packages/differs/jsonschema`: standalone JSON Schema file and object comparison.
+- `native/packages/differs/openapi`: OpenAPI paths, operations, parameters and responses, with schema-level comparison delegated to the shared walker.
+- `native/packages/openapi/bundle`: OpenAPI document loading and external reference resolution.
 
-@contractual/differs.json-schema
-  Thin wrapper over core. Same public API as before.
-  Handles standalone JSON Schema files.
-
-@contractual/differs.openapi
-  Uses Redocly to resolve specs (3.0 and 3.1).
-  Structural layer: paths, operations, parameters, responses.
-  Delegates schema-level diffing to the core walker.
-```
-
-You interact with the differ through the Contractual CLI or GitHub Action. You only import the packages directly if you are integrating programmatically.
-
----
-
-## Programmatic API
-
-```typescript
-import { diffOpenApi } from '@contractual/differs.openapi';
-
-const result = await diffOpenApi('old-spec.yaml', 'new-spec.yaml');
-
-console.log(result.suggestedBump); // 'major' | 'minor' | 'patch' | 'none'
-console.log(result.summary);
-// { breaking: 1, nonBreaking: 0, patch: 0, unknown: 0 }
-
-for (const change of result.changes) {
-  console.log(`[${change.severity}] ${change.message}`);
-}
-```
-
-If you have already resolved the spec objects yourself (for example, from a custom bundler), use `diffOpenApiObjects` instead to skip the Redocly resolution step:
-
-```typescript
-import { diffOpenApiObjects } from '@contractual/differs.openapi';
-
-const result = diffOpenApiObjects(oldSpecObject, newSpecObject);
-```
+Use the CLI for normal workflows. For programmatic Go integrations, install a published native module version, then import `github.com/contractual-dev/contractual/native/packages/differs/openapi`. The `DiffOpenAPI` function accepts two file paths and returns the classified changes. `DiffOpenAPIObjects` accepts two resolved `*core.Object` values when resolution has already been performed.
 
 ---
 

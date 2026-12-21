@@ -1,27 +1,13 @@
 ---
 title: "Install the CLI"
-description: "Pin the Contractual beta and verify the executable before starting."
+description: "Install and verify the native Contractual executable on macOS, Linux or Windows."
 ---
 
-Use Node.js **22.12 or newer**. The examples pin the CLI to the tested beta. The version of the CLI is independent of your schema versions and the GitHub Action tag.
+import DistributionInstall from '../../../components/DistributionInstall.astro';
 
-## Install for your project
+Contractual's native CLI is a standalone Go executable. It requires neither Node.js nor a Go toolchain. The CLI release version is independent of your schema versions and the GitHub Action tag.
 
-```sh
-npm install --save-dev --save-exact @contractual/cli@0.1.0-beta.5
-npx contractual --version
-```
-
-Commit the lockfile. Use `npx contractual` in place of `contractual` for a project-local installation.
-
-## Install globally
-
-```sh
-npm install -g @contractual/cli@0.1.0-beta.5
-contractual --version
-```
-
-Both commands should report `0.1.0-beta.5`. To inspect release channels, run `npm view @contractual/cli dist-tags`. An unqualified install follows `latest`, which can point at a different build.
+<DistributionInstall />
 
 ## Start from an existing spec
 

@@ -1,0 +1,42 @@
+---
+import { Aside, Code } from '@astrojs/starlight/components';
+import { installerCommand, readDistribution } from '../lib/distribution.mjs';
+
+const { stable, beta, defaultRelease, releases } = readDistribution();
+const pin = defaultRelease ?? releases[0];
+---
+
+{defaultRelease ? (
+  <Aside type="tip" title="Native CLI available">
+    The installer currently selects version <strong>{defaultRelease.version}</strong> ({defaultRelease.channel}).
+    <a href="/getting-started/downloads/">Review release archives and SHA-256 checksums</a>.
+  </Aside>
+) : (
+  <Aside type="note" title="Native downloads forthcoming">
+    No default native release is promoted yet. The installer commands below describe the planned installation flow.
+    Check <a href="/getting-started/downloads/">release availability</a> before running them.
+    {pin && <p>Previously promoted versions are available by exact version on the release page.</p>}
+  </Aside>
+)}
+
+<h2>macOS and Linux</h2>
+<p>Choose the native CLI for Intel or ARM64. The installer detects the operating system and architecture, downloads the selected archive from GitHub Releases, and verifies its SHA-256 checksum before installing it. The default installation directory is <code>$HOME/.local/bin</code>.</p>
+
+<Code code={`${installerCommand}\ncontractual --version`} lang="sh" />
+<p>Ensure the installation directory is on your <code>PATH</code>. Use <code>--install-dir</code> to select a different directory.</p>
+
+<h3>Choose a release channel</h3>
+<p>The default command selects the promoted stable release when available, otherwise the promoted beta. To require one channel explicitly:</p>
+<Code code={`${installerCommand} -s -- --stable\n${installerCommand} -s -- --beta`} lang="sh" />
+<ul>
+  <li>Stable: {stable ? <strong>{stable.version}</strong> : 'not available yet'}</li>
+  <li>Beta: {beta ? <strong>{beta.version}</strong> : 'not available yet'}</li>
+</ul>
+
+<h3>Pin an exact version</h3>
+<p>For CI and reproducible local builds, use a promoted version shown on the <a href="/getting-started/downloads/">download page</a>. An exact pin can also intentionally install an older native release.{!pin && " Replace X.Y.Z with the desired promoted version once available."}</p>
+<Code code={`${installerCommand} -s -- --version ${pin?.version ?? 'X.Y.Z'}\ncontractual --version`} lang="sh" />
+<p>Confirm the reported version matches your selection. To choose a different installation directory, add <code>--install-dir /path/to/bin</code>.</p>
+
+<h2>Windows</h2>
+<p>{releases.length ? "Download the appropriate Windows ZIP archive" : "Once a native release is promoted, download the appropriate Windows ZIP archive"} from the <a href="/getting-started/downloads/#windows-installation">download page</a>. Follow its PowerShell instructions to verify the checksum, extract the executable and add it to your user <code>PATH</code>.</p>

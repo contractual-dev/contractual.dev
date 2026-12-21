@@ -1,0 +1,14 @@
+---
+title: "Native downloads"
+description: "Find promoted Contractual releases, platform archives and verified SHA-256 checksums."
+---
+
+import DistributionDownloads from '../../../components/DistributionDownloads.astro';
+
+Contractual distributes native CLI archives through [GitHub Releases](https://github.com/contractual-dev/contractual/releases). This page lists releases promoted for native installation after their published assets have been verified. Historical npm versions are independent of this distribution.
+
+<DistributionDownloads />
+
+## macOS and Linux installation
+
+Use the [native installer](/getting-started/installation/) or download the archive for your operating system and architecture. For a direct download, compare its SHA-256 digest with the value on this page using `sha256sum` on Linux or `shasum -a 256` on macOS. Extract the verified archive and place the `contractual` executable in a directory on your `PATH`.
