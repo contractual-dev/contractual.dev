@@ -28,6 +28,8 @@ Use [contract add](/reference/contract/) to register an additional schema and cr
 
 ## Contract fields
 
+<span id="contracts" />
+
 | Field | Use |
 | --- | --- |
 | `name` | Unique identifier beginning with a lowercase letter, followed by lowercase letters, digits or hyphens |
@@ -43,7 +45,7 @@ Treat custom commands as executable code. Review changes to the configuration be
 
 Each contract has an independent version. Keep the generated `changeset.autoDetect` setting for the usual workflow. With `changeset.requireOnPR: true`, the Action expects the PR's changesets to cover each changed contract with a sufficient bump. Configure automatic commits and the breaking-change policy in the [workflow](/github-action/pr-checks/).
 
-The [editor schema](/schema.json) describes accepted configuration keys. Some keys are reserved for future use. Fixed versioning, built-in AI features and generation hooks are outside this beta's supported workflow. AsyncAPI and ODCS require custom engines or disabled checks.
+<span id="ai" />The [editor schema](/schema.json) describes accepted configuration keys. Some keys are reserved for future use. Fixed versioning, built-in AI features and generation hooks are outside this beta's supported workflow. AsyncAPI and ODCS require custom engines or disabled checks.
 
 ## Files to commit
 
