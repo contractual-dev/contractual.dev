@@ -5,7 +5,7 @@
 import type MiniSearch from 'minisearch';
 import type { SearchResult } from 'minisearch';
 
-type SearchEntry = { title: string; titles: string[] };
+type SearchEntry = { id: string; title: string; titles: string[]; text: string };
 type SearchHit = SearchEntry & { id: string; match: Record<string, string[]> };
 
 function isSearchHit(result: SearchResult): result is SearchResult & SearchHit {
@@ -589,15 +589,22 @@ function tokenizeSearchText(text: string): string[] {
 }
 
 async function loadSearch() {
-  const [{ default: Search }, { default: index }] = await Promise.all([
-    import('minisearch'), import('../data/reference-search-index.json'),
+  const [{ default: Search }, { docsOutline }] = await Promise.all([
+    import('minisearch'), import('../data/docs-outline'),
   ]);
-  return Search.loadJSON<SearchEntry>(JSON.stringify(index), {
+  const search = new Search<SearchEntry>({
     fields: ['title', 'titles', 'text'],
     storeFields: ['title', 'titles'],
     tokenize: tokenizeSearchText,
     searchOptions: { fuzzy: 0.2, prefix: true, boost: { title: 4, text: 2, titles: 1 } },
   });
+  search.addAll(docsOutline.flatMap((group) => group.pages.map((page) => ({
+    id: page.path,
+    title: page.title,
+    titles: [group.title],
+    text: `${page.question} ${page.sections.join(' ')}`,
+  }))));
+  return search;
 }
 
 const excerptPages = new Map<string, Promise<Map<string, string>>>();
@@ -649,6 +656,7 @@ function closeSearch(restoreFocus = true) {
   if (restoreFocus) searchTrigger?.focus(); searchTrigger = null;
 }
 function openSearch() {
+  if (!document.querySelector('.VPNavBarSearchButton')) return;
   if (searchModal) return;
   closeScreen(); closeSidebar(); closeMobileOutline();
   searchTrigger = document.activeElement as HTMLElement | null;
@@ -767,7 +775,7 @@ function openSearch() {
 for (const button of document.querySelectorAll('.VPNavBarSearchButton')) button.addEventListener('click', openSearch);
 document.addEventListener('keydown', (event) => {
   const editable = event.target instanceof HTMLElement && (event.target.matches('input, textarea, select') || event.target.isContentEditable);
-  if ((event.key.toLowerCase() === 'k' && (event.metaKey || event.ctrlKey)) || (event.key === '/' && !editable && !event.metaKey && !event.ctrlKey)) {
+  if (document.querySelector('.VPNavBarSearchButton') && ((event.key.toLowerCase() === 'k' && (event.metaKey || event.ctrlKey)) || (event.key === '/' && !editable && !event.metaKey && !event.ctrlKey))) {
     event.preventDefault(); openSearch(); return;
   }
   if (event.key === 'Escape') {
