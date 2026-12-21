@@ -410,7 +410,7 @@ PATH=$saved_path
 if command -v shasum >/dev/null 2>&1; then
     shasum_path=$tmp/shasum-path
     mkdir "$shasum_path"
-    for utility in sh curl uname awk grep tail od tr wc mkdir chmod mktemp tar mv rm rmdir cp ln shasum; do
+    for utility in sh curl uname awk grep tail od tr wc mkdir chmod mktemp tar gzip mv rm rmdir cp ln cat shasum; do
         ln -s "$(command -v "$utility")" "$shasum_path/$utility"
     done
     PATH=$shasum_path
