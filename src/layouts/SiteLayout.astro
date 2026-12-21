@@ -1,0 +1,95 @@
+---
+import site from '../data/site.json';
+
+interface Props {
+  page: (typeof site.pages)[number];
+  contentOverride?: string;
+  notFound?: boolean;
+}
+
+const { page, contentOverride, notFound = false } = Astro.props;
+const fragments = import.meta.glob<string>('../markup/fragments/*.html', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+const contents = import.meta.glob<string>('../markup/pages/*.html', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
+function fragment(id: string | null): string {
+  if (id === null) return '';
+  const markup = fragments[`../markup/fragments/${id}.html`];
+  if (markup === undefined) throw new Error(`Missing site fragment: ${id}`);
+  return markup;
+}
+
+const header = notFound
+  ? fragment(page.header).replace('VPNavBar home top', 'VPNavBar top')
+  : fragment(page.header);
+const content = contentOverride ?? contents[`../markup/pages/${page.content}.html`];
+if (content === undefined) throw new Error(`Missing content for ${page.path}`);
+
+const origin = Astro.site ?? new URL('https://changesets.dev');
+const pageUrl = new URL(page.path, origin);
+const socialImage = new URL(
+  page.path.startsWith('/blog/') && page.path !== '/blog/' ? `${page.path}.png` : '/og-image.png',
+  origin,
+);
+---
+
+<!DOCTYPE html>
+<html lang="en-US" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{page.title}</title>
+    <meta name="description" content={page.description} />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="preload stylesheet" href="/assets/style.BGPCNVzF.css" as="style" />
+    <link rel="preload stylesheet" href="/assets/vp-icons.ecf5a2fe.css" as="style" />
+    <link rel="preload" href="/assets/inter-roman-latin.BGqfVNJZ.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="icon" href="/logo-light.svg?v=2" media="(prefers-color-scheme: light)" />
+    <link rel="icon" href="/logo-dark.svg?v=2" media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.siteTitle} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#006dcc" />
+    <link rel="stylesheet" href="/assets/reference-fonts.css" />
+    <script id="check-dark-mode" is:inline>
+      (() => {
+        const appearance = localStorage.getItem('vitepress-theme-appearance') || 'auto';
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (appearance === 'auto' ? prefersDark : appearance === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
+    <script id="check-mac-os" is:inline>
+      document.documentElement.classList.toggle('mac', /Mac|iPhone|iPod|iPad/i.test(navigator.platform));
+    </script>
+    <meta property="og:title" content={page.title} />
+    <meta property="og:description" content={page.description} />
+    <meta property="og:url" content={pageUrl.href} />
+    <meta property="og:image" content={socialImage.href} />
+  </head>
+  <body>
+    <div id="app">
+      <div class="Layout" data-v-1e4443a3>
+        <span tabindex="-1" data-v-bbac5f17></span>
+        <a href="#VPContent" class="VPSkipLink visually-hidden" data-v-bbac5f17>Skip to content</a>
+        {page.sidebar && <div class="VPBackdrop" data-v-1e4443a3 data-v-22a8cfda hidden></div>}
+        <Fragment set:html={header} />
+        {page.localNav && <Fragment set:html={fragment(page.localNav)} />}
+        {page.sidebar && <Fragment set:html={fragment(page.sidebar)} />}
+        <Fragment set:html={content} />
+        <Fragment set:html={fragment(page.footer)} />
+      </div>
+    </div>
+    <script>
+      import '../scripts/interactions.ts';
+    </script>
+  </body>
+</html>
