@@ -117,10 +117,14 @@ release_row() {
 set_channels() {
     {
         printf '# contractual-distribution-v1\nstable\t%s\nbeta\t%s\n' "$1" "$2"
-        release_row 1.1.0
-        release_row 1.2.3
-        release_row 1.3.0-beta.2
-        release_row 1.3.0-beta.10
+        if [ "$1" != - ]; then
+            if [ "$1" != 1.1.0 ]; then release_row 1.1.0; fi
+            release_row "$1"
+        fi
+        if [ "$2" != - ]; then
+            if [ "$2" = 1.3.0-beta.10 ]; then release_row 1.3.0-beta.2; fi
+            release_row "$2"
+        fi
     } > "$fixture/distribution.tsv"
 }
 
@@ -205,7 +209,13 @@ assert_version "$HOME/.local/bin" 1.3.0-beta.2
 
 # Higher beta number beats a lower one numerically, and automatic downgrade
 # is forbidden. Exact pins intentionally allow a downgrade.
-set_channels 1.2.3 1.3.0-beta.10
+{
+    printf '# contractual-distribution-v1\nstable\t1.2.3\nbeta\t1.3.0-beta.10\n'
+    release_row 1.3.0-beta.10
+    release_row 1.2.3
+    release_row 1.3.0-beta.2
+    release_row 1.1.0
+} > "$fixture/distribution.tsv"
 run_ok --beta
 assert_version "$HOME/.local/bin" 1.3.0-beta.10
 before=$(digest "$HOME/.local/bin/contractual")
@@ -232,10 +242,12 @@ done
 INSTALL_TEST_OS=Windows_NT INSTALL_TEST_ARCH=amd64
 run_fail --install-dir "$tmp/unsupported"
 assert_output 'Unsupported operating system'
+assert_output 'https://contractual.dev/getting-started/downloads/'
 [ ! -s "$INSTALL_TEST_LOG" ] || fail 'Unsupported OS downloaded files'
 INSTALL_TEST_OS=Linux INSTALL_TEST_ARCH=riscv64
 run_fail --install-dir "$tmp/unsupported"
 assert_output 'Unsupported processor architecture'
+assert_output 'https://contractual.dev/getting-started/downloads/'
 [ ! -s "$INSTALL_TEST_LOG" ] || fail 'Unsupported architecture downloaded files'
 INSTALL_TEST_OS=Darwin INSTALL_TEST_ARCH=arm64
 
@@ -261,6 +273,17 @@ awk 'BEGIN { FS=OFS="\t" } $1 == "stable" { $2="9.9.9" } 1' \
 expect_manifest_failure
 set_channels 1.3.0-beta.2 1.2.3
 expect_manifest_failure
+set_channels 1.1.0 1.3.0-beta.2
+release_row 1.2.3 >> "$fixture/distribution.tsv"
+expect_manifest_failure
+release_row 1.3.0-beta.10 >> "$fixture/distribution.tsv"
+expect_manifest_failure
+set_channels - 1.3.0-beta.2
+release_row 1.1.0 >> "$fixture/distribution.tsv"
+expect_manifest_failure
+set_channels 1.2.3 -
+release_row 1.3.0-beta.2 >> "$fixture/distribution.tsv"
+expect_manifest_failure
 awk '{ printf "%s\r\n", $0 }' "$tmp/valid-manifest" > "$fixture/distribution.tsv"
 expect_manifest_failure
 printf '\000\n' >> "$fixture/distribution.tsv"
@@ -270,6 +293,7 @@ expect_manifest_failure
 set_channels - -
 run_fail --install-dir "$guard_dir"
 assert_output 'No release is available'
+assert_output 'https://contractual.dev/getting-started/downloads/'
 
 # Checksum corruption and download failure retain the old executable.
 set_channels 1.2.3 1.3.0-beta.2
@@ -313,6 +337,47 @@ assert_output 'must be a regular file'
 cp "$tmp/good-archive" "$archive"
 set_channels 1.2.3 1.3.0-beta.2
 
+# A binary can execute in the staging directory but fail at the final path.
+# A failed update restores the exact previous file and a failed first install
+# leaves no executable behind.
+rm "$tmp/archive/contractual"
+cat > "$tmp/archive/contractual" <<'BINARY'
+#!/bin/sh
+case "$0" in
+    */.contractual-install.*/contractual) printf '1.2.3\n' ;;
+    *) printf '9.9.9\n' ;;
+esac
+BINARY
+chmod +x "$tmp/archive/contractual"
+tar -czf "$archive" -C "$tmp/archive" contractual
+set_channels 1.2.3 1.3.0-beta.2
+run_fail --install-dir "$guard_dir"
+assert_output 'The installed binary reports 9.9.9 at its final path, expected 1.2.3'
+assert_output 'Previous installation restored'
+[ "$(digest "$guard_dir/contractual")" = "$original_binary" ] || fail 'Failed final-path verification lost old binary'
+assert_version "$guard_dir" 1.2.3
+run_fail --install-dir "$tmp/failed-first-install"
+assert_output 'at its final path'
+assert_output 'Failed installation removed'
+[ ! -e "$tmp/failed-first-install/contractual" ] || fail 'Failed first installation left a binary'
+assert_clean "$tmp/failed-first-install"
+cat > "$tmp/archive/contractual" <<'BINARY'
+#!/bin/sh
+case "$0" in
+    */.contractual-install.*/contractual) printf '1.2.3\n' ;;
+    *) exit 27 ;;
+esac
+BINARY
+chmod +x "$tmp/archive/contractual"
+tar -czf "$archive" -C "$tmp/archive" contractual
+set_channels 1.2.3 1.3.0-beta.2
+run_fail --install-dir "$guard_dir"
+assert_output 'The installed binary could not run at its final path'
+[ "$(digest "$guard_dir/contractual")" = "$original_binary" ] || fail 'Failed final-path execution lost old binary'
+assert_version "$guard_dir" 1.2.3
+cp "$tmp/good-archive" "$archive"
+set_channels 1.2.3 1.3.0-beta.2
+
 # Never overwrite an npm-managed link, directory, or concurrent installation.
 link_dir=$tmp/link-dir
 mkdir "$link_dir"
@@ -345,7 +410,7 @@ PATH=$saved_path
 if command -v shasum >/dev/null 2>&1; then
     shasum_path=$tmp/shasum-path
     mkdir "$shasum_path"
-    for utility in sh curl uname awk grep tail od tr wc mkdir chmod mktemp tar mv rm rmdir cp shasum; do
+    for utility in sh curl uname awk grep tail od tr wc mkdir chmod mktemp tar mv rm rmdir cp ln shasum; do
         ln -s "$(command -v "$utility")" "$shasum_path/$utility"
     done
     PATH=$shasum_path
@@ -367,8 +432,9 @@ if [ -n "${CONTRACTUAL_TEST_BINARY:-}" ]; then
     native_archive=$fixture/contractual_${candidate_version}_${os}_${arch}.tar.gz
     tar -czf "$native_archive" -C "$tmp/archive" contractual NOTICE
     candidate_hash=$(digest "$native_archive")
+    case "$candidate_version" in *-beta.*) stable=-; beta=$candidate_version ;; *) stable=$candidate_version; beta=- ;; esac
     {
-        printf '# contractual-distribution-v1\nstable\t-\nbeta\t-\nrelease\t%s\t%s' "$candidate_version" "$commit"
+        printf '# contractual-distribution-v1\nstable\t%s\nbeta\t%s\nrelease\t%s\t%s' "$stable" "$beta" "$candidate_version" "$commit"
         for i in 1 2 3 4 5 6; do printf '\t%s' "$candidate_hash"; done
         printf '\n'
     } > "$fixture/distribution.tsv"

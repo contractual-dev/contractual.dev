@@ -8,6 +8,8 @@ manifest_url=https://contractual.dev/distribution.tsv
 release_url=https://github.com/contractual-dev/contractual/releases/download
 scratch=
 lock_dir=
+backup=
+replacement_pending=
 
 fail() {
     printf 'contractual installer: %s\n' "$*" >&2
@@ -34,6 +36,29 @@ is_release_version() {
 }
 
 cleanup() {
+    # A missing staged file means the atomic rename completed. If the final
+    # executable has not passed verification, restore the previous file or
+    # remove the failed first installation before cleaning up the backup.
+    if [ -n "$replacement_pending" ] && [ ! -e "$staged" ]; then
+        if [ -L "$target" ] || [ -d "$target" ]; then
+            printf 'contractual installer: Could not roll back changed install path %s.\n' "$target" >&2
+            if [ -n "$backup" ]; then
+                printf 'Original executable retained at %s\n' "$backup" >&2
+                scratch=
+            fi
+        elif [ -n "$backup" ]; then
+            if mv -f "$backup" "$target"; then
+                printf 'Previous installation restored at %s\n' "$target" >&2
+            else
+                printf 'contractual installer: Rollback failed. Original executable retained at %s\n' "$backup" >&2
+                scratch=
+            fi
+        elif rm -f "$target"; then
+            printf 'Failed installation removed from %s\n' "$target" >&2
+        else
+            printf 'contractual installer: Could not remove failed installation at %s\n' "$target" >&2
+        fi
+    fi
     if [ -n "$scratch" ]; then
         rm -rf "$scratch"
     fi
@@ -119,12 +144,20 @@ select_release() {
                 if (!valid_hex($i, 64)) invalid()
             archive_hashes[$2] = $hash_field
             commits[$2] = $3
+            if (is_beta($2)) {
+                if (latest_beta == "" || compare_versions($2, latest_beta) > 0)
+                    latest_beta = $2
+            } else if (latest_stable == "" || compare_versions($2, latest_stable) > 0)
+                latest_stable = $2
         }
         END {
             if (failed) exit 1
             if (NR < 3 || (stable != "-" && !(stable in archive_hashes)) ||
                 (beta != "-" && !(beta in archive_hashes)))
                 report("Invalid distribution manifest (missing channel or release).")
+            if (stable != (latest_stable == "" ? "-" : latest_stable) ||
+                beta != (latest_beta == "" ? "-" : latest_beta))
+                report("Invalid distribution manifest (channel must select its highest release).")
             if (mode == "version")
                 selected = requested
             else if (mode == "stable")
@@ -134,7 +167,7 @@ select_release() {
             else
                 selected = stable == "-" ? beta : stable
             if (selected == "-")
-                report("No release is available for the selected channel. See https://contractual.dev/download/")
+                report("No release is available for the selected channel. See https://contractual.dev/getting-started/downloads/")
             if (!(selected in archive_hashes))
                 report("Release " selected " is not listed in the distribution manifest.")
             if (installed != "" && mode != "version") {
@@ -180,12 +213,12 @@ main() {
     case "$(uname -s)" in
         Darwin) os=darwin ;;
         Linux) os=linux ;;
-        *) fail 'Unsupported operating system. See https://contractual.dev/download/ for Windows and manual downloads.' ;;
+        *) fail 'Unsupported operating system. See https://contractual.dev/getting-started/downloads/ for Windows and manual downloads.' ;;
     esac
     case "$(uname -m)" in
         x86_64|amd64) arch=amd64 ;;
         arm64|aarch64) arch=arm64 ;;
-        *) fail 'Unsupported processor architecture. See https://contractual.dev/download/.' ;;
+        *) fail 'Unsupported processor architecture. See https://contractual.dev/getting-started/downloads/.' ;;
     esac
     case "$os-$arch" in
         darwin-amd64) hash_field=4 ;;
@@ -283,7 +316,27 @@ main() {
     # The private temporary directory is on the destination filesystem, so
     # this final rename replaces an existing executable atomically.
     [ ! -d "$target" ] && [ ! -L "$target" ] || fail "The install location changed: $target"
+    if [ -n "$installed" ]; then
+        [ -f "$target" ] && [ -x "$target" ] || fail "The install location changed: $target"
+        saved_version=$("$target" --version) || fail "Could not recheck installed version at $target."
+        [ "$saved_version" = "$installed" ] || fail "The installed version changed during download: $target"
+        backup=$scratch/previous-contractual
+        # Keep the original bytes and metadata even after the destination is
+        # replaced. A hard link is preferred where the filesystem supports it.
+        ln "$target" "$backup" 2>/dev/null || cp -p "$target" "$backup" ||
+            fail "Could not back up the existing installation at $target."
+        [ -f "$backup" ] && [ ! -L "$backup" ] || fail 'The existing executable backup is not a regular file.'
+    elif [ -e "$target" ]; then
+        fail "The install location changed: $target"
+    fi
+
+    [ ! -d "$target" ] && [ ! -L "$target" ] || fail "The install location changed: $target"
+    replacement_pending=yes
     mv -f "$staged" "$target" || fail "Could not install $target."
+    final_version=$("$target" --version) || fail 'The installed binary could not run at its final path.'
+    [ "$final_version" = "$version" ] ||
+        fail "The installed binary reports $final_version at its final path, expected $version."
+    replacement_pending=
 
     printf 'Installed Contractual %s at %s\n' "$version" "$target"
     printf 'Source commit %s\n' "$commit"
