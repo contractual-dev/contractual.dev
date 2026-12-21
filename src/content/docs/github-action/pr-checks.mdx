@@ -1,181 +1,29 @@
 ---
-title: PR Checks
-description: "Configure the Contractual GitHub Action pr-check mode: inputs, outputs, and customization."
+title: "Pull request checks"
+description: "Decide which changes block a pull request and who writes its changeset."
 ---
 
-import { Aside, Code } from '@astrojs/starlight/components';
+The [check workflow](/github-action/setup/) uses `mode: pr-check` on `pull_request`. It reads the checked-out configuration and snapshots, runs lint and comparison, and looks for changeset files in the PR. It attempts to post or update a report using the workflow token.
 
-In `pr-check` mode, the action runs on pull requests to detect breaking changes, post diff tables, and generate changesets.
+## Read a failed check
 
----
+| Finding | What to do |
+| --- | --- |
+| Lint errors | Correct the schema or the configured check. |
+| Missing or insufficient changeset | Run `contractual changeset` and review the generated file. Cover each changed contract with at least the suggested bump. |
+| Breaking change | Restore compatibility or follow the project's review process for an intentional breaking release. |
+| Missing PR comment | Check workflow logs and token permissions. A comment failure can leave the check result intact. |
 
-## What happens on each PR
+By default, `fail-on-breaking` is true. Set it to `'false'` only if your policy allows intentional breaking changes after review. Lint errors and required changesets are checked separately. In `contractual.yaml`, `changeset.requireOnPR` controls the changeset requirement.
 
-1. The Action checks out the branch at the latest commit
-2. `contractual lint` validates every contract
-3. `contractual breaking` compares each spec against its snapshot
-4. A PR comment is posted with a diff table
-5. A changeset file is generated and committed to the PR branch
-6. If `fail-on-breaking: true` and breaking changes are found, the check fails
+## Automatic changesets
 
----
+The Action defaults to `auto-changeset: 'true'`. The setup guide turns it off to keep the checkout read-only. To allow automatic commits in a trusted same-repository workflow, grant that job `contents: write` and `pull-requests: write`, check out the PR branch with credentials available for the push, and enable `auto-changeset`. Branch protections must allow the commit.
 
-## Workflow
-
-```yaml
-name: Contractual PR Check
-
-on:
-  pull_request:
-    paths:
-      - 'specs/**'
-      - 'schemas/**'
-      - 'contractual.yaml'
-
-permissions:
-  contents: write
-  pull-requests: write
-
-jobs:
-  contractual-check:
-    name: Check contracts
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          ref: ${{ github.head_ref }}
-
-      - name: Run Contractual
-        uses: codotech/contractual-action@v0
-        with:
-          mode: pr-check
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-```
-
----
-
-## Inputs
-
-| Input | Description | Default |
-|-------|-------------|---------|
-| `mode` | Must be `pr-check` |  |
-| `github-token` | Token for PR comments and commits | `${{ github.token }}` |
-| `config-path` | Path to `contractual.yaml` | `./contractual.yaml` |
-| `fail-on-breaking` | Fail if breaking changes detected | `true` |
-| `auto-changeset` | Auto-generate changeset if missing | `true` |
-| `anthropic-api-key` | Anthropic API key for AI explanations |  |
-
----
+For fork PRs, have the contributor include the changeset. The Action skips automatic commits to forks. A read-only token can also prevent PR comments. Keep untrusted code away from write credentials, especially when the configuration runs custom commands.
 
 ## Outputs
 
-| Output | Description |
-|--------|-------------|
-| `has-breaking` | `'true'` if breaking changes detected |
-| `has-changes` | `'true'` if any spec changes detected |
-| `changeset-created` | `'true'` if a changeset was committed |
+Use a step `id` to read `has-changes`, `has-breaking` and `changeset-created`. GitHub exposes them as strings. Use the job result to enforce the check. Make it a required check in the branch rules if it should block merges.
 
----
-
-## Customization
-
-### Allow breaking changes without failing
-
-```yaml
-- uses: codotech/contractual-action@v0
-  with:
-    mode: pr-check
-    fail-on-breaking: false
-```
-
-Use the output for conditional logic:
-
-```yaml
-- uses: codotech/contractual-action@v0
-  id: check
-  with:
-    mode: pr-check
-    fail-on-breaking: false
-
-- name: Warn on breaking
-  if: steps.check.outputs.has-breaking == 'true'
-  run: echo "::warning::Breaking changes detected"
-```
-
-### Disable auto-changeset
-
-```yaml
-- uses: codotech/contractual-action@v0
-  with:
-    mode: pr-check
-    auto-changeset: false
-```
-
-### Enable AI explanations
-
-Add the Anthropic API key to get AI-powered change explanations:
-
-```yaml
-- uses: codotech/contractual-action@v0
-  with:
-    mode: pr-check
-    anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
-```
-
-1. Go to **Settings** > **Secrets and variables** > **Actions**
-2. Add `ANTHROPIC_API_KEY` with the key
-
----
-
-## Path filtering
-
-Use `paths` filters to run only when relevant files change:
-
-```yaml
-on:
-  pull_request:
-    paths:
-      - 'specs/**'
-      - 'schemas/**'
-      - 'contractual.yaml'
-```
-
-For monorepos:
-
-```yaml
-on:
-  pull_request:
-    paths:
-      - 'services/orders/specs/**'
-      - 'services/orders/contractual.yaml'
-```
-
----
-
-## Forked PR limitations
-
-GitHub does not allow fork PRs to have write permissions by default. Options:
-
-1. **Use `pull_request_target`**: runs with base branch permissions (use with caution)
-2. **Require contributors to create a branch** on the upstream repo
-3. **Disable auto-changeset for forks**:
-
-```yaml
-- uses: codotech/contractual-action@v0
-  with:
-    mode: pr-check
-    auto-changeset: ${{ github.event.pull_request.head.repo.fork == false }}
-```
-
-<Aside type="caution">
-Forked PRs receive read-only tokens by default. The action cannot commit changesets or post comments on fork PRs without `pull_request_target`.
-</Aside>
-
----
-
-## Next steps
-
-- [Setup](/github-action/setup): Initial workflow setup
-- [Release Automation](/github-action/release): Configure release mode
+The report describes detected changes to the contract. It does not identify every affected consumer.

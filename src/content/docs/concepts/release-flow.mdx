@@ -1,148 +1,36 @@
 ---
-title: Release Flow
-description: The two-PR pattern for versioning and releasing contract changes.
+title: "From proposed change to released schema"
+description: "Follow a contract through a feature pull request and a separate version review."
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+Two reviews answer different questions. The first asks whether a schema change should ship. The second asks which version and migration guidance consumers should receive.
 
-Contractual uses a **two-PR pattern** for releasing contract changes. This separates the work of making changes from the work of releasing them.
+## Change review
 
----
+The producer edits a spec and runs `contractual diff` against the snapshot. A reviewer sees both the changed guarantee and a [changeset](/versioning/changeset-format/) describing the release impact. The snapshot stays untouched.
 
-## The two-PR pattern
+For example, making `items` optional in an Orders response means a client can receive an order with no list. If the change is intentional, document the client migration and agree how to handle the major release. Resolve the [PR check](/github-action/pr-checks/) under your repository policy.
 
-```mermaid
-flowchart LR
-    A[Feature PR] -->|merge| B[main]
-    B --> C{Changesets exist?}
-    C -->|yes| D[Version PR created]
-    D -->|merge| E[Release]
-    E --> F[Git tags]
-    E --> G[GitHub Releases]
-```
+## Version review
 
-### Feature PR
+After one or more change PRs merge, the [release workflow](/github-action/release/) collects the changesets. It proposes a Version Contracts PR with independent version bumps, updated snapshots and changelog entries. For each contract the highest requested bump wins.
 
-Your everyday work: spec changes plus a changeset file.
+| File | Change PR | Version Contracts PR |
+| --- | --- | --- |
+| Schema | Edit the definition | Synchronize supported version fields if enabled |
+| `.contractual/changesets/` | Record release intent | Consume pending files |
+| `.contractual/snapshots/` | Keep the accepted baseline | Replace with the new version |
+| `.contractual/versions.json` | Keep the recorded versions | Record new versions |
+| `CHANGELOG.md` | Review the proposed notes in the changeset | Check the assembled entries |
 
-1. Edit your spec files
-2. Run `contractual diff` to see the impact
-3. Run `contractual changeset` to describe the changes
-4. Commit spec + changeset files together
-5. Open a PR
+## Release
 
-The GitHub Action runs `pr-check` mode:
-- Validates specs with linters
-- Posts a diff table as a PR comment
-- Warns about breaking changes
+Merging the version PR can create tags and GitHub Releases with attached schemas. Consumers can download a specific asset. Publishing a schema does not deploy the service or update any client.
 
-### Version PR
+For a manual workflow, [apply the version locally](/versioning/usage/) and manage Git and distribution yourself.
 
-When changesets accumulate on `main`, the Action creates a **Version Contracts** PR:
+## What consumers can verify today
 
-- Consumes all pending changesets
-- Bumps versions according to changeset declarations
-- Updates `versions.json` and `CHANGELOG.md`
-- Creates new snapshots
+A consumer can download a release asset, record which version it used and run its own checks against the proposed payloads. The producer's latest snapshot and the schema that a client was built against may differ.
 
-Reviewers approve the Version PR to confirm the release is ready.
-
-### Release
-
-When the Version PR merges:
-
-- Git tags are created (e.g., `orders-api@2.0.0`)
-- GitHub Releases are created with changelogs
-- Spec files can be attached as release artifacts
-
----
-
-## Full lifecycle diagram
-
-```mermaid
-sequenceDiagram
-    participant Dev as Developer
-    participant CLI as Contractual CLI
-    participant Git as Git
-    participant GH as GitHub
-    participant Action as GitHub Action
-
-    Dev->>CLI: contractual diff
-    CLI-->>Dev: Shows changes and suggested bump
-    Dev->>CLI: contractual changeset
-    CLI-->>Dev: Creates .contractual/changesets/xyz.md
-    Dev->>Git: git add && git commit && git push
-    Dev->>GH: Open Feature PR
-    GH->>Action: Trigger pr-check
-    Action-->>GH: Post diff comment
-    Dev->>GH: Merge Feature PR
-
-    Note over GH,Action: Changesets accumulate on main
-
-    Action->>GH: Create Version PR
-    Dev->>GH: Review and merge Version PR
-    GH->>Action: Trigger release
-    Action->>GH: Create git tags
-    Action->>GH: Create GitHub Releases
-```
-
----
-
-## What triggers each step
-
-| Trigger | What happens |
-|---------|--------------|
-| PR opened/updated | Action runs `pr-check`: lint, diff, post comment |
-| PR merged to main | Changesets added to main branch |
-| Changesets exist on main | Action creates Version PR |
-| Version PR merged | Action creates tags and releases |
-
----
-
-## Where version bumps happen
-
-Version numbers are **never** bumped on Feature PRs. The Version PR is the only place where versions change:
-
-| File | When updated |
-|------|--------------|
-| `contractual.yaml` | Never (versions not stored here) |
-| `.contractual/versions.json` | On Version PR |
-| `.contractual/snapshots/*.yaml` | On Version PR |
-| `CHANGELOG.md` | On Version PR |
-
-This keeps Feature PRs focused on the actual changes, not version numbers.
-
----
-
-## Pre-release workflow
-
-For alpha, beta, or release candidate versions:
-
-```mermaid
-flowchart LR
-    A[pre enter beta] --> B[Feature PRs]
-    B --> C[Version PR]
-    C --> D[2.0.0-beta.0]
-    D --> E[More PRs]
-    E --> F[Version PR]
-    F --> G[2.0.0-beta.1]
-    G --> H[pre exit]
-    H --> I[Version PR]
-    I --> J[2.0.0]
-```
-
-1. Enter pre-release: `contractual pre enter beta`
-2. Make changes and merge Feature PRs as normal
-3. Version PRs produce `-beta.0`, `-beta.1`, etc.
-4. Exit pre-release: `contractual pre exit`
-5. Final Version PR produces stable version
-
-See [Pre-release Versioning](/versioning/pre-release) for details.
-
----
-
-## See also
-
-- [Local vs CI](/concepts/local-vs-ci) - Why Contractual is git-agnostic
-- [GitHub Action Setup](/github-action/setup) - Configure the Action
-- [Changeset Format](/versioning/changeset-format) - Changeset file structure
+We plan to support publication through GitHub Packages and let producers check changes against versions selected by declared consumers. We're exploring lockfiles to pin exact schemas and automated upgrade PRs to let consumers review each release in their own repositories. See the [roadmap](https://github.com/contractual-dev/contractual/blob/next/ROADMAP.md).

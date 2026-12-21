@@ -1,49 +1,31 @@
-# Starlight Starter Kit: Basics
+# contractual.dev
 
-[![Built with Starlight](https://astro.badg.es/v2/built-with-starlight/tiny.svg)](https://starlight.astro.build)
+The website and documentation for [Contractual](https://github.com/contractual-dev/contractual), an open-source schema lifecycle manager for OpenAPI and JSON Schema.
 
-```
-npm create astro@latest -- --template starlight
-```
+## Run locally
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+Use Node.js 22.12 or newer and pnpm 8.15.9. The static build renders Mermaid diagrams with Chromium.
 
-## 🚀 Project Structure
-
-Inside of your Astro + Starlight project, you'll see the following folders and files:
-
-```
-.
-├── public/
-├── src/
-│   ├── assets/
-│   ├── content/
-│   │   └── docs/
-│   └── content.config.ts
-├── astro.config.mjs
-├── package.json
-└── tsconfig.json
+```sh
+pnpm install --frozen-lockfile
+pnpm exec playwright install chromium
+pnpm dev
 ```
 
-Starlight looks for `.md` or `.mdx` files in the `src/content/docs/` directory. Each file is exposed as a route based on its file name.
+Open [localhost on port 5200](http://localhost:5200/). Run `pnpm build` and `pnpm preview` to check the production output.
 
-Images can be added to `src/assets/` and embedded in Markdown with a relative link.
+## Where to edit
 
-Static assets, like favicons, can be placed in the `public/` directory.
+- `src/components/Landing.astro` and `src/pages/index.astro` contain the homepage and social metadata.
+- `src/components/LifecycleSimulator.astro` contains the interactive example.
+- `src/content/docs/` contains the guides. Navigation lives in `astro.config.mjs`.
+- `public/schema.json` is the editor schema for `contractual.yaml`. Verify accepted fields against the pinned CLI package.
 
-## 🧞 Commands
+## Before merging a documentation release
 
-All commands are run from the root of the project, from a terminal:
+1. Run the [Orders quickstart](src/content/docs/getting-started/quickstart.mdx) and [event recipe](src/content/docs/recipes/json-schema-events.mdx) in fresh directories with the documented CLI version.
+2. Confirm the Action repository and exact tag resolve. Exercise both workflows in a test repository, including the release after merging the version PR.
+3. Check that the [roadmap](https://github.com/contractual-dev/contractual/blob/next/ROADMAP.md) is reachable. Keep planned features out of runnable examples.
+4. Build the site and review desktop and narrow layouts, internal links, code samples and the generated search index.
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Check out [Starlight’s docs](https://starlight.astro.build/), read [the Astro documentation](https://docs.astro.build), or jump into the [Astro Discord server](https://astro.build/chat).
+Open changes against `master`. Keep release claims tied to published artifacts and their limitations.

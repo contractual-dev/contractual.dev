@@ -72,7 +72,9 @@ export default defineConfig({
           items: [
             { label: 'Release Flow', slug: 'concepts/release-flow' },
             { label: 'Local vs CI', slug: 'concepts/local-vs-ci' },
+            { label: 'Coding agents', slug: 'concepts/coding-agents' },
             { label: 'Glossary', slug: 'concepts/glossary' },
+            { label: 'Roadmap ↗', link: 'https://github.com/contractual-dev/contractual/blob/next/ROADMAP.md' },
           ],
         },
         {
