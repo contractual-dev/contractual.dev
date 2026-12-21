@@ -43,7 +43,7 @@ For OpenAPI 3.0 and 3.1, Contractual compares paths, operations, operation param
 | Request body | Existing clients can keep sending the list. New clients may omit it. | Non-breaking |
 | Response body | A client that previously always received a list must now handle its absence. | Breaking |
 
-Contractual uses Redocly to resolve OpenAPI references. Make sure references resolve from both the working document and the snapshot. When a body declares multiple media types, the beta compares the `application/json` schema if present, otherwise the first available schema. Review other representations, security requirements and server addresses separately.
+The native CLI uses Contractual's built-in reference resolver for OpenAPI documents. Make sure references resolve from both the working document and the snapshot. When a body declares multiple media types, the beta compares the `application/json` schema if present, otherwise the first available schema. Review other representations, security requirements and server addresses separately.
 
 [See the OpenAPI support guide](/reference/openapi-support/)
 

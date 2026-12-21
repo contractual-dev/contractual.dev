@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://contractual.dev/schema.json",
   "title": "Contractual Configuration",
-  "description": "Project configuration for Contractual CLI 0.1.0-beta.5. OpenAPI and JSON Schema have built-in checks.",
+  "description": "Project configuration for Contractual CLI. OpenAPI and JSON Schema have built-in checks.",
   "type": "object",
   "required": ["contracts"],
   "properties": {

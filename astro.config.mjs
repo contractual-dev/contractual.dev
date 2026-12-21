@@ -64,6 +64,7 @@ export default defineConfig({
           items: [
             { label: 'Introduction', slug: 'getting-started' },
             { label: 'Installation', slug: 'getting-started/installation' },
+            { label: 'Native downloads', slug: 'getting-started/downloads' },
             { label: 'Quickstart', slug: 'getting-started/quickstart' },
           ],
         },
