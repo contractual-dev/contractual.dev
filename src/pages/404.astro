@@ -1,17 +1,15 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
-import site from '../data/site.json';
-
-const home = site.pages.find(({ path }) => path === '/');
-if (!home) throw new Error('Missing homepage metadata for the 404 page');
+import home from '../data/contractual-home.json';
 const page = {
   ...home,
   path: '/404.html',
-  title: `404 | ${site.siteTitle}`,
+  title: '404 | Contractual',
+  description: 'The requested page could not be found.',
   localNav: null,
   sidebar: null,
 };
-const content = `<div data-v-20f9708b data-v-1e4443a3 class="VPContent" id="VPContent"><div data-v-12fc02a3 data-v-20f9708b class="NotFound"><p data-v-12fc02a3 class="code">404</p><h1 data-v-12fc02a3 class="title"><bdi data-v-12fc02a3>PAGE NOT FOUND</bdi></h1><div data-v-12fc02a3 class="divider"></div><blockquote data-v-12fc02a3 class="quote"><bdi data-v-12fc02a3>But if you don't change your direction, and if you keep looking, you may end up where you are heading.</bdi></blockquote><div data-v-12fc02a3 class="action"><a data-v-12fc02a3 class="link" href="/" aria-label="go to home"><bdi data-v-12fc02a3>Take me home</bdi></a></div></div></div>`;
+const content = `<div data-v-20f9708b data-v-1e4443a3 class="VPContent" id="VPContent"><div data-v-12fc02a3 data-v-20f9708b class="NotFound"><p data-v-12fc02a3 class="code">404</p><h1 data-v-12fc02a3 class="title">Page not found</h1><div data-v-12fc02a3 class="divider"></div><p data-v-12fc02a3 class="quote">The page you requested has moved or is unavailable.</p><div data-v-12fc02a3 class="action"><a data-v-12fc02a3 class="link" href="/">Back to the homepage</a></div></div></div>`;
 ---
 
 <SiteLayout page={page} contentOverride={content} notFound />

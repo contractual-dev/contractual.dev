@@ -4,7 +4,7 @@ import site from '../data/site.json';
 
 export function getStaticPaths() {
   return site.pages
-    .filter((page) => !['/404', '/404/', '/404.html'].includes(page.path))
+    .filter((page) => !['/', '/404', '/404/', '/404.html'].includes(page.path))
     .map((page) => ({
       params: { slug: page.path.replace(/^\/+|\/+$/g, '') || undefined },
       props: { page },

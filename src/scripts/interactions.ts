@@ -257,6 +257,19 @@ backdrop?.addEventListener('click', () => closeSidebar(true));
 sidebar?.addEventListener('click', (event) => {
   if (event.target instanceof Element && event.target.closest('a')) closeSidebar();
 });
+if (sidebar && sidebarButton && document.body.classList.contains('docs-theme')) {
+  sidebarButton.setAttribute('aria-label', 'Documentation menu');
+  const menuLabel = sidebarButton.querySelector('.menu-text');
+  if (menuLabel) menuLabel.textContent = 'Contents';
+
+  const heading = element('div', 'docs-sidebar-heading');
+  const close = element('button', 'docs-sidebar-close', [], 'Close');
+  close.type = 'button';
+  close.setAttribute('aria-label', 'Close documentation menu');
+  close.addEventListener('click', () => closeSidebar(true));
+  heading.append(element('span', '', [], 'Documentation'), close);
+  sidebar.querySelector('nav')?.before(heading);
+}
 // The theme hides the drawer on desktop. Keep its active item visible when a
 // new document is opened from farther down the navigation tree.
 const currentSidebarLink = sidebar?.querySelector<HTMLElement>('[aria-current="page"]');

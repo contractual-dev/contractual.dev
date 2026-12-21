@@ -1,0 +1,242 @@
+/* Contractual Relay — selected Deep Violet color system. */
+:root {
+  --accent-0: #FCFBFD;
+  --accent-10: #F2F0F6;
+  --accent-20: #E0DAEA;
+  --accent-30: #CEC4DF;
+  --accent-40: #B7A6D1;
+  --accent-50: #9B7FC2;
+  --accent-60: #7D57AA;
+  --accent-70: #644489;
+  --accent-80: #452E61;
+  --accent-90: #2B1B3E;
+  --accent-100: #1E122D;
+  --ink-0: #FCFCFC;
+  --ink-10: #F1F1F1;
+  --ink-20: #DCDDDD;
+  --ink-30: #C8C8C9;
+  --ink-40: #ADADAF;
+  --ink-50: #8B8B8E;
+  --ink-60: #67696C;
+  --ink-70: #515359;
+  --ink-80: #353941;
+  --ink-90: #1C2330;
+  --ink-100: #111824;
+  --neutral-white: #FFFFFF;
+  --neutral-canvas: #F9FAFC;
+  --neutral-subtle: #F0F3F7;
+  --neutral-border: #DCE2EA;
+  --neutral-strong-border: #BEC8D5;
+
+  --page: #F9FAFC;
+  --surface: #FFFFFF;
+  --subtle: #F0F3F7;
+  --line: #DCE2EA;
+  --text: #1C2330;
+  --muted: #525C68;
+  --primary: #644489;
+  --primary-text: #FFFFFF;
+  --link: #644489;
+  --brand-heading: #644489;
+  --accent-soft: #F2F0F6;
+  --code-bg: #171E2A;
+  --code-text: #E9EDF2;
+  --logo-ink: #1C2330;
+  --logo-accent: #7D57AA;
+  --success: #287047;
+  --success-soft: #E5F2E8;
+  --success-border: #C2DECA;
+  --warning: #A34713;
+  --warning-soft: #FCE9DA;
+  --warning-border: #EDC8AE;
+  --danger: #B04036;
+  --danger-soft: #FCE9E7;
+  --danger-border: #EBC4BF;
+  --info: #315A95;
+  --info-soft: #E8F1FC;
+  --info-border: #CADDF4;
+  --chart-category-1: #315A95;
+  --chart-category-2: #765385;
+  --chart-category-3: #287363;
+  --chart-category-4: #A45064;
+  --chart-sequential-1: #F2F0F6;
+  --chart-sequential-2: #CEC4DF;
+  --chart-sequential-3: #9B7FC2;
+  --chart-sequential-4: #644489;
+  --chart-sequential-5: #2B1B3E;
+}
+
+.dark {
+  --page: #111824;
+  --surface: #192231;
+  --subtle: #202B3B;
+  --line: #354256;
+  --text: #F0F4FA;
+  --muted: #B3BFCD;
+  --primary: #B7A6D1;
+  --primary-text: #1C2330;
+  --link: #B7A6D1;
+  --brand-heading: #B7A6D1;
+  --accent-soft: #2B1B3E;
+  --code-bg: #0D141E;
+  --code-text: #E9EDF2;
+  --logo-ink: #E5EBF3;
+  --logo-accent: #7D57AA;
+  --success: #8BDDAD;
+  --success-soft: #1B3828;
+  --success-border: #355B43;
+  --warning: #FFB58A;
+  --warning-soft: #442B1E;
+  --warning-border: #785342;
+  --danger: #F0A39D;
+  --danger-soft: #3B2324;
+  --danger-border: #6B4342;
+  --info: #AAC8F5;
+  --info-soft: #1B304A;
+  --info-border: #405A80;
+  --chart-category-1: #A1BCE0;
+  --chart-category-2: #CFB0E7;
+  --chart-category-3: #8CD3C5;
+  --chart-category-4: #F0A1B6;
+  --chart-sequential-1: #2B1B3E;
+  --chart-sequential-2: #644489;
+  --chart-sequential-3: #9B7FC2;
+  --chart-sequential-4: #CEC4DF;
+  --chart-sequential-5: #F2F0F6;
+}
+
+/* Map the Relay roles onto the documentation theme. */
+:root {
+  --vp-c-bg: var(--page);
+  --vp-c-bg-alt: var(--subtle);
+  --vp-c-bg-elv: var(--surface);
+  --vp-c-bg-soft: var(--subtle);
+  --vp-c-border: var(--neutral-strong-border);
+  --vp-c-divider: var(--line);
+  --vp-c-gutter: var(--line);
+  --vp-c-text-1: var(--text);
+  --vp-c-text-2: var(--muted);
+  --vp-c-text-3: var(--ink-60);
+  --vp-c-gray-1: var(--neutral-strong-border);
+  --vp-c-gray-2: var(--line);
+  --vp-c-gray-3: var(--subtle);
+  --vp-c-gray-soft: var(--subtle);
+
+  --vp-c-brand-1: var(--link);
+  --vp-c-brand-2: var(--accent-80);
+  --vp-c-brand-3: var(--primary);
+  --vp-c-brand-soft: var(--accent-soft);
+  --vp-c-heading-1: var(--text);
+  --vp-button-brand-text: var(--primary-text);
+  --vp-button-brand-hover-text: var(--primary-text);
+  --vp-button-brand-active-text: var(--primary-text);
+  --vp-button-brand-active-bg: var(--vp-c-brand-2);
+  --vp-local-search-highlight-text: var(--primary-text);
+  --vp-home-hero-name-color: var(--brand-heading);
+  --vp-home-hero-name-background: transparent;
+  --vp-home-hero-image-background-image: linear-gradient(135deg, var(--accent-40), var(--accent-60));
+  --vp-home-hero-image-filter: blur(70px) opacity(.25);
+
+  --vp-c-green-1: var(--success);
+  --vp-c-green-2: var(--success);
+  --vp-c-green-3: var(--success);
+  --vp-c-green-soft: var(--success-soft);
+  --vp-c-yellow-1: var(--warning);
+  --vp-c-yellow-2: var(--warning);
+  --vp-c-yellow-3: var(--warning);
+  --vp-c-yellow-soft: var(--warning-soft);
+  --vp-c-orange-1: var(--warning);
+  --vp-c-orange-2: var(--warning);
+  --vp-c-orange-3: var(--warning);
+  --vp-c-orange-soft: var(--warning-soft);
+  --vp-c-red-1: var(--danger);
+  --vp-c-red-2: var(--danger);
+  --vp-c-red-3: var(--danger);
+  --vp-c-red-soft: var(--danger-soft);
+  --vp-c-purple-1: var(--link);
+  --vp-c-purple-2: var(--vp-c-brand-2);
+  --vp-c-purple-3: var(--primary);
+  --vp-c-purple-soft: var(--accent-soft);
+  --vp-c-note-1: var(--info);
+  --vp-c-note-2: var(--info);
+  --vp-c-note-3: var(--info);
+  --vp-c-note-soft: var(--info-soft);
+  --vp-custom-block-info-bg: var(--info-soft);
+  --vp-custom-block-info-border: var(--info-border);
+  --vp-custom-block-note-bg: var(--info-soft);
+  --vp-custom-block-note-border: var(--info-border);
+  --vp-custom-block-warning-border: var(--warning-border);
+  --vp-custom-block-danger-border: var(--danger-border);
+  --vp-custom-block-caution-border: var(--danger-border);
+}
+
+.dark {
+  --vp-c-border: var(--line);
+  --vp-c-text-3: var(--ink-40);
+  --vp-c-gray-1: var(--line);
+  --vp-c-gray-2: var(--subtle);
+  --vp-c-gray-3: var(--surface);
+  --vp-c-brand-2: var(--accent-30);
+  --vp-home-hero-image-background-image: linear-gradient(135deg, var(--accent-60), var(--accent-80));
+  --vp-home-hero-image-filter: blur(70px) opacity(.35);
+}
+
+/* Contractual's landing page uses the same palette roles as the preview. */
+.contractual-nav {
+  --vp-nav-logo-height: 30px;
+}
+
+.VPHome.contractual-home {
+  margin-bottom: clamp(3rem, 6vw, 5rem);
+}
+
+.contractual-home .VPHero .heading > .text {
+  color: var(--text);
+  font-size: clamp(32px, 3.75vw, 48px);
+}
+
+.contractual-home .VPHero .tagline {
+  font-weight: 400;
+}
+
+.contractual-install {
+  margin-top: 1.25rem;
+  color: var(--muted);
+}
+
+.contractual-install code {
+  display: inline-block;
+  max-width: 100%;
+  padding: .625rem .875rem;
+  border: 1px solid var(--line);
+  border-radius: .375rem;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--vp-font-family-mono);
+  font-size: .8125rem;
+  overflow-wrap: anywhere;
+}
+
+.contractual-home .VPFeature {
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+.contractual-home .VPFeature .icon {
+  background: var(--accent-soft);
+  color: var(--primary);
+}
+
+.contractual-home .VPFeature .icon svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.contractual-home .VPFeature .title {
+  font-size: 1.125rem;
+  line-height: 1.35;
+}
+
+.contractual-home .VPFeature .details {
+  font-weight: 400;
+}

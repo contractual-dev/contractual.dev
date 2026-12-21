@@ -1,0 +1,10 @@
+{
+  "path": "/",
+  "title": "Contractual | Schema contract lifecycle",
+  "description": "Lint, detect breaking changes, version, and release OpenAPI and JSON Schema contracts.",
+  "header": "header-contractual",
+  "localNav": null,
+  "sidebar": null,
+  "content": "contractual-home",
+  "footer": "footer-contractual"
+}

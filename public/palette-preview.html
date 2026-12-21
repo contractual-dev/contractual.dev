@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contractual — Palette preview</title>
+  <meta name="description" content="Compare six color palettes inspired by the Contractual Relay logo.">
+  <style>
+    @font-face {
+      font-family: Fraunces;
+      src: url('./assets/contractual-fonts/fraunces-latin.woff2') format('woff2');
+      font-weight: 400 700;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Space Grotesk';
+      src: url('./assets/contractual-fonts/space-grotesk-latin.woff2') format('woff2');
+      font-weight: 400 700;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'JetBrains Mono';
+      src: url('./assets/contractual-fonts/jetbrains-mono-latin.woff2') format('woff2');
+      font-weight: 400 700;
+      font-display: swap;
+    }
+
+    * { box-sizing: border-box }
+    html { scroll-behavior: smooth }
+    body {
+      margin: 0;
+      background: #efefed;
+      color: #20262d;
+      font: 400 15px/1.5 'Space Grotesk', system-ui, sans-serif;
+    }
+    button, input { font: inherit }
+    button { cursor: pointer }
+    button:focus-visible, a:focus-visible, input:focus-visible + label {
+      outline: 2px solid #2164a8;
+      outline-offset: 3px;
+    }
+    a { color: inherit }
+    h1, h2, h3, p { margin: 0 }
+    .logo-slot svg { display: block; width: 100%; height: auto }
+    .relay-accent { fill: var(--logo-accent, #688DBB) }
+    .relay-ink { fill: var(--logo-ink, #1C2330) }
+
+    .toolbar {
+      position: sticky;
+      z-index: 10;
+      top: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      min-height: 72px;
+      padding: 14px clamp(20px, 4vw, 56px);
+      border-bottom: 1px solid #dbdcd9;
+      background: #fafaf9;
+    }
+    .toolbar-title { display: flex; align-items: center; gap: 12px }
+    .toolbar-title .logo-slot { width: 34px; flex: 0 0 34px }
+    .toolbar-title h1 { font-family: Fraunces, Georgia, serif; font-size: 24px; line-height: 1.1; font-weight: 600 }
+    .toolbar-title p { color: #686d73; font-size: 12px; margin-top: 3px }
+    .segmented { display: inline-flex; align-items: center; gap: 3px; padding: 4px; border-radius: 8px; background: #ebebe8; flex-shrink: 0 }
+    .segmented button { border: 0; background: none; border-radius: 5px; padding: 7px 14px; color: #646970; font-size: 13px; font-weight: 500 }
+    .segmented button[aria-pressed="true"] { color: #20262d; background: #fff; box-shadow: 0 1px 3px #1c233014 }
+    .app { max-width: 1600px; margin: 0 auto; display: grid; grid-template-columns: 264px minmax(0, 1fr); gap: 24px; padding: 28px clamp(18px, 4vw, 56px) 56px }
+    .chooser { align-self: start; position: sticky; top: 100px; min-width: 0 }
+    .chooser h2 { font-family: Fraunces, Georgia, serif; font-size: 24px; font-weight: 600; margin-bottom: 5px }
+    .chooser > p { font-size: 13px; color: #686d73; margin-bottom: 20px }
+    .palette-options { display: grid; gap: 8px; border: 0; padding: 0; margin: 0 }
+    .palette-input { position: absolute; opacity: 0; width: 1px; height: 1px }
+    .palette-option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      padding: 12px 11px;
+      border-radius: 10px;
+      background: transparent;
+      min-height: 66px;
+      transition: border-color .15s, background .15s;
+    }
+    .palette-option:hover { background: #f8f8f7 }
+    .palette-input:checked + .palette-option { background: #fff; border-color: #303a44; box-shadow: 0 1px 3px #1c23300a }
+    .palette-chip { display: flex; height: 38px; width: 45px; flex: 0 0 45px; overflow: hidden; border-radius: 6px; border: 1px solid #0000000c }
+    .palette-chip span:first-child { width: 59% }
+    .palette-chip span:last-child { flex: 1 }
+    .palette-name { min-width: 0; flex: 1 }
+    .palette-name strong { display: block; font-size: 14px; line-height: 1.25; font-weight: 600 }
+    .palette-name small { display: block; margin-top: 4px; color: #73777c; font-size: 11px; line-height: 1.3 }
+    .palette-check { font-size: 16px; opacity: 0; width: 16px; color: #263647 }
+    .palette-input:checked + .palette-option .palette-check { opacity: 1 }
+    .palette-check svg { width: 16px; height: 16px; vertical-align: middle }
+    .original-note { border-top: 1px solid #d9dbd8; margin-top: 22px; padding-top: 16px; font-size: 12px; color: #696e74 }
+    .original-note code { font: 500 11px 'JetBrains Mono', monospace; color: #323943 }
+    .original-colors { display: flex; align-items: center; gap: 12px; margin-top: 9px; flex-wrap: wrap }
+    .original-colors span { display: flex; align-items: center; gap: 5px }
+    .original-colors i { width: 12px; height: 12px; border-radius: 3px; display: inline-block }
+
+    .workspace { min-width: 0; }
+    .palette-top { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 15px }
+    .palette-top h2 { font-family: Fraunces, Georgia, serif; font-size: clamp(25px, 3vw, 32px); line-height: 1.12; font-weight: 600 }
+    .palette-top p { font-size: 13px; color: #696e74; margin-top: 5px }
+    .copy-btn { background: #fff; color: #303a44; padding: 9px 12px; border: 1px solid #d1d3d2; border-radius: 7px; font-size: 12px; font-weight: 600; white-space: nowrap }
+    .copy-btn:hover { background: #f9faf9 }
+    .palette-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+    .tokens { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; margin-bottom: 18px }
+    .token { background: #fff; color: #303a44; border: 1px solid #dededb; border-radius: 8px; overflow: hidden; text-align: left; padding: 0; min-width: 0 }
+    .token:hover { border-color: #9ca0a5 }
+    .token-color { display: block; height: 44px; border-bottom: 1px solid #1c233012; }
+    .token-body { display: block; padding: 7px 9px 8px; }
+    .token-label { display: block; font-size: 11px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+    .token-value { display: block; color: #757b82; font: 400 clamp(9px, 1vw, 11px)/1.6 'JetBrains Mono', monospace }
+    .contrast-line { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 13px; color: #666b71; font-size: 11px; margin-bottom: 15px }
+    .contrast-line strong { font-weight: 600; color: #333a3f }
+    .contrast-badge { padding: 2px 6px; color: #236441; background: #e2efe6; border: 1px solid #c9e5d2; border-radius: 4px; font-size: 10px }
+    .contrast-badge[data-pass="false"] { color: #84450a; background: #fff0d8; border-color: #f3d8ab }
+
+    .extended-system { background: #fafaf9; border: 1px solid #d9dbd8; border-radius: 10px; margin: 0 0 18px; padding: 15px 16px 17px; }
+    .extended-system[hidden] { display: none }
+    .extended-system summary { cursor: pointer; font-size: 15px; font-weight: 600; color: #26313b; }
+    .extended-system summary small { font-size: 11px; font-weight: 400; color: #73777c; margin-left: 6px; }
+    .extended-system[open] summary { margin-bottom: 14px }
+    .system-ramp { margin-bottom: 13px; }
+    .ramp-heading { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; margin-bottom: 6px; }
+    .ramp-heading h3 { font-size: 12px; font-weight: 600; }
+    .ramp-heading span { font-size: 11px; color: #72777d; }
+    .ramp-colors { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 4px; }
+    .ramp-colors.neutrals { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .shade { min-width: 0; padding: 0; border: 1px solid #dededb; border-radius: 5px; background: #fff; text-align: center; overflow: hidden; color: #303a44; }
+    .shade:hover { border-color: #818790; }
+    .shade.anchor { border-color: #34434f; box-shadow: inset 0 0 0 1px #34434f; }
+    .shade-color { height: 38px; display: grid; place-items: center; border-bottom: 1px solid #1c233012; font-size: 13px; font-weight: 600; }
+    .shade-number { display: block; font-size: 11px; font-weight: 600; padding-top: 3px; line-height: 1.25; }
+    .shade-value { display: block; font: 400 clamp(8px, .77vw, 10px)/1.6 'JetBrains Mono', monospace; color: #6d757c; padding: 0 1px 3px; }
+    .semantic-title { margin: 15px 0 6px; font-size: 12px; font-weight: 600; }
+    .semantic-samples { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+    .semantic-sample { border: 1px solid; border-radius: 6px; padding: 9px 10px; text-align: left; min-width: 0; }
+    .semantic-sample:hover { filter: brightness(.97); }
+    .semantic-sample strong { display: block; font-size: 12px; line-height: 1.4; }
+    .semantic-sample span { display: block; font: 400 10px/1.65 'JetBrains Mono', monospace; }
+    .chart-palettes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; border-top: 1px solid #e0e0dd; padding-top: 12px; }
+    .chart-palettes h3 { font-size: 12px; font-weight: 600; margin-bottom: 3px; }
+    .chart-palettes p { font-size: 11px; color: #73777c; margin-bottom: 6px; }
+    .chart-swatches { display: flex; align-items: stretch; border-radius: 5px; overflow: hidden; border: 1px solid #d9dbd8; }
+    .chart-swatch { min-width: 0; flex: 1; border: 0; padding: 7px 0; text-align: center; font: 500 10px 'JetBrains Mono', monospace; }
+    .system-notes { color: #686d73; font-size: 11px; margin-top: 12px; line-height: 1.6; }
+    .system-notes a { text-underline-offset: 2px; }
+
+    .preview {
+      --logo-ink: #1c2330;
+      --logo-accent: #688dbb;
+      --page: #f9fafc;
+      --surface: #ffffff;
+      --subtle: #f0f3f7;
+      --line: #dce2ea;
+      --text: #1c2330;
+      --muted: #555d69;
+      --primary: #1c2330;
+      --primary-text: #ffffff;
+      --link: #355a87;
+      --accent-soft: #e4edf7;
+      --code-bg: #171e2a;
+      --code-text: #e5e8ed;
+      --success: #277348;
+      --warning: #a34713;
+      --danger: #b64339;
+      --info: #315a95;
+      color: var(--text);
+      background: var(--page);
+      border: 1px solid var(--line);
+      overflow: hidden;
+      border-radius: 13px;
+      box-shadow: 0 5px 18px #1c23300b;
+      transition: color .16s, background .16s;
+    }
+    .preview a:focus-visible { outline-color: var(--link) }
+    .preview-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 22px;
+      padding: 15px clamp(20px, 3vw, 38px);
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+    }
+    .wordmark { display: flex; align-items: center; gap: 10px; font-family: Fraunces, Georgia, serif; font-size: 21px; font-weight: 600; }
+    .wordmark .logo-slot { width: 30px; flex-shrink: 0 }
+    .preview-nav ul { display: flex; gap: 21px; list-style: none; align-items: center; padding: 0; margin: 0; color: var(--muted); font-size: 13px; font-weight: 500 }
+    .preview-nav a { text-decoration: none }
+    .preview-nav a:hover { color: var(--link) }
+    .hero { display: grid; grid-template-columns: minmax(0, 1.7fr) 1fr; gap: 36px; align-items: center; padding: 62px clamp(23px, 4vw, 48px) 50px; }
+    .hero h2 { font: 700 clamp(36px, 4.6vw, 55px)/1.04 Fraunces, Georgia, serif; letter-spacing: -1.4px; max-width: 640px }
+    .hero h2 span { color: var(--brand-heading, var(--link)); display: block }
+    .hero p { margin-top: 20px; color: var(--muted); font-size: 17px; line-height: 1.55; max-width: 500px }
+    .hero-actions { display: flex; gap: 10px; align-items: center; margin-top: 26px; flex-wrap: wrap }
+    .site-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; font-size: 13px; line-height: 1.3; font-weight: 600; padding: 11px 17px; border-radius: 22px; border: 1px solid var(--line); background: var(--surface); color: var(--text); text-decoration: none }
+    .site-button.primary { background: var(--primary); border-color: var(--primary); color: var(--primary-text) }
+    .site-button.secondary:hover { border-color: var(--link) }
+    .site-button:focus-visible { outline-color: var(--link) }
+    .brand-art { display: grid; place-items: center; min-height: 180px; position: relative; }
+    .brand-art::before { content: ''; position: absolute; width: 95%; max-width: 260px; aspect-ratio: 1.2; background: radial-gradient(ellipse at center, color-mix(in srgb, var(--logo-accent) 35%, transparent), transparent 73%); filter: blur(24px); border-radius: 50%; }
+    .brand-art .logo-slot { width: min(90%, 200px); z-index: 1; position: relative }
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 0 clamp(23px, 4vw, 48px) 43px }
+    .feature { background: var(--subtle); border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
+    .feature-icon { color: var(--brand-heading, var(--link)); background: var(--accent-soft); display: grid; place-items: center; width: 38px; height: 38px; border-radius: 7px; margin-bottom: 14px; }
+    .feature-icon svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .feature h3 { font: 600 18px/1.25 Fraunces, Georgia, serif; margin-bottom: 8px }
+    .feature p { color: var(--muted); font-size: 13px; line-height: 1.6 }
+    .docs { border-top: 1px solid var(--line); display: grid; grid-template-columns: 180px minmax(0, 1fr); min-height: 420px }
+    .doc-nav { background: var(--subtle); border-right: 1px solid var(--line); padding: 25px 17px; font-size: 12px }
+    .doc-nav strong { font-family: Fraunces, Georgia, serif; display: block; font-size: 14px; line-height: 1.3; margin-bottom: 11px }
+    .doc-nav ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 9px; color: var(--muted); }
+    .doc-nav .active { color: var(--link); font-weight: 600 }
+    .doc-nav ul + strong { border-top: 1px solid var(--line); padding-top: 17px; margin-top: 20px }
+    .doc-content { min-width: 0; padding: clamp(24px, 4vw, 39px) clamp(20px, 4vw, 40px) 40px }
+    .doc-content h2 { font: 600 29px/1.2 Fraunces, Georgia, serif; margin-bottom: 16px }
+    .doc-content > p { font-size: 14px; line-height: 1.75; color: var(--muted) }
+    .doc-content a { color: var(--link); text-underline-offset: 3px }
+    .callout { border: 1px solid color-mix(in srgb, var(--logo-accent) 35%, var(--line)); background: var(--accent-soft); margin: 20px 0; padding: 13px 15px; border-radius: 7px; font-size: 13px; color: var(--text); }
+    .callout strong { display: block; margin-bottom: 5px; font-weight: 600 }
+    .code { background: var(--code-bg); color: var(--code-text); padding: 15px 16px; border-radius: 8px; overflow-x: auto; font: 400 12px/1.8 'JetBrains Mono', ui-monospace, monospace; margin: 20px 0 18px; }
+    .code .comment { color: #a3afbf }
+    .code .argument { color: #bac7f3 }
+    .code .command { color: #abdded }
+    .severity-row { display: flex; gap: 6px; flex-wrap: wrap; font-size: 11px }
+    .severity { border-radius: 4px; font-weight: 600; padding: 4px 9px; border: 1px solid var(--status-border, color-mix(in srgb, var(--status) 35%, transparent)); color: var(--status); background: var(--status-soft, color-mix(in srgb, var(--status) 9%, var(--surface))); }
+    .breaking { --status: var(--danger); --status-soft: var(--danger-soft); --status-border: var(--danger-border) }
+    .nonbreaking { --status: var(--success); --status-soft: var(--success-soft); --status-border: var(--success-border) }
+    .patch { --status: var(--warning); --status-soft: var(--warning-soft); --status-border: var(--warning-border) }
+    .information { --status: var(--info); --status-soft: var(--info-soft); --status-border: var(--info-border) }
+    .toast { position: fixed; z-index: 20; bottom: 22px; right: 22px; padding: 10px 16px; color: #fff; background: #26313e; border-radius: 6px; opacity: 0; pointer-events: none; transform: translateY(5px); transition: opacity .15s, transform .15s; font-size: 13px; }
+    .toast.visible { opacity: 1; transform: translateY(0) }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0 }
+
+    @media (max-width: 1050px) {
+      .app { grid-template-columns: 210px minmax(0, 1fr); gap: 16px }
+      .hero { gap: 20px; }
+      .hero h2 { font-size: 40px }
+      .cards { gap: 8px; }
+      .feature { padding: 15px }
+      .docs { grid-template-columns: 145px minmax(0, 1fr) }
+      .preview-nav ul { gap: 14px }
+      .tokens { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+      .ramp-colors { grid-template-columns: repeat(6, minmax(0, 1fr)) }
+      .semantic-samples { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 760px) {
+      .toolbar { min-height: 62px; padding: 12px 16px; gap: 8px; }
+      .toolbar-title h1 { font-size: 21px }
+      .toolbar-title p { display: none }
+      .toolbar-title .logo-slot { width: 26px; flex-basis: 26px }
+      .toolbar-title { gap: 6px }
+      .segmented button { padding: 6px 9px; font-size: 12px }
+      .app { display: block; padding: 18px 14px 32px }
+      .chooser { position: static; margin-bottom: 24px }
+      .chooser h2 { font-size: 22px }
+      .chooser > p { margin-bottom: 12px }
+      .palette-options { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px }
+      .palette-option { padding: 9px; gap: 8px; min-height: 62px; border-color: #dfe0de; }
+      .palette-chip { width: 36px; flex-basis: 36px; height: 32px }
+      .palette-name strong { font-size: 13px }
+      .palette-name small { font-size: 10px }
+      .palette-check { display: none }
+      .original-note { display: none }
+      .palette-top h2 { font-size: 25px }
+      .copy-btn { padding: 8px; font-size: 11px }
+      .palette-top p { font-size: 12px }
+      .palette-actions { gap: 4px; }
+      .extended-system { padding: 12px; }
+      .extended-system summary small { display: block; margin: 3px 0 0 17px; }
+      .ramp-colors { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .ramp-colors.neutrals { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .chart-palettes { grid-template-columns: 1fr; gap: 8px; }
+      .hero { grid-template-columns: 1fr; padding: 28px 20px; gap: 18px; }
+      .brand-art { grid-row: 1; min-height: 120px; }
+      .brand-art .logo-slot { width: 115px }
+      .brand-art::before { max-width: 180px }
+      .hero h2 { font-size: clamp(32px, 7vw, 40px); letter-spacing: -.5px; }
+      .hero p { font-size: 15px; margin-top: 13px }
+      .hero-actions { margin-top: 20px }
+      .cards { grid-template-columns: 1fr; gap: 8px; padding: 0 20px 25px }
+      .feature { padding: 15px 17px }
+      .preview-nav { padding: 12px 15px; gap: 12px }
+      .preview-nav .wordmark { font-size: 18px; gap: 7px }
+      .wordmark .logo-slot { width: 24px }
+      .preview-nav ul { gap: 12px; font-size: 12px }
+      .preview-nav li:nth-child(2) { display: none }
+      .docs { grid-template-columns: 1fr }
+      .doc-nav { display: none }
+      .doc-content { padding: 25px 20px 30px }
+      .doc-content h2 { font-size: 24px }
+    }
+    @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important } }
+  </style>
+</head>
+<body>
+  <template id="relay-logo">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" aria-hidden="true"><g transform="translate(10.27 11.47) scale(.266)"><path class="relay-accent" d="M264 0Q212 48 124 34Q113.6 176.3 200 263Q211.5 242 217 219Q169 164.5 166 80Q220 80 264 54Q308 80 362 80Q358.45 184.2 281 249Q273 272 261 294L276 303Q417.36 217.2 404 34Q316 48 264 0Z"/><path class="relay-ink" d="M0 119Q64.5 129.25 111 105Q113.4 127.5 119 150Q84 165 42 165Q46 283 140 346Q234 283 238 165Q216.4 165 196 161Q187 138 183 112Q224 128 280 119Q294 310 140 395Q-14 310 0 119Z"/></g></svg>
+  </template>
+  <header class="toolbar">
+    <div class="toolbar-title">
+      <span class="logo-slot"></span>
+      <div><h1>Palette preview</h1><p>Contractual · Relay logo</p></div>
+    </div>
+    <div class="segmented" aria-label="Preview color mode" role="group">
+      <button type="button" data-theme-choice="light" aria-pressed="true">Light</button>
+      <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <main class="app">
+    <aside class="chooser" aria-labelledby="palette-choices-title">
+      <h2 id="palette-choices-title">Choose an accent</h2>
+      <p>Deep violet is the selected Contractual palette. Compare it with the other Relay options.</p>
+      <fieldset class="palette-options" id="palette-options">
+        <legend class="sr-only">Color palettes</legend>
+      </fieldset>
+      <div class="original-note">Relay logo colors
+        <div class="original-colors">
+          <span><i id="logo-accent-chip"></i><code id="logo-accent-value"></code></span>
+          <span><i id="logo-ink-chip" style="background:#1C2330"></i><code id="logo-ink-value">#1C2330</code></span>
+        </div>
+      </div>
+    </aside>
+    <section class="workspace" aria-label="Selected palette example">
+      <div class="palette-top">
+        <div><h2 id="selected-name">Deep violet</h2><p id="selected-description">A richer, darker violet accent.</p></div>
+        <div class="palette-actions"><button class="copy-btn" type="button" id="copy-palette">Copy design system</button><button class="copy-btn" type="button" id="download-logo">Download logo</button></div>
+      </div>
+      <div class="tokens" id="tokens" aria-label="Color values"></div>
+      <div class="contrast-line" id="contrast" aria-live="polite"></div>
+      <details class="extended-system" id="extended-system" open>
+        <summary>Extended Relay color system <small>Click any shade to copy its value</small></summary>
+        <div id="relay-ramps"></div>
+        <h3 class="semantic-title">Semantic states</h3>
+        <div class="semantic-samples" id="semantic-samples" aria-label="Semantic color examples"></div>
+        <div class="chart-palettes">
+          <div><h3>Categorical data</h3><p>Four colors for unrelated series.</p><div class="chart-swatches" id="chart-categorical"></div></div>
+          <div><h3>Sequential data</h3><p>Ordered steps from low to high.</p><div class="chart-swatches" id="chart-sequential"></div></div>
+        </div>
+        <p class="system-notes">The scales align lightness across hues, with independent interaction, status, and data-visualization roles. Inspired by <a href="https://medium.com/eightshapes-llc/color-in-design-systems-a1c80f65fa3" target="_blank" rel="noopener noreferrer">EightShapes</a>, <a href="https://medium.com/lyft-design/re-approaching-color-9e604ba22c88" target="_blank" rel="noopener noreferrer">Lyft Design</a> and <a href="https://www.carbondesignsystem.com/building-blocks/data-visualization/color-palettes" target="_blank" rel="noopener noreferrer">Carbon</a>.</p>
+      </details>
+      <article class="preview" id="preview" aria-label="Contractual website preview">
+        <header class="preview-nav">
+          <div class="wordmark"><span class="logo-slot"></span>Contractual</div>
+          <ul><li><a href="#documentation">Docs</a></li><li><a href="#features">How it works</a></li><li><a href="https://github.com/contractual-dev/contractual" target="_blank" rel="noopener noreferrer">GitHub</a></li></ul>
+        </header>
+        <section class="hero">
+          <div>
+            <h2><span>Contractual</span>Schema contract lifecycle</h2>
+            <p>Manage breaking changes, versioning, and releases for OpenAPI and JSON Schema.</p>
+            <div class="hero-actions"><a class="site-button primary" href="#documentation">Get started</a><a class="site-button secondary" href="https://github.com/contractual-dev/contractual" target="_blank" rel="noopener noreferrer">View on GitHub</a></div>
+          </div>
+          <div class="brand-art"><span class="logo-slot"></span></div>
+        </section>
+        <section class="cards" id="features" aria-label="Features">
+          <article class="feature">
+            <div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M12 22s7-3.5 7-10V5l-7-3-7 3v7c0 6.5 7 10 7 10Z"/><path d="m9 12 2 2 4-4"/></svg></div>
+            <h3>Breaking change detection</h3><p>Catch incompatible schema changes before merging a pull request.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M3 7h6l3 3h9M21 10v10H3V7Zm6 0V4h8l3 3H9"/></svg></div>
+            <h3>Automated versioning</h3><p>Record changesets and track independent contract versions.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M8 5H3v5M16 19h5v-5M3 10a9 9 0 0 1 15-5M21 14a9 9 0 0 1-15 5"/></svg></div>
+            <h3>Release automation</h3><p>Review changes and publish versioned schemas through CI.</p>
+          </article>
+        </section>
+        <section class="docs" id="documentation" aria-label="Documentation example">
+          <aside class="doc-nav"><strong>Getting started</strong><ul><li>Introduction</li><li>Installation</li><li>Quickstart</li></ul><strong>Breaking changes</strong><ul><li>Overview</li><li class="active">Detect changes</li><li>Classifications</li></ul><strong>Versioning</strong><ul><li>Changesets</li><li>Release workflow</li></ul></aside>
+          <div class="doc-content">
+            <h2>Detect breaking changes</h2>
+            <p>Compare a proposed change against the accepted snapshot before releasing an updated schema. Read the <a href="#features">breaking change detection overview</a> to understand the results.</p>
+            <div class="callout"><strong>Review your changes</strong>Evaluate how a contract change affects existing consumers before assigning the version bump.</div>
+            <div class="code" aria-label="Code example"><span class="comment"># Compare current schemas with the baseline</span><br><span class="command">contractual</span> breaking <span class="argument">--format json</span><br><span class="command">contractual</span> version <span class="argument">--dry-run</span></div>
+            <div class="severity-row"><span class="severity breaking">Breaking · major</span><span class="severity nonbreaking">Non-breaking · minor</span><span class="severity patch">Metadata · patch</span><span class="severity information">Info · snapshot</span></div>
+          </div>
+        </section>
+      </article>
+    </section>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // Each numbered shade has the same relative luminance across all hues.
+    // Levels 0–50 contrast with midnight ink; 60–100 contrast with white.
+    function linearChannel(channel) {
+      return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+    }
+    function linearChannels(hex) {
+      return [1, 3, 5].map(index => linearChannel(parseInt(hex.slice(index, index + 2), 16) / 255));
+    }
+    function luminance(hex) {
+      const [red, green, blue] = linearChannels(hex);
+      return red * 0.2126 + green * 0.7152 + blue * 0.0722;
+    }
+    function contrastRatio(first, second) {
+      const [high, low] = [luminance(first), luminance(second)].sort((a, b) => b - a);
+      return (high + 0.05) / (low + 0.05);
+    }
+    function encodedChannel(channel) {
+      const encoded = channel <= 0.0031308 ? 12.92 * channel : 1.055 * channel ** (1 / 2.4) - 0.055;
+      return Math.round(Math.min(1, Math.max(0, encoded)) * 255).toString(16).padStart(2, '0');
+    }
+    function toneAt(hex, target) {
+      const current = luminance(hex);
+      const toward = target >= current ? 1 : 0;
+      const amount = toward ? (target - current) / (1 - current) : (current - target) / current;
+      return '#' + linearChannels(hex).map(channel => encodedChannel(channel + (toward - channel) * amount)).join('').toUpperCase();
+    }
+    const inkAnchor = '#1C2330';
+    const lightnessTargets = {
+      0: 0.97, 10: 0.88, 20: 0.72, 30: 0.58, 40: 0.42, 50: 0.26,
+      60: 0.14, 70: 0.087, 80: 0.041, 90: luminance(inkAnchor), 100: luminance('#111824'),
+    };
+    function createRamp(anchor, overrides = {}) {
+      return Object.fromEntries(Object.entries(lightnessTargets).map(([step, target]) => [step, overrides[step] || toneAt(anchor, target)]));
+    }
+    const ink = createRamp(inkAnchor, {90: inkAnchor, 100: '#111824'});
+    const neutrals = { white: '#FFFFFF', canvas: '#F9FAFC', subtle: '#F0F3F7', border: '#DCE2EA', strongBorder: '#BEC8D5' };
+    const palettes = [
+      { id: 'steel', name: 'Steel blue', description: 'Calm, precise, and technical.', ramp: createRamp('#4879B0') },
+      { id: 'teal', name: 'Teal', description: 'Clear, balanced, and modern.', ramp: createRamp('#398B7C') },
+      { id: 'indigo', name: 'Indigo', description: 'Focused and developer-oriented.', ramp: createRamp('#5E66C3') },
+      { id: 'violet', name: 'Violet', description: 'Distinctive and expressive.', ramp: createRamp('#875EB8') },
+      { id: 'deep-violet', name: 'Deep violet', description: 'A richer, darker violet accent.', ramp: createRamp('#875EB8'), logoStep: 60, lightActionStep: 70, darkActionStep: 40 },
+    ];
+    const semantic = {
+      light: {
+        success: { text: '#287047', background: '#E5F2E8', border: '#C2DECA' },
+        warning: { text: '#A34713', background: '#FCE9DA', border: '#EDC8AE' },
+        danger: { text: '#B04036', background: '#FCE9E7', border: '#EBC4BF' },
+        info: { text: '#315A95', background: '#E8F1FC', border: '#CADDF4' },
+      },
+      dark: {
+        success: { text: '#8BDDAD', background: '#1B3828', border: '#355B43' },
+        warning: { text: '#FFB58A', background: '#442B1E', border: '#785342' },
+        danger: { text: '#F0A39D', background: '#3B2324', border: '#6B4342' },
+        info: { text: '#AAC8F5', background: '#1B304A', border: '#405A80' },
+      },
+    };
+    const categorical = {
+      light: ['#315A95', '#765385', '#287363', '#A45064'],
+      dark: ['#A1BCE0', '#CFB0E7', '#8CD3C5', '#F0A1B6'],
+    };
+    const preview = document.getElementById('preview');
+    const toolbar = document.querySelector('.toolbar');
+    const options = document.getElementById('palette-options');
+    const tokens = document.getElementById('tokens');
+    const contrast = document.getElementById('contrast');
+    const toast = document.getElementById('toast');
+    let toastTimer;
+
+    function read(key, fallback) {
+      try { return localStorage.getItem(key) || fallback; } catch { return fallback; }
+    }
+    function store(key, value) {
+      try { localStorage.setItem(key, value); } catch { /* Private browsing or file protocol. */ }
+    }
+    const requested = new URLSearchParams(location.search);
+    let activeId = requested.get('palette') || read('contractual-palette-preview-id', 'deep-violet');
+    if (!palettes.some(palette => palette.id === activeId)) activeId = 'deep-violet';
+    let theme = requested.get('theme') || read('contractual-palette-preview-theme', 'light');
+    if (theme !== 'dark') theme = 'light';
+
+    document.querySelectorAll('.logo-slot').forEach(slot => slot.append(document.getElementById('relay-logo').content.cloneNode(true)));
+    for (const palette of palettes) {
+      const input = document.createElement('input');
+      input.type = 'radio'; input.name = 'palette'; input.id = `palette-${palette.id}`; input.value = palette.id; input.className = 'palette-input';
+      input.checked = palette.id === activeId;
+      const label = document.createElement('label');
+      label.htmlFor = input.id; label.className = 'palette-option';
+      label.innerHTML = `<span class="palette-chip" aria-hidden="true"><span style="background:${inkAnchor}"></span><span style="background:${palette.ramp[palette.logoStep ?? 50]}"></span></span><span class="palette-name"><strong>${palette.name}</strong><small>${palette.description}</small></span><span class="palette-check" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="m5 10 3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
+      options.append(input, label);
+    }
+
+    function colorsFor(palette, mode) {
+      const { ramp } = palette;
+      const dark = mode === 'dark';
+      const logoAccent = ramp[palette.logoStep ?? 50];
+      const action = ramp[dark ? (palette.darkActionStep ?? 30) : (palette.lightActionStep ?? 60)];
+      const colors = dark ? {
+        page: ink[100], surface: '#192231', subtle: '#202B3B', line: '#354256', text: '#F0F4FA', muted: '#B3BFCD',
+        primary: action, primaryText: ink[90], link: action, brandHeading: action, accentSoft: ramp[90], codeBg: '#0D141E', codeText: '#E9EDF2', logoInk: '#E5EBF3', logoAccent,
+      } : {
+        page: neutrals.canvas, surface: neutrals.white, subtle: neutrals.subtle, line: neutrals.border, text: ink[90], muted: '#525C68',
+        primary: action, primaryText: neutrals.white, link: action, brandHeading: action, accentSoft: ramp[10], codeBg: '#171E2A', codeText: '#E9EDF2', logoInk: inkAnchor, logoAccent,
+      };
+      for (const [role, state] of Object.entries(semantic[mode])) {
+        colors[role] = state.text;
+        colors[`${role}Soft`] = state.background;
+        colors[`${role}Border`] = state.border;
+      }
+      categorical[mode].forEach((value, index) => { colors[`chartCategory-${index + 1}`] = value; });
+      const order = dark ? [90, 70, 50, 30, 10] : [10, 30, 50, 70, 90];
+      order.forEach((step, index) => { colors[`chartSequential-${index + 1}`] = ramp[step]; });
+      return colors;
+    }
+    function activeColors() {
+      const palette = palettes.find(palette => palette.id === activeId);
+      return { palette, colors: colorsFor(palette, theme) };
+    }
+    function variableName(name) { return '--' + name.replace(/[A-Z]/g, value => '-' + value.toLowerCase()); }
+    function showToast(message) {
+      toast.textContent = message; toast.classList.add('visible');
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('visible'), 2200);
+    }
+    async function copy(value) {
+      try { await navigator.clipboard.writeText(value); }
+      catch {
+        const field = document.createElement('textarea'); field.value = value; field.style.position = 'fixed'; field.style.opacity = '0'; document.body.append(field); field.select();
+        const copied = document.execCommand('copy'); field.remove(); if (!copied) { showToast('Copy is unavailable in this browser.'); return; }
+      }
+      showToast('Copied to clipboard');
+    }
+    function bestText(background) {
+      return contrastRatio(inkAnchor, background) >= 4.5 ? inkAnchor : '#FFFFFF';
+    }
+    function renderScales(palette) {
+      const container = document.getElementById('relay-ramps'); container.replaceChildren();
+      const groups = [
+        { label: palette.name, detail: `${palette.logoStep ?? 50} · logo accent`, scale: palette.ramp, anchor: palette.logoStep ?? 50 },
+        { label: 'Midnight ink', detail: '90 · original ink', scale: ink, anchor: 90 },
+        { label: 'Neutral surfaces', detail: 'Canvas, panels, and borders', scale: neutrals, neutral: true },
+      ];
+      for (const group of groups) {
+        const section = document.createElement('section'); section.className = 'system-ramp';
+        section.innerHTML = `<div class="ramp-heading"><h3>${group.label}</h3><span>${group.detail}</span></div>`;
+        const shades = document.createElement('div'); shades.className = `ramp-colors${group.neutral ? ' neutrals' : ''}`;
+        for (const [step, value] of Object.entries(group.scale)) {
+          const foreground = bestText(value);
+          const ratio = contrastRatio(foreground, value);
+          const button = document.createElement('button'); button.type = 'button'; button.className = `shade${Number(step) === group.anchor ? ' anchor' : ''}`;
+          button.title = `Copy ${group.label} ${step}: ${value}. Text contrast ${ratio.toFixed(1)}:1.`;
+          button.setAttribute('aria-label', button.title);
+          const label = group.neutral ? step.replace(/([A-Z])/g, ' $1').toLowerCase() : step;
+          button.innerHTML = `<span class="shade-color" style="background:${value};color:${foreground}">Aa</span><span class="shade-number">${label}</span><span class="shade-value">${value}</span>`;
+          button.addEventListener('click', () => copy(value)); shades.append(button);
+        }
+        section.append(shades); container.append(section);
+      }
+    }
+    function renderSemantic() {
+      const container = document.getElementById('semantic-samples'); container.replaceChildren();
+      const labels = { success: 'Success · Checks passed', warning: 'Warning · Review needed', danger: 'Danger · Breaking change', info: 'Info · Snapshot updated' };
+      for (const [role, state] of Object.entries(semantic[theme])) {
+        const button = document.createElement('button'); button.type = 'button'; button.className = 'semantic-sample'; button.title = `Copy ${role} color ${state.text}`;
+        button.style.color = state.text; button.style.background = state.background; button.style.borderColor = state.border;
+        button.innerHTML = `<strong>${labels[role]}</strong><span>${state.text} · ${contrastRatio(state.text, state.background).toFixed(1)}:1</span>`;
+        button.addEventListener('click', () => copy(state.text)); container.append(button);
+      }
+    }
+    function renderChartColors(colors) {
+      for (const [kind, count] of [['Category', 4], ['Sequential', 5]]) {
+        const container = document.getElementById(kind === 'Category' ? 'chart-categorical' : 'chart-sequential'); container.replaceChildren();
+        for (let index = 1; index <= count; index++) {
+          const value = colors[`chart${kind}-${index}`];
+          const button = document.createElement('button'); button.type = 'button'; button.className = 'chart-swatch';
+          button.style.background = value; button.style.color = bestText(value); button.title = `Copy ${value}`; button.textContent = value;
+          button.addEventListener('click', () => copy(value)); container.append(button);
+        }
+      }
+    }
+    function cssDeclarations(colors) {
+      return Object.entries(colors).map(([key, value]) => `  ${variableName(key)}: ${value};`).join('\n');
+    }
+    const tokenList = [['Logo ink','logoInk'],['Logo accent','logoAccent'],['Page','page'],['Surface','surface'],['Primary action','primary'],['Link','link']];
+    function render() {
+      const { palette, colors } = activeColors();
+      preview.removeAttribute('style');
+      for (const [name, value] of Object.entries(colors)) preview.style.setProperty(variableName(name), value);
+      toolbar.style.setProperty('--logo-accent', colors.logoAccent);
+      toolbar.style.setProperty('--logo-ink', inkAnchor);
+      document.getElementById('logo-accent-chip').style.background = colors.logoAccent;
+      document.getElementById('logo-accent-value').textContent = colors.logoAccent;
+      document.getElementById('logo-ink-chip').style.background = colors.logoInk;
+      document.getElementById('logo-ink-value').textContent = colors.logoInk;
+      document.getElementById('selected-name').textContent = palette.name;
+      document.getElementById('selected-description').textContent = palette.description;
+      document.querySelectorAll('[data-theme-choice]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.themeChoice === theme)));
+      tokens.replaceChildren();
+      for (const [label, key] of tokenList) {
+        const button = document.createElement('button'); button.type = 'button'; button.className = 'token'; button.title = `Copy ${colors[key]}`;
+        button.innerHTML = `<span class="token-color" style="background:${colors[key]}"></span><span class="token-body"><span class="token-label">${label}</span><span class="token-value">${colors[key]}</span></span>`;
+        button.addEventListener('click', () => copy(colors[key])); tokens.append(button);
+      }
+      const ratios = [['Body text',colors.text,colors.page], ['Button',colors.primaryText,colors.primary], ['Link',colors.link,colors.page]];
+      contrast.innerHTML = '<strong>Contrast</strong>' + ratios.map(([label, first, second]) => {
+        const ratio = contrastRatio(first, second); return `<span>${label} <strong>${ratio.toFixed(1)}:1</strong></span><span class="contrast-badge" data-pass="${ratio >= 4.5}" title="WCAG AA normal text contrast">${ratio >= 4.5 ? 'AA' : 'Below AA'}</span>`;
+      }).join('');
+      renderScales(palette); renderSemantic(); renderChartColors(colors);
+      store('contractual-palette-preview-id', activeId); store('contractual-palette-preview-theme', theme);
+    }
+    options.addEventListener('change', event => { activeId = event.target.value; render(); });
+    document.querySelectorAll('[data-theme-choice]').forEach(button => button.addEventListener('click', () => { theme = button.dataset.themeChoice; render(); }));
+    document.getElementById('copy-palette').addEventListener('click', () => {
+      const { palette } = activeColors();
+      const scales = Object.fromEntries(Object.entries({ accent: palette.ramp, ink, neutral: neutrals }).flatMap(([name, shades]) => Object.entries(shades).map(([step, value]) => [`${name}-${step}`, value])));
+      copy(`/* Contractual · Relay ${palette.name} */\n:root {\n${cssDeclarations(scales)}\n\n${cssDeclarations(colorsFor(palette, 'light'))}\n}\n\n.dark {\n${cssDeclarations(colorsFor(palette, 'dark'))}\n}`);
+    });
+    document.getElementById('download-logo').addEventListener('click', () => {
+      const { palette, colors } = activeColors();
+      const svg = document.getElementById('relay-logo').content.firstElementChild.cloneNode(true);
+      svg.removeAttribute('aria-hidden'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Contractual · Relay');
+      for (const [selector, fill] of [['.relay-accent', colors.logoAccent], ['.relay-ink', colors.logoInk]]) {
+        const path = svg.querySelector(selector); path.setAttribute('fill', fill); path.removeAttribute('class');
+      }
+      const blob = new Blob([new XMLSerializer().serializeToString(svg)], { type: 'image/svg+xml' });
+      const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `relay-${palette.id}-${theme}.svg`;
+      link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 1000); showToast('Relay logo exported');
+    });
+    render();
+  </script>
+</body>
+</html>
