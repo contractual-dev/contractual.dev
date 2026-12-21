@@ -41,10 +41,37 @@ jobs:
   installer:
     strategy:
       matrix:
-        runner: [ubuntu-latest, macos-latest]
+        runner: [ubuntu-24.04, ubuntu-24.04-arm, macos-15, macos-15-intel]
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - run: sh tests/install.test.sh
+      - name: Test installer fixtures and the promoted archive when available
+        shell: bash
+        run: |
+          stable=$(awk -F '\t' '$1 == "stable" { print $2 }' public/distribution.tsv)
+          beta=$(awk -F '\t' '$1 == "beta" { print $2 }' public/distribution.tsv)
+          version="$stable"
+          if [[ "$version" == '-' ]]; then version="$beta"; fi
+          if [[ "$version" != '-' ]]; then
+            case "$(uname -s)-$(uname -m)" in
+              Darwin-x86_64) os=darwin; arch=amd64; column=4 ;;
+              Darwin-arm64) os=darwin; arch=arm64; column=5 ;;
+              Linux-x86_64) os=linux; arch=amd64; column=6 ;;
+              Linux-aarch64) os=linux; arch=arm64; column=7 ;;
+              *) echo 'Unsupported test runner'; exit 1 ;;
+            esac
+            hash=$(awk -F '\t' -v version="$version" -v column="$column" '$1 == "release" && $2 == version { print $column }' public/distribution.tsv)
+            [[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-beta\.(0|[1-9][0-9]*))?$ ]]
+            [[ "$hash" =~ ^[0-9a-f]{64}$ ]]
+            archive="contractual_${version}_${os}_${arch}.tar.gz"
+            work=$(mktemp -d "$RUNNER_TEMP/contractual-install-test.XXXXXX")
+            curl -q -fsSL --proto '=https' --proto-redir '=https' \
+              -o "$work/$archive" "https://github.com/contractual-dev/contractual/releases/download/v$version/$archive"
+            test "$(shasum -a 256 "$work/$archive" | awk '{print $1}')" = "$hash"
+            tar -xzf "$work/$archive" -C "$work" contractual
+            export CONTRACTUAL_TEST_ARCHIVE="$work/$archive"
+            export CONTRACTUAL_TEST_BINARY="$work/contractual"
+          fi
+          sh tests/install.test.sh

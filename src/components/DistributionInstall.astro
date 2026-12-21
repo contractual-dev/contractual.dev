@@ -18,11 +18,19 @@ const pin = defaultRelease;
   </Aside>
 )}
 
-<h2>macOS and Linux</h2>
-<p>Choose the native CLI for Intel or ARM64. The installer detects the operating system and architecture, downloads the selected archive from GitHub Releases, and verifies its SHA-256 checksum before installing it. The default installation directory is <code>$HOME/.local/bin</code>.</p>
+<h2 id="macos-homebrew">macOS (Homebrew recommended)</h2>
+<p>The dedicated <a href="https://github.com/contractual-dev/homebrew-tap">Contractual tap</a> selects the correct prebuilt archive for Apple Silicon or Intel and verifies its SHA-256 checksum. The same formula supports Linux ARM64 and AMD64.</p>
+<Code code={'brew install contractual-dev/tap/contractual\ncontractual --version\ncontractual --help'} lang="sh" />
+<p>Use <code>brew upgrade contractual</code> to upgrade and <code>brew uninstall contractual</code> to remove the binary. The formula follows the promoted beta until stable is available. Use <code>brew pin contractual</code> to prevent upgrades to an installed version.</p>
+<p>To select the promoted beta explicitly, uninstall the default formula if installed, then run <code>brew install contractual-dev/tap/contractual-beta</code>. Both formulae install the same executable. To switch back to the default channel, uninstall <code>contractual-beta</code> before installing <code>contractual</code>. Use the shell installer or direct downloads to install an exact version.</p>
+
+<h2>Linux (shell installer recommended)</h2>
+<p>The shell installer also supports macOS. It detects ARM64 or AMD64, downloads the selected GitHub Release archive, and verifies its SHA-256 checksum before installing it. The default installation directory is <code>$HOME/.local/bin</code>. No sudo or shell configuration changes are required.</p>
 
 <Code code={`${installerCommand}\ncontractual --version`} lang="sh" />
-<p>Ensure the installation directory is on your <code>PATH</code>. Use <code>--install-dir</code> to select a different directory.</p>
+<p>Ensure the installation directory is on your <code>PATH</code>. Use <code>--install-dir</code> or the <code>CONTRACTUAL_INSTALL_DIR</code> environment variable to select a different directory.</p>
+<Code code={'export PATH="$HOME/.local/bin:$PATH"\ncontractual --help'} lang="sh" />
+<p>Rerun the installer to upgrade or reinstall. To uninstall from the default location, run <code>rm "$HOME/.local/bin/contractual"</code>. For a custom directory, remove its <code>contractual</code> file. Your project snapshots, changesets and configuration remain in your projects.</p>
 
 <h3>Choose a release channel</h3>
 <p>The default command selects the promoted stable release when available, otherwise the promoted beta. To require one channel explicitly:</p>
@@ -39,3 +47,8 @@ const pin = defaultRelease;
 
 <h2>Windows</h2>
 <p>{releases.length ? "Download the appropriate Windows ZIP archive" : "Once a native release is promoted, download the appropriate Windows ZIP archive"} from the <a href="/getting-started/downloads/#windows-installation">download page</a>. Follow its PowerShell instructions to verify the checksum, extract the executable and add it to your user <code>PATH</code>.</p>
+
+<h2>Verify the installed executable</h2>
+<Code code={'contractual --version\ncontractual --help'} lang="sh" />
+<p>If the version is unexpected, run <code>type -a contractual</code> on macOS or Linux, or <code>Get-Command contractual -All</code> in PowerShell. A historical npm installation may appear earlier on PATH. Remove it through its original package manager if you no longer use it, or prioritize the native installation directory. Restart the shell after changing PATH.</p>
+<p>For manual installation, archive hashes and every platform, see <a href="/getting-started/downloads/">Native downloads</a>.</p>

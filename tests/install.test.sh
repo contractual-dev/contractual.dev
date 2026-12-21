@@ -419,7 +419,7 @@ if command -v shasum >/dev/null 2>&1; then
     assert_version "$tmp/shasum-install" 1.2.3
 fi
 
-# Optional full lifecycle using a real native candidate archived locally.
+# Optional full lifecycle using an actual promoted archive or a local native candidate.
 if [ -n "${CONTRACTUAL_TEST_BINARY:-}" ]; then
     [ -x "$CONTRACTUAL_TEST_BINARY" ] || fail 'CONTRACTUAL_TEST_BINARY is not executable'
     candidate=$CONTRACTUAL_TEST_BINARY
@@ -427,19 +427,27 @@ if [ -n "${CONTRACTUAL_TEST_BINARY:-}" ]; then
     INSTALL_TEST_OS=$real_os INSTALL_TEST_ARCH=$real_arch
     case "$real_os" in Darwin) os=darwin ;; Linux) os=linux ;; *) fail 'Unsupported native test host' ;; esac
     case "$real_arch" in arm64|aarch64) arch=arm64 ;; x86_64|amd64) arch=amd64 ;; *) fail 'Unsupported native test architecture' ;; esac
-    rm "$tmp/archive/contractual"
-    cp "$candidate" "$tmp/archive/contractual"
     native_archive=$fixture/contractual_${candidate_version}_${os}_${arch}.tar.gz
-    tar -czf "$native_archive" -C "$tmp/archive" contractual NOTICE
-    candidate_hash=$(digest "$native_archive")
-    case "$candidate_version" in *-beta.*) stable=-; beta=$candidate_version ;; *) stable=$candidate_version; beta=- ;; esac
-    {
-        printf '# contractual-distribution-v1\nstable\t%s\nbeta\t%s\nrelease\t%s\t%s' "$stable" "$beta" "$candidate_version" "$commit"
-        for i in 1 2 3 4 5 6; do printf '\t%s' "$candidate_hash"; done
-        printf '\n'
-    } > "$fixture/distribution.tsv"
     native_dir=$tmp/native
-    run_ok --version "$candidate_version" --install-dir "$native_dir"
+    if [ -n "${CONTRACTUAL_TEST_ARCHIVE:-}" ]; then
+        # Exercise the exact immutable archive and the proposed website index on
+        # promotion PRs, before either is advertised by the deployed website.
+        cp "$CONTRACTUAL_TEST_ARCHIVE" "$native_archive"
+        cp "$root/public/distribution.tsv" "$fixture/distribution.tsv"
+        run_ok --install-dir "$native_dir"
+    else
+        rm "$tmp/archive/contractual"
+        cp "$candidate" "$tmp/archive/contractual"
+        tar -czf "$native_archive" -C "$tmp/archive" contractual NOTICE
+        candidate_hash=$(digest "$native_archive")
+        case "$candidate_version" in *-beta.*) stable=-; beta=$candidate_version ;; *) stable=$candidate_version; beta=- ;; esac
+        {
+            printf '# contractual-distribution-v1\nstable\t%s\nbeta\t%s\nrelease\t%s\t%s' "$stable" "$beta" "$candidate_version" "$commit"
+            for i in 1 2 3 4 5 6; do printf '\t%s' "$candidate_hash"; done
+            printf '\n'
+        } > "$fixture/distribution.tsv"
+        run_ok --version "$candidate_version" --install-dir "$native_dir"
+    fi
     assert_version "$native_dir" "$candidate_version"
     cmp "$candidate" "$native_dir/contractual" || fail 'Native binary changed during installation'
     project=$tmp/project

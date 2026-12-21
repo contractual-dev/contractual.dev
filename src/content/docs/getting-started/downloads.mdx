@@ -11,4 +11,25 @@ Contractual distributes native CLI archives through [GitHub Releases](https://gi
 
 ## macOS and Linux installation
 
-Use the [native installer](/getting-started/installation/) or download the archive for your operating system and architecture. For a direct download, compare its SHA-256 digest with the value on this page using `sha256sum` on Linux or `shasum -a 256` on macOS. Extract the verified archive and place the `contractual` executable in a directory on your `PATH`.
+Use [Homebrew on macOS or the native shell installer on Linux](/getting-started/installation/), or select a direct archive above after a release is promoted. Download it with its `checksums.txt` file. Replace `ARCHIVE` with the selected filename, and verify the checksum before extraction.
+
+```sh
+ARCHIVE=contractual_VERSION_linux_amd64.tar.gz
+# Linux
+awk -v name="$ARCHIVE" '$2 == name' checksums.txt | sha256sum -c -
+# macOS (select the matching darwin archive)
+awk -v name="$ARCHIVE" '$2 == name' checksums.txt | shasum -a 256 -c -
+```
+
+After verification, extract the archive and install the binary into your user installation directory.
+
+```sh
+mkdir -p "$HOME/.local/bin" contractual-extracted
+tar -xzf "$ARCHIVE" -C contractual-extracted
+install -m 755 contractual-extracted/contractual "$HOME/.local/bin/contractual"
+export PATH="$HOME/.local/bin:$PATH"
+contractual --version
+contractual --help
+```
+
+Keep the bundled license and notices. To upgrade, verify and install the newer archive. To uninstall, remove the executable from the location you installed it. Add the PATH export to your own shell configuration if you want it available in new terminals.

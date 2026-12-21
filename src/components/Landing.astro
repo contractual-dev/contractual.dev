@@ -65,6 +65,7 @@ const { defaultRelease } = readDistribution();
                 </div>
               </>
             ) : <p class="release-label">Native CLI downloads are forthcoming.</p>}
+            {defaultRelease && <a href="/getting-started/installation/#macos-homebrew" class="text-link">Homebrew for macOS</a>}
             <a href="/getting-started/downloads/" class="text-link">{defaultRelease ? 'All platforms and checksums' : 'Check native release availability'}</a>
           </div>
         </div>
