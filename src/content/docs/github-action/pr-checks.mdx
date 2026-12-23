@@ -48,7 +48,7 @@ jobs:
           ref: ${{ github.head_ref }}
 
       - name: Run Contractual
-        uses: codotech/contractual-action@v0
+        uses: contractual-dev/action@v0
         with:
           mode: pr-check
           github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -84,7 +84,7 @@ jobs:
 ### Allow breaking changes without failing
 
 ```yaml
-- uses: codotech/contractual-action@v0
+- uses: contractual-dev/action@v0
   with:
     mode: pr-check
     fail-on-breaking: false
@@ -93,7 +93,7 @@ jobs:
 Use the output for conditional logic:
 
 ```yaml
-- uses: codotech/contractual-action@v0
+- uses: contractual-dev/action@v0
   id: check
   with:
     mode: pr-check
@@ -107,7 +107,7 @@ Use the output for conditional logic:
 ### Disable auto-changeset
 
 ```yaml
-- uses: codotech/contractual-action@v0
+- uses: contractual-dev/action@v0
   with:
     mode: pr-check
     auto-changeset: false
@@ -118,7 +118,7 @@ Use the output for conditional logic:
 Add the Anthropic API key to get AI-powered change explanations:
 
 ```yaml
-- uses: codotech/contractual-action@v0
+- uses: contractual-dev/action@v0
   with:
     mode: pr-check
     anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -163,7 +163,7 @@ GitHub does not allow fork PRs to have write permissions by default. Options:
 3. **Disable auto-changeset for forks**:
 
 ```yaml
-- uses: codotech/contractual-action@v0
+- uses: contractual-dev/action@v0
   with:
     mode: pr-check
     auto-changeset: ${{ github.event.pull_request.head.repo.fork == false }}
