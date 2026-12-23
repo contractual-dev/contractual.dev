@@ -123,7 +123,7 @@ jobs:
           fetch-depth: 0
           ref: ${{ github.head_ref }}
 
-      - uses: codotech/contractual-action@v0
+      - uses: contractual-dev/action@v0
         with:
           mode: pr-check
           github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -157,7 +157,7 @@ jobs:
           fetch-depth: 0
           ref: ${{ github.head_ref }}
 
-      - uses: codotech/contractual-action@v0
+      - uses: contractual-dev/action@v0
         with:
           mode: pr-check
           github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -189,7 +189,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: codotech/contractual-action@v0
+      - uses: contractual-dev/action@v0
         with:
           mode: release
           github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -294,7 +294,7 @@ jobs:
 
       - name: Run Contractual PR check
         if: steps.changed.outputs.any_changed == 'true'
-        uses: codotech/contractual-action@v0
+        uses: contractual-dev/action@v0
         with:
           mode: pr-check
           github-token: ${{ secrets.GITHUB_TOKEN }}

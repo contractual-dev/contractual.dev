@@ -46,7 +46,7 @@ jobs:
           ref: ${{ github.head_ref }}
 
       - name: Run Contractual PR check
-        uses: codotech/contractual-action@v0
+        uses: contractual-dev/action@v0
         with:
           mode: pr-check
           github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -139,7 +139,7 @@ jobs:
           fetch-depth: 0
           ref: ${{ github.head_ref }}
 
-      - uses: codotech/contractual-action@v0
+      - uses: contractual-dev/action@v0
         with:
           mode: pr-check
           github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -217,7 +217,7 @@ Document the deprecation window in the changelog entry. A clear "This field will
 For internal APIs where all consumers are controlled, it can be useful to report breaking changes in PR comments without blocking the merge. Set `fail-on-breaking: false`:
 
 ```yaml
-- uses: codotech/contractual-action@v0
+- uses: contractual-dev/action@v0
   with:
     mode: pr-check
     github-token: ${{ secrets.GITHUB_TOKEN }}

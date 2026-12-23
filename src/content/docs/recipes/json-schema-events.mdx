@@ -167,7 +167,7 @@ jobs:
           fetch-depth: 0
           ref: ${{ github.head_ref }}
 
-      - uses: codotech/contractual-action@v0
+      - uses: contractual-dev/action@v0
         with:
           mode: pr-check
           github-token: ${{ secrets.GITHUB_TOKEN }}

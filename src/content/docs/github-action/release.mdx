@@ -46,7 +46,7 @@ jobs:
 
       - name: Run Contractual
         id: release
-        uses: codotech/contractual-action@v0
+        uses: contractual-dev/action@v0
         with:
           mode: release
           github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -91,7 +91,7 @@ jobs:
 ### Custom Version PR title and branch
 
 ```yaml
-- uses: codotech/contractual-action@v0
+- uses: contractual-dev/action@v0
   with:
     mode: release
     version-pr-title: "chore: release contract versions"
@@ -103,7 +103,7 @@ jobs:
 Use a PAT when the Version PR needs to trigger other workflows:
 
 ```yaml
-- uses: codotech/contractual-action@v0
+- uses: contractual-dev/action@v0
   with:
     mode: release
     github-token: ${{ secrets.CONTRACTUAL_PAT }}
@@ -116,7 +116,7 @@ To avoid storing a PAT, use a GitHub App with [tibdex/github-app-token](https://
 ### Notify on PR creation
 
 ```yaml
-- uses: codotech/contractual-action@v0
+- uses: contractual-dev/action@v0
   id: release
   with:
     mode: release
@@ -204,7 +204,7 @@ on:
 ### Using release outputs
 
 ```yaml
-- uses: codotech/contractual-action@v0
+- uses: contractual-dev/action@v0
   id: release
   with:
     mode: release
@@ -221,7 +221,7 @@ on:
 To create only git tags without GitHub Releases:
 
 ```yaml
-- uses: codotech/contractual-action@v0
+- uses: contractual-dev/action@v0
   with:
     mode: release
     create-releases: false
@@ -230,7 +230,7 @@ To create only git tags without GitHub Releases:
 ### Disable spec attachments
 
 ```yaml
-- uses: codotech/contractual-action@v0
+- uses: contractual-dev/action@v0
   with:
     mode: release
     attach-specs: false
@@ -241,7 +241,7 @@ To create only git tags without GitHub Releases:
 By default, `contractual version` writes the new version into each spec file (`info.version` for OpenAPI/AsyncAPI, `version` for ODCS). Set `sync-version: 'false'` to skip this for all contracts in the run:
 
 ```yaml
-- uses: codotech/contractual-action@v0
+- uses: contractual-dev/action@v0
   with:
     mode: release
     sync-version: 'false'
@@ -256,7 +256,7 @@ To opt out a single contract instead of the whole run, set `syncVersion: false` 
 Create pre-release versions (e.g., `2.0.0-beta.0`) with the `pre-release-tag` input:
 
 ```yaml
-- uses: codotech/contractual-action@v0
+- uses: contractual-dev/action@v0
   with:
     mode: release
     pre-release-tag: beta
