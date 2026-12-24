@@ -1,235 +1,67 @@
 ---
-title: Breaking Change Detection
-description: How Contractual structurally diffs JSON Schema and OpenAPI documents to classify every change as breaking, non-breaking, or patch.
+title: Breaking change detection
+description: "Compare a proposed OpenAPI or JSON Schema change with a reviewed snapshot and decide what to test next."
 ---
 
-import { Aside, Badge } from '@astrojs/starlight/components';
+A valid schema can still break a client. In the [Orders quickstart](/getting-started/quickstart/), removing `items` from the list of required response fields makes a new response possible.
 
-Contractual detects breaking changes by structurally comparing two versions of a schema, not by diffing strings or lines. It interprets schema structure and classifies changes by impact on existing consumers.
-
----
-
-## Approaches to detecting breaking changes
-
-Teams use several strategies to catch breaking API and schema changes. Each operates at a different layer of the development lifecycle.
-
-| Approach | How it works | Catches problems | Tradeoffs |
-|---|---|---|---|
-| **Code review** | Humans read the diff | Sometimes, if reviewer knows the schema | Misses structural implications |
-| **Consumer-driven contracts (Pact)** | Consumers declare expectations, provider verifies | What's covered by tests | Requires org-wide adoption, Pact broker |
-| **Schema packages** | Publish schemas as libraries, consumers test | Consumer-side only, after the fact | Doesn't prevent, just detects late |
-| **Schema registry** | Registry rejects incompatible schemas at deploy/runtime | Structurally, with enforcement | Adds infrastructure, latency, runtime coupling |
-| **Spec-level diffing in CI** | Diff schema structure in PRs | Structurally, at PR time | No runtime enforcement, no business-level semantics |
-
-Contractual takes the last approach. These are not competing approaches. A team might use spec-level diffing in CI for early warning alongside a schema registry for runtime enforcement.
-
----
-
-## Structural diff vs string diff
-
-When `git diff` is used on a schema file, it shows which lines changed. That does not indicate whether the change is safe for consumers.
-
-A structural differ reads both schemas into memory, normalizes them (resolving `$ref`, merging `allOf`, flattening defaults), and then compares the logical structure:
-
-```
-String diff sees:             Structural diff sees:
-
--  "type": "string"           Field "amount":
-+  "type": "number"             type changed string → number
-                                Classification: BREAKING
+```json
+{"id":"o-123"}
 ```
 
-This matters because:
+Both versions pass linting. Only the proposed version permits this response. An existing client that reads `order.items.length` will throw when it receives it. [Try the Checkout client](/#verification) with both payloads.
 
-- Whitespace and formatting changes produce no structural diff
-- Moving a `$ref` inline produces no structural diff
-- Reordering `required` array entries produces no structural diff
-- Changing a type produces a breaking diff regardless of how it looks in the file
+## What each check establishes
 
----
+| Question | How to answer it |
+| --- | --- |
+| Does the document pass the configured rules? | Run [`contractual lint`](/linting/usage/). |
+| What changed since the accepted snapshot? | Inspect [`contractual diff --verbose`](/breaking/diff/). |
+| Did a compatibility rule fail? | Run [`contractual breaking`](/breaking/usage/) in CI. It exits with code `1` for this change. |
+| Does a particular client need the field? | Inspect the consumer's code and run its parser against the new payload. |
+| Does the service actually omit the field? | Exercise the running service and inspect the response. |
 
-## How the JSON Schema differ works
+Contractual performs the first three checks. You can [give a coding agent the reviewed schema](/concepts/coding-agents/) and ask it to find a counterexample. Keep the snapshot unchanged during feature review so CI can reproduce the comparison independently.
 
-Contractual's JSON Schema differ performs a depth-first traversal of both schemas simultaneously. At each node it compares the old value to the new value and applies classification rules.
+## Structural comparison
 
-```mermaid
-flowchart TD
-    A[Load old schema] --> C[Resolve all $refs]
-    B[Load new schema] --> C
-    C --> D[DFS: walk schema tree]
-    D --> E{Node type}
-    E --> F[Object: compare properties,\nrequired, additionalProperties]
-    E --> G[Array: compare items,\nminItems, maxItems, uniqueItems]
-    E --> H[Scalar: compare type,\nformat, enum, const]
-    E --> I[Composition: anyOf / oneOf /\nallOf / not]
-    F --> J[Classify each property change]
-    G --> J
-    H --> J
-    I --> K[Flag as Unknown if ambiguous]
-    J --> L[Aggregate: highest\nclassification wins]
-    K --> L
-    L --> M[Output: Breaking / Non-breaking /\nPatch / Unknown]
+For each configured contract, Contractual compares the working schema with its saved snapshot in `.contractual/snapshots/`. Formatting changes such as indentation have no effect. A change in a property's type, constraints or required status can affect which messages cross the interface.
+
+```sh
+contractual diff --contract orders --format json
+contractual breaking --contract orders
 ```
 
-### Draft support
-
-The differ supports **JSON Schema Draft-07**, **Draft 2019-09**, and **Draft 2020-12**. Supported Draft 2020-12 keywords include:
-
-- `dependentRequired` / `dependentSchemas`: conditional requirements
-- `prefixItems`: tuple validation (replaces array-form `items`)
-- `minContains` / `maxContains`: array containment constraints
-- `unevaluatedProperties` / `unevaluatedItems`: strict additional property handling
-- Annotation keywords: `deprecated`, `readOnly`, `writeOnly`
-- Content keywords: `contentEncoding`, `contentMediaType`, `contentSchema`
-
-If a schema uses draft-specific keywords that the differ does not recognize, those keywords are ignored (not flagged as breaking). Use `contractual lint` to catch unknown keywords before diffing.
-
----
-
-## Classification rules summary
-
-For quick reference, here are the key rules. See [Classifications](/breaking/classifications) for the full reference.
-
-### Object properties
-
-| Change | Classification | Reason |
-|---|---|---|
-| Property removed | <Badge text="Breaking" variant="danger" /> | Consumers reading this field will break |
-| Property type changed (narrowed) | <Badge text="Breaking" variant="danger" /> | Values that were valid are no longer valid |
-| Property type changed (widened) | <Badge text="Non-breaking" variant="tip" /> | All previously valid values remain valid |
-| Required property added | <Badge text="Breaking" variant="danger" /> | Producers that omit this field now fail validation |
-| Optional property added | <Badge text="Non-breaking" variant="tip" /> | Existing consumers unaffected |
-| `additionalProperties: true` → `false` | <Badge text="Breaking" variant="danger" /> | Previously-valid extra fields now rejected |
-
-### Enum and const
-
-| Change | Classification | Reason |
-|---|---|---|
-| Enum value removed | <Badge text="Breaking" variant="danger" /> | Consumers using that value will fail validation |
-| Enum value added | <Badge text="Non-breaking" variant="tip" /> | All existing values still valid |
-| `const` value changed | <Badge text="Breaking" variant="danger" /> | The single allowed value changed |
-
-### Metadata-only changes
-
-| Change | Classification | Reason |
-|---|---|---|
-| `title` changed | <Badge text="Patch" variant="note" /> | No validation impact |
-| `description` changed | <Badge text="Patch" variant="note" /> | No validation impact |
-| `examples` changed | <Badge text="Patch" variant="note" /> | No validation impact |
-
----
-
-## Composition keyword handling
-
-Composition keywords (`anyOf`, `oneOf`, `allOf`, `not`) are handled with granular classification:
-
-| Change | Classification |
-|--------|---------------|
-| Option added to `anyOf` / `oneOf` | Breaking (major) |
-| Option removed from `anyOf` / `oneOf` | Non-breaking (minor) |
-| Member added to `allOf` | Breaking (major) |
-| Member removed from `allOf` | Non-breaking (minor) |
-| `not` schema changed | Breaking (major) |
-| `if`/`then`/`else` changed | Unknown (requires review) |
-
-Adding options to a union makes the schema accept different values, which can be breaking for consumers who switch on type. Removing options makes the schema less restrictive (non-breaking). Changes to `not` invert the excluded set, which is always breaking.
-
-## The "Unknown" category
-
-Some constructs cannot be classified deterministically. Contractual marks these as **Unknown** and requires human review:
-
-```bash
-$ contractual breaking
-
-  orders-api  1 unknown change requires review
-
-  UNKNOWN  orders-api: if/then/else changed
-           Cannot determine if this is breaking. Review manually.
-```
-
-Constructs that produce Unknown classifications:
-- `if` / `then` / `else` conditional schemas
-- `dependentSchemas` changes
-- `unevaluatedProperties` / `unevaluatedItems` changes
-
-An Unknown classification does not fail the CI check by default, but it appears in the PR comment and generates a changeset entry at the `major` level by default. This can be overridden in the changeset frontmatter after review.
-
----
+Use the JSON report to inspect the changed paths and classifications. Choose the [CI threshold](/breaking/usage/#choose-a-threshold) separately. A changeset records a release decision. It leaves the compatibility finding in place.
 
 ## OpenAPI structural diffing
 
-For OpenAPI contracts, Contractual uses a built-in structural differ that supports **OpenAPI 3.0 and 3.1**. It operates at the HTTP operation level as well as the schema level, covering:
+For OpenAPI 3.0 and 3.1, Contractual compares paths, operations, operation parameters, request bodies and responses. The direction of a change matters. Consider removing `items` from `required` while keeping its property definition.
 
-- Endpoint additions and removals
-- HTTP method additions and removals
-- Path and query parameter changes
-- Request body schema changes
-- Response schema changes
-- Authentication requirement changes
-- Server URL changes
+| Location | What changes | Classification |
+| --- | --- | --- |
+| Request body | Existing clients can keep sending the list. New clients may omit it. | Non-breaking |
+| Response body | A client that previously always received a list must now handle its absence. | Breaking |
 
-The differ uses `@redocly/openapi-core` to resolve and dereference both specs before comparison, which means all `$ref` pointers are expanded, multi-file specs work correctly, and both 3.0 and 3.1 documents are normalized before the structural walk begins.
+The native CLI uses Contractual's built-in reference resolver for OpenAPI documents. Make sure references resolve from both the working document and the snapshot. When a body declares multiple media types, the beta compares the `application/json` schema if present, otherwise the first available schema. Review other representations, security requirements and server addresses separately.
 
-Schema-level changes — inside request bodies, responses, and parameter schemas — are handled by the same core walker that powers the JSON Schema differ, with full JSON Schema 2020-12 semantics. This means OpenAPI 3.1 features like type arrays (`type: ["string", "null"]`) and numeric `exclusiveMinimum`/`exclusiveMaximum` are understood and classified correctly.
+[See the OpenAPI support guide](/reference/openapi-support/)
 
-```mermaid
-flowchart LR
-    A[Old OpenAPI spec\n3.0 or 3.1] --> C[Redocly resolver\n+ deref]
-    B[New OpenAPI spec\n3.0 or 3.1] --> C
-    C --> D[Structural differ\npaths / operations /\nparameters / responses]
-    D --> E[Core schema walker\nJSON Schema 2020-12]
-    E --> F[Breaking / Non-breaking /\nPatch classification]
-    F --> G[PR comment table]
-    F --> H[Changeset frontmatter]
-```
+## JSON Schema comparisons
 
----
+For standalone JSON Schema, the comparison walks properties, array items, required fields, enums, constraints and composition keywords. For example, changing an order ID from a string to an integer is breaking. An event subscriber expecting a string may reject the new payload.
 
-## Edge cases
+The standalone differ resolves internal references in the document. Make external definitions available locally in a self-contained schema before comparing. For recursive schemas and complex compositions, test representative payloads against both versions.
 
-### $ref resolution
+[Try a JSON Schema event change](/recipes/json-schema-events/)
 
-Before diffing, Contractual resolves all `$ref` pointers in both schemas. This means:
+## Classification and versioning
 
-- A change to a shared `$ref` definition propagates to every location that uses it
-- Moving a type definition from inline to a `$ref` (or vice versa) does not produce a diff if the resulting schema is identical
-- Circular `$ref` chains are detected and handled (the recursive portion is not traversed more than once)
+| Finding | Example | Suggested action |
+| --- | --- | --- |
+| Breaking | Remove a required response guarantee | Plan a major version and document the migration |
+| Non-breaking | Add an optional query parameter | Plan a minor version |
+| Patch | Edit an operation description | Plan a patch version |
+| Unknown | Change conditional logic in a schema | Review the affected cases before choosing a version |
 
-### Nested objects
-
-The differ recurses into nested objects to any depth. A breaking change to a property of a property of a property is still classified as breaking and reported with its full path:
-
-```
-BREAKING  orders-api: properties.customer.properties.address.properties.zip
-          type changed: string → integer
-```
-
-### Array items
-
-Changes to `items` are treated as changes to the schema of every element in an array. If `items.type` changes from `string` to `number`, any array containing strings is now invalid and classified as breaking.
-
-If `items` changes from a single schema to an array of schemas (tuple validation), Contractual flags this as breaking because the positional semantics changed.
-
-### allOf merging
-
-`allOf` schemas are merged before diffing. If a new `allOf` entry makes a property required, the differ sees a required field added, classified as breaking, regardless of where in the `allOf` structure the addition appears.
-
----
-
-## Classification-to-semver mapping
-
-| Classification | Semver bump |
-|---|---|
-| Breaking | major |
-| Non-breaking | minor |
-| Patch | patch |
-| Unknown | major (conservative default, override with changeset edit) |
-
-The highest bump across all changes in a changeset wins. If a PR has both breaking and non-breaking changes, the contract gets a `major` bump.
-
----
-
-## Next steps
-
-- [Usage](/breaking/usage): CLI options, CI integration, and custom differs
-- [Classifications](/breaking/classifications): Full reference table for all change types
+A clean report means the configured comparison found no reportable changes. It cannot establish that every consumer accepts the new behavior. See the [classification reference](/breaking/classifications/) for the rules and [release workflow](/concepts/release-flow/) for the version review.

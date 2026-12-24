@@ -1,0 +1,35 @@
+---
+title: "Native downloads"
+description: "Find promoted Contractual releases, platform archives and verified SHA-256 checksums."
+---
+
+import DistributionDownloads from '../../../components/DistributionDownloads.astro';
+
+Contractual distributes native CLI archives through [GitHub Releases](https://github.com/contractual-dev/contractual/releases). This page lists releases promoted for native installation after their published assets have been verified. Historical npm versions are independent of this distribution.
+
+<DistributionDownloads />
+
+## macOS and Linux installation
+
+Use [Homebrew on macOS or the native shell installer on Linux](/getting-started/installation/), or select a direct archive above after a release is promoted. Download it with its `checksums.txt` file. Replace `ARCHIVE` with the selected filename, and verify the checksum before extraction.
+
+```sh
+ARCHIVE=contractual_VERSION_linux_amd64.tar.gz
+# Linux
+awk -v name="$ARCHIVE" '$2 == name' checksums.txt | sha256sum -c -
+# macOS (select the matching darwin archive)
+awk -v name="$ARCHIVE" '$2 == name' checksums.txt | shasum -a 256 -c -
+```
+
+After verification, extract the archive and install the binary into your user installation directory.
+
+```sh
+mkdir -p "$HOME/.local/bin" contractual-extracted
+tar -xzf "$ARCHIVE" -C contractual-extracted
+install -m 755 contractual-extracted/contractual "$HOME/.local/bin/contractual"
+export PATH="$HOME/.local/bin:$PATH"
+contractual --version
+contractual --help
+```
+
+Keep the bundled license and notices. To upgrade, verify and install the newer archive. To uninstall, remove the executable from the location you installed it. Add the PATH export to your own shell configuration if you want it available in new terminals.

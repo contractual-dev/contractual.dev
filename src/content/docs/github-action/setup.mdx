@@ -1,184 +1,79 @@
 ---
-title: Setup
-description: Add Contractual's breaking change detection and automated versioning to GitHub pull requests.
+title: "Set up the GitHub Action"
+description: "Run a compatibility check on pull requests and prepare versioned releases on the default branch."
 ---
 
-import { Aside, Card, CardGrid } from '@astrojs/starlight/components';
-import CodeFile from '../../../components/CodeFile.astro';
+Start with the [local quickstart](/getting-started/quickstart/). Commit the accepted schemas, `contractual.yaml` and `.contractual/` to the default branch. Your project can use the check alone, or add the release workflow when you're ready.
 
-This guide adds two GitHub Actions workflows: one that runs on pull requests to detect breaking changes, and one that handles automated versioning when changes land on main.
+These examples use `main`. Substitute your default branch if it has a different name. The Action ships its own bundle and has a separate version from the CLI.
 
----
+## 1. Review pull requests
 
-## Prerequisites
+Save as `.github/workflows/contracts-check.yml`. This configuration asks the author to commit the changeset. It does not push to the PR branch.
 
-Before setting up the GitHub Action, the following are required:
+```yaml
+name: Check contracts
+on:
+  pull_request:
+    branches: [main]
 
-- A repository with at least one spec file (OpenAPI or JSON Schema)
-- A `contractual.yaml` at the repository root
-- A `.contractual/` directory with at least one snapshot
+permissions:
+  contents: read
+  pull-requests: write
 
-If those steps are not complete, follow the [Quickstart](/getting-started/quickstart) first and commit the resulting files.
-
-<Aside type="tip">
-Commit `contractual.yaml`, `.contractual/snapshots/`, and `.contractual/versions.json` to the repository. Do not commit `.contractual/changesets/`; the Action generates those automatically.
-</Aside>
-
----
-
-## Step 1: Create the PR check workflow
-
-Create `.github/workflows/contractual-pr.yml`:
-
-<CodeFile filename=".github/workflows/contractual-pr.yml" lang="yaml">
-<span class="yaml-key">name</span>: <span class="yaml-string">Contractual PR Check</span>
-
-<span class="yaml-key">on</span>:
-  <span class="yaml-key">pull_request</span>:
-    <span class="yaml-key">paths</span>:
-      - <span class="yaml-string">'specs/**'</span>
-      - <span class="yaml-string">'schemas/**'</span>
-      - <span class="yaml-string">'contractual.yaml'</span>
-
-<span class="yaml-key">permissions</span>:
-  <span class="yaml-key">contents</span>: <span class="yaml-string">write</span>
-  <span class="yaml-key">pull-requests</span>: <span class="yaml-string">write</span>
-
-<span class="yaml-key">jobs</span>:
-  <span class="yaml-key">contractual-check</span>:
-    <span class="yaml-key">name</span>: <span class="yaml-string">Check contracts</span>
-    <span class="yaml-key">runs-on</span>: <span class="yaml-string">ubuntu-latest</span>
-    <span class="yaml-key">steps</span>:
-      - <span class="yaml-key">name</span>: <span class="yaml-string">Checkout</span>
-        <span class="yaml-key">uses</span>: <span class="yaml-string">actions/checkout@v4</span>
-        <span class="yaml-key">with</span>:
-          <span class="yaml-key">fetch-depth</span>: <span class="yaml-number">0</span>
-          <span class="yaml-key">ref</span>: <span class="yaml-var">$&#123;&#123; github.head_ref &#125;&#125;</span>
-
-      - <span class="yaml-key">name</span>: <span class="yaml-string">Run Contractual</span>
-        <span class="yaml-key">uses</span>: <span class="yaml-string">contractual-dev/action@v0</span>
-        <span class="yaml-key">with</span>:
-          <span class="yaml-key">mode</span>: <span class="yaml-string">pr-check</span>
-          <span class="yaml-key">github-token</span>: <span class="yaml-var">$&#123;&#123; secrets.GITHUB_TOKEN &#125;&#125;</span>
-</CodeFile>
-
-<Aside type="note">
-The `fetch-depth: 0` option is required so Contractual can compare specs against snapshots. The `ref: ${{ github.head_ref }}` ensures changesets are committed to the PR branch.
-</Aside>
-
----
-
-## Step 2: Create the release workflow
-
-Create `.github/workflows/contractual-release.yml`:
-
-<CodeFile filename=".github/workflows/contractual-release.yml" lang="yaml">
-<span class="yaml-key">name</span>: <span class="yaml-string">Contractual Release</span>
-
-<span class="yaml-key">on</span>:
-  <span class="yaml-key">push</span>:
-    <span class="yaml-key">branches</span>: [<span class="yaml-string">main</span>]
-    <span class="yaml-key">paths</span>:
-      - <span class="yaml-string">'.contractual/changesets/**'</span>
-
-<span class="yaml-key">permissions</span>:
-  <span class="yaml-key">contents</span>: <span class="yaml-string">write</span>
-  <span class="yaml-key">pull-requests</span>: <span class="yaml-string">write</span>
-
-<span class="yaml-key">jobs</span>:
-  <span class="yaml-key">contractual-release</span>:
-    <span class="yaml-key">name</span>: <span class="yaml-string">Version contracts</span>
-    <span class="yaml-key">runs-on</span>: <span class="yaml-string">ubuntu-latest</span>
-    <span class="yaml-key">steps</span>:
-      - <span class="yaml-key">name</span>: <span class="yaml-string">Checkout</span>
-        <span class="yaml-key">uses</span>: <span class="yaml-string">actions/checkout@v4</span>
-        <span class="yaml-key">with</span>:
-          <span class="yaml-key">fetch-depth</span>: <span class="yaml-number">0</span>
-
-      - <span class="yaml-key">name</span>: <span class="yaml-string">Run Contractual</span>
-        <span class="yaml-key">uses</span>: <span class="yaml-string">contractual-dev/action@v0</span>
-        <span class="yaml-key">with</span>:
-          <span class="yaml-key">mode</span>: <span class="yaml-string">release</span>
-          <span class="yaml-key">github-token</span>: <span class="yaml-var">$&#123;&#123; secrets.GITHUB_TOKEN &#125;&#125;</span>
-</CodeFile>
-
----
-
-## Step 3: Commit and push
-
-```bash
-git add .github/workflows/contractual-pr.yml
-git add .github/workflows/contractual-release.yml
-git commit -m "chore: add contractual workflows"
-git push
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: contractual-dev/action@v0.1.0-beta.4
+        with:
+          mode: pr-check
+          auto-changeset: 'false'
+          fail-on-breaking: 'true'
 ```
 
----
+Open a PR that changes a schema. Look for the compatibility report and workflow status. Run `contractual changeset` locally, review the file and commit it. If the workflow reports a breaking change, recording a major bump alone leaves the check red.
 
-## Step 4: Test with a PR
+[Review policy, permissions and automatic changesets →](/github-action/pr-checks/)
 
-Create a branch, edit a spec file, and open a pull request:
+## 2. Prepare and release versions
 
-```bash
-git checkout -b feat/update-order-schema
-# edit a spec file...
-git add schemas/order.schema.json
-git commit -m "feat: change amount field type"
-git push -u origin feat/update-order-schema
+Save as `.github/workflows/contracts-release.yml`. Enable the repository setting that allows GitHub Actions to create pull requests, subject to your organization's policy. Each push must be able to process either pending changesets or a merged version update.
+
+```yaml
+name: Release contracts
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: contractual-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: contractual-dev/action@v0.1.0-beta.4
+        with:
+          mode: release
+          base-branch: main
+          create-releases: 'true'
+          attach-specs: 'true'
+          tag-prefix: contract
 ```
 
-The `Contractual PR Check` workflow will:
+Use a test repository for the first run. Merge a compatible change with a changeset. Inspect the version PR and merge it when ready to create the release. Verify the tag and download the intended spec from GitHub Releases before enabling the workflow elsewhere.
 
-1. Run `contractual lint` to validate schemas
-2. Run `contractual breaking` to compare against the snapshot
-3. Post a comment with a diff table
-4. Commit a changeset file to the PR branch
-
----
-
-## Step 5: Complete the release
-
-When the PR merges, the changeset lands on `main` and triggers the release workflow. It:
-
-1. Reads all pending changesets
-2. Bumps version numbers
-3. Updates snapshots and changelogs
-4. Opens a "Version Contracts" pull request
-
-Merge that PR to complete the release. The action then:
-
-1. Creates a git tag for each bumped contract (e.g., `orders-api@2.0.0`)
-2. Creates a GitHub Release with release notes
-3. Attaches the spec file as a release asset
-
-See [Release Automation](/github-action/release) for configuration options.
-
-<Aside type="tip">
-Multiple PRs can merge between releases. Contractual batches all changesets. If one is `minor` and another is `major`, the contract gets a `major` bump.
-</Aside>
-
----
-
-## Required permissions
-
-| Permission | Level | Purpose |
-|------------|-------|---------|
-| `contents` | `write` | Commit changesets and version bumps |
-| `pull-requests` | `write` | Post PR comments and create Version PR |
-
----
-
-## Next steps
-
-<CardGrid>
-  <Card title="PR Checks" icon="approve-check">
-    Configure pr-check mode behavior.
-
-    [View Guide](/github-action/pr-checks)
-  </Card>
-  <Card title="Release Automation" icon="rocket">
-    Configure release mode and Version PRs.
-
-    [View Guide](/github-action/release)
-  </Card>
-</CardGrid>
+[Release settings and troubleshooting →](/github-action/release/)

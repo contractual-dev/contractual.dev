@@ -1,54 +1,21 @@
 ---
-title: Exit Codes
-description: Reference for Contractual CLI exit codes and what each code means.
+title: "Exit codes"
+description: "Handle successful checks, policy findings and execution errors in scripts."
 ---
 
-Every Contractual command exits with a numeric code that CI systems and shell scripts can act on.
+Treat any nonzero status as a failed step. Inspect the diagnostic output before concluding that a schema is incompatible.
 
-| Code | Meaning | Commands |
-|------|---------|----------|
-| `0` | Success: no errors, no violations | All |
-| `1` | Enforcement failure: breaking changes detected or lint errors found | `lint`, `breaking`, `status` |
-| `2` | Configuration error: `contractual.yaml` missing, invalid, or references a spec file that does not exist | All |
-| `3` | Tool execution error: the underlying linter or differ process failed (non-zero exit, unexpected output format, or binary not found) | `lint`, `breaking` |
-| `4` | User cancelled: operation was cancelled by user input | Interactive commands |
+| Command | Successful run | Reasons for a nonzero status |
+| --- | --- | --- |
+| `lint` | No errors, and no warnings if `--fail-on-warn` is set | Lint findings at the configured threshold or a command error |
+| `diff` | Comparison completed, even when changes were found | A comparison or configuration error |
+| `breaking` | No changes at the configured threshold | A matching change or a command error |
+| `version --dry-run` | Preview completed | Failure to load or process the release plan |
 
-## Using exit codes in shell scripts
+In this beta, `breaking` uses status `1` both for a threshold violation and for some execution errors. Unhandled command failures can return `2`. Preserve stderr and the exit status, especially when collecting JSON for another tool.
 
-```bash
-contractual breaking
-RESULT=$?
-
-if [ $RESULT -eq 1 ]; then
-  echo "Breaking changes detected; create a changeset before merging"
-  exit 1
-elif [ $RESULT -eq 2 ]; then
-  echo "Configuration error; check contractual.yaml"
-  exit 1
-elif [ $RESULT -eq 3 ]; then
-  echo "Linter or differ failed; check tool installation"
-  exit 1
-elif [ $RESULT -eq 4 ]; then
-  echo "Operation cancelled by user"
-  exit 1
-fi
+```sh
+contractual breaking --format json > breaking.json
 ```
 
-## In CI
-
-The GitHub Action maps exit codes to workflow step outcomes automatically. If Contractual runs directly in a `run:` step, the non-zero exit code fails the step unless `continue-on-error: true` is set.
-
-```yaml
-- name: Check for breaking changes
-  run: contractual breaking
-  continue-on-error: true
-  id: breaking
-
-- name: Comment on PR
-  if: steps.breaking.outcome == 'failure'
-  run: echo "Breaking changes found; see contractual output above"
-```
-
-## See also
-
-- [CLI Commands](/reference/cli)
+On a completed comparison, `hasBreaking` describes the findings. An absent or malformed report needs investigation. With `--fail-on any`, even a report with `hasBreaking: false` can accompany a failing exit status.

@@ -1,212 +1,32 @@
 ---
-title: Pre-release Versioning
-description: Manage alpha, beta, and release candidate versions with the pre command.
+title: "Prerelease versions"
+description: "Preview prerelease versions of your own schemas and inspect the active release mode."
 ---
 
-import { Aside } from '@astrojs/starlight/components';
-import Terminal from '../../../components/Terminal.astro';
+The prerelease mode of a project is independent of the installed CLI's version. A team can try a prerelease of a contract before adopting a new major version.
 
-Pre-release mode lets you publish alpha, beta, or release candidate versions before a stable release. Version bumps during pre-release mode produce versions like `2.0.0-beta.0`, `2.0.0-beta.1`, etc.
-
----
-
-## Workflow
-
-1. **Enter pre-release** - `contractual pre enter beta`
-2. **Make changes** - Create changesets as normal
-3. **Version** - `contractual version` produces `-beta.N` versions
-4. **Exit pre-release** - `contractual pre exit`
-5. **Finalize** - `contractual version` produces stable versions
-
----
-
-## pre enter
-
-Enter pre-release mode with a tag.
+## Enter and preview
 
 ```sh
-contractual pre enter <tag>
-```
-
-**Common tags:** `alpha`, `beta`, `rc`, `next`
-
-<Terminal
-  command="contractual pre enter beta"
-  output={`Entering pre-release mode: beta
-
-Created: .contractual/pre.json
-
-Current versions will become:
-  orders-api: 1.2.0 → 1.3.0-beta.0 (on next version bump)
-  order-schema: 1.0.0 → 1.1.0-beta.0 (on next version bump)
-
-Run <span class="code">\`contractual pre exit\`</span> when ready for stable release.`}
-/>
-
-### How it works
-
-When in pre-release mode:
-- `contractual version` appends the tag and increments the pre-release number
-- First bump: `1.2.0` → `1.3.0-beta.0`
-- Second bump: `1.3.0-beta.0` → `1.3.0-beta.1`
-- The base version (1.3.0) is determined by the changeset bump type
-- Pre-release version strings (e.g., `1.3.0-beta.0`) are written into the spec file just like stable versions when `syncVersion` is `true`
-
-<Aside type="note">
-Pre-release mode affects all contracts. You cannot have some contracts in pre-release and others in stable mode.
-</Aside>
-
----
-
-## pre exit
-
-Exit pre-release mode and prepare for stable release.
-
-```sh
-contractual pre exit
-```
-
-<Terminal
-  command="contractual pre exit"
-  output={`Exiting pre-release mode.
-
-Current pre-release versions:
-  orders-api: 2.0.0-beta.4
-  order-schema: 1.1.0-beta.2
-
-Will become stable on next <span class="code">\`contractual version\`</span>:
-  orders-api: 2.0.0
-  order-schema: 1.1.0
-
-Updated: .contractual/pre.json (mode: exit)
-
-Run <span class="code">\`contractual version\`</span> to finalize stable release.`}
-/>
-
-### Finalizing the release
-
-After `pre exit`, run `contractual version` to:
-- Strip the pre-release suffix
-- Create stable snapshots
-- Update changelog with stable version heading
-
----
-
-## pre status
-
-Show current pre-release state.
-
-```sh
+contractual pre enter beta
 contractual pre status
 ```
 
-### In pre-release mode
+The CLI records project-wide state in `.contractual/pre.json`. With an intentional edit and a pending changeset, inspect the next version.
 
-<Terminal
-  command="contractual pre status"
-  output={`Pre-release mode: beta
-Entered: 2026-03-10T10:00:00Z
-Changesets consumed: 3
-
-Current versions:
-  orders-api: 2.0.0-beta.4
-  order-schema: 1.1.0-beta.2`}
-/>
-
-### Not in pre-release
-
-<Terminal
-  command="contractual pre status"
-  output={`Not in pre-release mode.
-
-Run <span class="code">\`contractual pre enter &lt;tag&gt;\`</span> to start.`}
-/>
-
----
-
-## Pre-release file
-
-Pre-release state is stored in `.contractual/pre.json`:
-
-```json
-{
-  "tag": "beta",
-  "mode": "pre",
-  "enteredAt": "2026-03-10T10:00:00Z",
-  "initialVersions": {
-    "orders-api": "1.2.0",
-    "order-schema": "1.0.0"
-  }
-}
+```sh
+contractual version --dry-run
 ```
 
-| Field | Description |
-|-------|-------------|
-| `tag` | Pre-release identifier (alpha, beta, rc, etc.) |
-| `mode` | Current mode: `pre` (active) or `exit` (pending finalization) |
-| `enteredAt` | When pre-release mode was entered |
-| `initialVersions` | Versions when pre-release started |
+Check the exact proposed suffix. Use `contractual version` to apply a reviewed local plan. For GitHub automation, see the `pre-release-tag` input in [release settings](/github-action/release/).
 
-<Aside type="tip">
-Commit `.contractual/pre.json` to version control so CI and teammates are aware of pre-release state.
-</Aside>
+## Leave prerelease mode
 
----
-
-## Example: Beta release cycle
-
-```bash
-# Start beta cycle
-contractual pre enter beta
-
-# Make changes and create changeset
-# ... edit specs ...
-contractual changeset
-
-# Release beta.0
-contractual version
-# orders-api: 1.2.0 → 2.0.0-beta.0
-
-# More changes, another changeset
-contractual changeset
-
-# Release beta.1
-contractual version
-# orders-api: 2.0.0-beta.0 → 2.0.0-beta.1
-
-# Ready for stable release
+```sh
 contractual pre exit
-contractual version
-# orders-api: 2.0.0-beta.1 → 2.0.0
+contractual pre status
+contractual status
+contractual version --dry-run
 ```
 
----
-
-## GitHub Action
-
-Use the `pre-release-tag` input to create pre-release versions in CI:
-
-```yaml
-- uses: contractual-dev/action@v0
-  with:
-    mode: release
-    pre-release-tag: beta
-```
-
-This is equivalent to running `contractual pre enter beta` before versioning. The action:
-
-1. Creates versions like `2.0.0-beta.0`
-2. Marks GitHub Releases as pre-release
-3. Increments the pre-release number on subsequent runs
-
-<Aside type="tip">
-For a full pre-release workflow, enter pre-release mode locally with `contractual pre enter beta`, then all subsequent CI runs will use the pre-release tag from `.contractual/pre.json` automatically.
-</Aside>
-
----
-
-## See also
-
-- [Versioning Usage](/versioning/usage) - Version command reference
-- [Changeset Format](/versioning/changeset-format) - Changeset file structure
-- [GitHub Action Release](/github-action/release) - Release automation configuration
+Exiting removes the prerelease state. It does not itself publish a stable artifact. With no pending changesets, a version run may have nothing to apply. Review the actual plan and version records before distributing a stable schema.

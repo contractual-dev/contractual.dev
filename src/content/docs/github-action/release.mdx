@@ -1,276 +1,37 @@
 ---
-title: Release Automation
-description: "Configure the Contractual GitHub Action release mode: Version PRs, custom branches, and automation."
+title: "Release automation"
+description: "Review a Version Contracts PR and verify the GitHub Release assets."
 ---
 
-import { Aside, Code } from '@astrojs/starlight/components';
+Run `mode: release` on pushes to the default branch. See the [complete workflow](/github-action/setup/).
 
-In `release` mode, the action consumes changesets and opens a "Version Contracts" PR on the main branch.
+## Review the version PR
 
----
+When pending changesets reach the default branch, the Action prepares a Version Contracts PR. Check the proposed versions, changelog entries, snapshot contents and any edits to version fields. Make sure each changed contract is present and each migration note is useful to consumers.
 
-## What happens on each push to main
-
-1. The Action checks for changeset files in `.contractual/changesets/`
-2. If none exist, the job exits with no changes
-3. If changesets exist, `contractual version` consumes them
-4. A pull request titled "Version Contracts" is opened or updated
-5. Merge that PR to complete the release
-
----
-
-## Workflow
-
-```yaml
-name: Contractual Release
-
-on:
-  push:
-    branches: [main]
-    paths:
-      - '.contractual/changesets/**'
-
-permissions:
-  contents: write
-  pull-requests: write
-
-jobs:
-  contractual-release:
-    name: Version contracts
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Run Contractual
-        id: release
-        uses: contractual-dev/action@v0
-        with:
-          mode: release
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Log version PR URL
-        if: steps.release.outputs.version-pr-url != ''
-        run: echo "Version PR: ${{ steps.release.outputs.version-pr-url }}"
-```
-
----
+After merging, the workflow runs again. With release creation enabled, look for per-contract tags and GitHub Releases. Download the attached file and check it against the reviewed schema.
 
 ## Inputs
 
-| Input | Description | Default |
-|-------|-------------|---------|
-| `mode` | Must be `release` |  |
-| `github-token` | Token for PR creation and commits | `${{ github.token }}` |
-| `config-path` | Path to `contractual.yaml` | `./contractual.yaml` |
-| `version-pr-title` | Title for the Version Contracts PR | `Version Contracts` |
-| `version-pr-branch` | Branch for the Version Contracts PR | `contractual/version-contracts` |
-| `pre-release-tag` | Pre-release tag (e.g., `beta`, `rc`) |  |
-| `sync-version` | Write the new version into spec files (`'true'` or `'false'`) | `'true'` |
-| `create-releases` | Create GitHub Releases when Version PR merges | `true` |
-| `tag-prefix` | Tag format: `contract`, `v`, or `none` | `contract` |
-| `attach-specs` | Attach spec files to GitHub Releases | `true` |
+| Input | Default | Purpose |
+| --- | --- | --- |
+| `base-branch` | Repository default | Target branch for the version PR |
+| `version-pr-branch` | `contractual/version-contracts` | Branch used for version updates |
+| `version-pr-title` | `chore: version contracts` | PR title |
+| `pre-release-tag` | Unset | Request a prerelease such as `beta` |
+| `sync-version` | `true` | Update supported version fields in the specs |
+| `create-releases` | `true` | Create GitHub Releases after versioning |
+| `attach-specs` | `true` | Include spec files as release assets |
+| `tag-prefix` | `contract` | Scope tags by contract, for example `orders@2.0.0` |
 
----
+Keep contract-scoped tags when two contracts could reach the same version. `v` and `none` omit the contract name.
 
-## Outputs
+Depending on the phase, the Action exposes `version-pr-url`, `bumped-versions`, `created-tags` and `release-urls`. Inspect the run and the repository before retrying a failed release.
 
-| Output | Description |
-|--------|-------------|
-| `version-pr-url` | URL of the Version Contracts PR |
-| `bumped-versions` | JSON of bumped versions, e.g. `{"orders-api": "2.0.0"}` |
-| `release-urls` | JSON array of created GitHub Release URLs |
-| `created-tags` | JSON array of created git tags |
+## If nothing happens
 
----
+- **No PR** — Check pending changesets, the configured base branch, workflow permissions and repository settings for PR creation.
+- **No second run** — Verify the workflow also runs when the version PR merges. A path filter limited to schema files can miss updates under `.contractual/`.
+- **No attached schema** — Check the release inputs, the configured file path and the release job logs.
 
-## Customization
-
-### Custom Version PR title and branch
-
-```yaml
-- uses: contractual-dev/action@v0
-  with:
-    mode: release
-    version-pr-title: "chore: release contract versions"
-    version-pr-branch: "release/contractual"
-```
-
-### Use a personal access token
-
-Use a PAT when the Version PR needs to trigger other workflows:
-
-```yaml
-- uses: contractual-dev/action@v0
-  with:
-    mode: release
-    github-token: ${{ secrets.CONTRACTUAL_PAT }}
-```
-
-<Aside type="tip">
-To avoid storing a PAT, use a GitHub App with [tibdex/github-app-token](https://github.com/tibdex/github-app-token).
-</Aside>
-
-### Notify on PR creation
-
-```yaml
-- uses: contractual-dev/action@v0
-  id: release
-  with:
-    mode: release
-    github-token: ${{ secrets.GITHUB_TOKEN }}
-
-- name: Notify Slack
-  if: steps.release.outputs.version-pr-url != ''
-  run: |
-    curl -X POST ${{ secrets.SLACK_WEBHOOK }} \
-      -d '{"text": "Version PR ready: ${{ steps.release.outputs.version-pr-url }}"}'
-```
-
----
-
-## How multiple changesets are handled
-
-When multiple PRs merge before a release, each contributes a changeset. At release time:
-
-- For each contract, the highest bump level wins (`major` > `minor` > `patch`)
-- All changeset bodies are concatenated into the changelog
-
-```
-fuzzy-lion-dances.md:   orders-api: minor
-silver-hawk-runs.md:    orders-api: major
-brave-wolf-leaps.md:    orders-api: patch
-```
-
-Result: `orders-api` gets a `major` bump.
-
----
-
-## Triggering downstream workflows
-
-By default, GitHub Actions created PRs don't trigger other workflows. Options:
-
-1. **Use a PAT**: PRs created with a PAT trigger workflows
-2. **Use a GitHub App**: Same effect without storing a PAT
-3. **Manually trigger**: Merge the Version PR to trigger downstream
-
----
-
-## Path filtering
-
-The release workflow only triggers when changesets are pushed:
-
-```yaml
-on:
-  push:
-    branches: [main]
-    paths:
-      - '.contractual/changesets/**'
-```
-
-This prevents unnecessary runs when other files change.
-
----
-
-## Post-merge release
-
-When the Version Contracts PR merges, the action automatically:
-
-1. Creates a git tag for each bumped contract
-2. Creates a GitHub Release with release notes
-3. Attaches the spec file as a release asset
-
-To trigger on Version PR merge, add `versions.json` to the paths filter:
-
-```yaml
-on:
-  push:
-    branches: [main]
-    paths:
-      - '.contractual/changesets/**'
-      - '.contractual/versions.json'
-```
-
-### Tag formats
-
-| `tag-prefix` | Example tag |
-|--------------|-------------|
-| `contract` (default) | `orders-api@2.0.0` |
-| `v` | `v2.0.0` |
-| `none` | `2.0.0` |
-
-### Using release outputs
-
-```yaml
-- uses: contractual-dev/action@v0
-  id: release
-  with:
-    mode: release
-
-- name: Notify Slack on release
-  if: steps.release.outputs.created-tags != '[]'
-  run: |
-    curl -X POST ${{ secrets.SLACK_WEBHOOK }} \
-      -d '{"text": "Released: ${{ steps.release.outputs.created-tags }}"}'
-```
-
-### Disable GitHub Releases
-
-To create only git tags without GitHub Releases:
-
-```yaml
-- uses: contractual-dev/action@v0
-  with:
-    mode: release
-    create-releases: false
-```
-
-### Disable spec attachments
-
-```yaml
-- uses: contractual-dev/action@v0
-  with:
-    mode: release
-    attach-specs: false
-```
-
-### Disable spec version sync
-
-By default, `contractual version` writes the new version into each spec file (`info.version` for OpenAPI/AsyncAPI, `version` for ODCS). Set `sync-version: 'false'` to skip this for all contracts in the run:
-
-```yaml
-- uses: contractual-dev/action@v0
-  with:
-    mode: release
-    sync-version: 'false'
-```
-
-To opt out a single contract instead of the whole run, set `syncVersion: false` on that contract in `contractual.yaml`. See [Configuration](/reference/configuration#contractssyncversion) for details.
-
----
-
-## Pre-release versions
-
-Create pre-release versions (e.g., `2.0.0-beta.0`) with the `pre-release-tag` input:
-
-```yaml
-- uses: contractual-dev/action@v0
-  with:
-    mode: release
-    pre-release-tag: beta
-```
-
-Pre-release versions:
-- Are marked as pre-release in GitHub Releases
-- Follow semver pre-release conventions (`2.0.0-beta.0`, `2.0.0-beta.1`)
-- Increment the pre-release number on subsequent releases with the same tag
-
----
-
-## Next steps
-
-- [Setup](/github-action/setup): Initial workflow setup
-- [PR Checks](/github-action/pr-checks): Configure pr-check mode
-- [Versioning](/versioning/overview): Understand the changeset model
+A GitHub Release asset is a downloadable file. Registry publication and version-range resolution are on the [roadmap](https://github.com/contractual-dev/contractual/blob/next/ROADMAP.md).

@@ -1,0 +1,57 @@
+---
+title: "Verify a schema change made by a coding agent"
+description: "Give an agent a reviewed contract, ask for a counterexample and repeat the compatibility check in CI."
+---
+
+An agent can change a handler, its tests and its OpenAPI document in the same pull request. All three can agree while a client that shipped last week still expects the old response.
+
+**A versioned contract gives us an expectation that existed before the agent started working.** Use that contract to guide the change and then verify it independently.
+
+## Before editing, establish the baseline
+
+Start with the [Orders quickstart](/getting-started/quickstart/). At version `1.0.0`, the `201` response from `POST /orders` requires both `id` and `items`. Verify the snapshot in `.contractual/snapshots/orders.yaml` against the accepted revision before giving the agent a task.
+
+```sh
+contractual contract list --json
+```
+
+A snapshot captures what the producer recorded. If your consumer depends on an older version, supply that released schema to the reviewer too. The beta's local comparison uses the checked-in snapshot.
+
+## Ask for a concrete counterexample
+
+After making `items` optional in the working schema, try this instruction.
+
+> Compare the proposed Orders change with the accepted snapshot. Identify the operation and response status. Give me one response that the new document allows and the previous one rejected. Explain what a consumer might do with it. Distinguish observed evidence from assumptions. Leave the snapshot, version record and check configuration unchanged.
+
+```sh
+contractual diff --contract orders --format json
+```
+
+A useful answer can be checked without trusting the agent's judgment.
+
+| Evidence | What it establishes |
+| --- | --- |
+| The old response requires `items` and the proposed one does not | A guarantee changed on the `201` response. |
+| `{"id":"o-123"}` | This response is valid under the proposal and invalid under the original schema. |
+| A hypothetical client reading `order.items.length` | The new response could cause a failure. Identifying a real client requires further evidence. |
+
+## Repeat the check in CI
+
+```sh
+contractual lint
+contractual breaking --contract orders
+```
+
+For this edit, lint succeeds and the compatibility check exits with status `1`. No model participates in that decision. Review changes to `contractual.yaml`, the workflow and the snapshots. Replacing a snapshot in the feature PR can hide the change under review. Reserve baseline updates for [version review](/concepts/release-flow/).
+
+## Test the client assumption
+
+[Run the Checkout example](/#verification) with and without `items`. In this small client, reading `order.items.length` throws a `TypeError` when the list is missing. Another client might already handle a missing list.
+
+If you have access to the consumer, run its real response parser against the example payload. Keep that test in the consumer's suite. To find out what Orders actually returns, exercise the running service separately.
+
+## What changes when consumers record dependencies?
+
+**Planned.** Suppose Checkout declares its dependency on Orders. An agent could retrieve the selected schema before editing the client. A producer PR could compare its proposal with Checkout's version and show the lost guarantee.
+
+**Exploring.** A lockfile could record Checkout's exact schema and digest. An automated upgrade PR could then include the diff and run Checkout's own tests. The [roadmap](https://github.com/contractual-dev/contractual/blob/next/ROADMAP.md) separates these proposals from the local workflow you can use today.

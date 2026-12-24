@@ -64,6 +64,7 @@ export default defineConfig({
           items: [
             { label: 'Introduction', slug: 'getting-started' },
             { label: 'Installation', slug: 'getting-started/installation' },
+            { label: 'Native downloads', slug: 'getting-started/downloads' },
             { label: 'Quickstart', slug: 'getting-started/quickstart' },
           ],
         },
@@ -72,7 +73,9 @@ export default defineConfig({
           items: [
             { label: 'Release Flow', slug: 'concepts/release-flow' },
             { label: 'Local vs CI', slug: 'concepts/local-vs-ci' },
+            { label: 'Coding agents', slug: 'concepts/coding-agents' },
             { label: 'Glossary', slug: 'concepts/glossary' },
+            { label: 'Roadmap ↗', link: 'https://github.com/contractual-dev/contractual/blob/next/ROADMAP.md' },
           ],
         },
         {

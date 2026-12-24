@@ -73,6 +73,26 @@
   --sl-color-accent-low: #4338ca;
   --sl-color-accent: #818cf8;
   --sl-color-accent-high: #c7d2fe;
+  --color-text-dim: #9caec6;
+}
+
+/* Starlight changes syntax highlighting with the active document theme. */
+:root[data-theme='light'] {
+  --sl-color-accent-low: #e0e7ff;
+  --sl-color-accent: #4338ca;
+  --sl-color-accent-high: #3730a3;
+  --color-bg-base: #ffffff;
+  --color-bg-elevated: #f8fafc;
+  --color-bg-surface: #f1f5f9;
+  --color-bg-code: #f6f8fa;
+  --color-text-primary: #101828;
+  --color-text-secondary: #1e293b;
+  --color-text-muted: #334155;
+  --color-text-dim: #475569;
+  --color-text-faint: #526077;
+  --color-border-subtle: rgba(15, 23, 42, 0.09);
+  --color-border-default: rgba(15, 23, 42, 0.16);
+  --color-border-accent: rgba(67, 56, 202, 0.28);
 }
 
 /* --------------------------------------------------------------------------
@@ -741,8 +761,8 @@ starlight-tabs [role="tabpanel"][hidden] {
 }
 
 .sl-markdown-content a:not([class]):hover {
-  color: #c7d2fe;
-  text-decoration-color: rgba(199, 210, 254, 0.6);
+  color: var(--sl-color-accent);
+  text-decoration-color: currentColor;
 }
 
 /* --------------------------------------------------------------------------
@@ -916,7 +936,7 @@ starlight-tabs [role="tabpanel"][hidden] {
    -------------------------------------------------------------------------- */
 ::selection {
   background: rgba(99, 102, 241, 0.3);
-  color: white;
+  color: var(--color-text-primary);
 }
 
 /* --------------------------------------------------------------------------

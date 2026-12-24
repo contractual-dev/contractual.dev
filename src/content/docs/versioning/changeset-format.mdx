@@ -1,209 +1,28 @@
 ---
-title: Changeset Format
-description: "Reference for the .contractual/changesets/*.md file format: frontmatter, body, naming, and how auto-generation works."
+title: "Changeset format"
+description: "Write migration guidance and specify a bump for each changed contract."
 ---
 
-import { Aside } from '@astrojs/starlight/components';
-import CodeFile from '../../../components/CodeFile.astro';
+Run `contractual changeset`. The CLI creates a Markdown file under `.contractual/changesets/`. Keep the generated front matter and each matching `## contract-name` heading. The changelog writer extracts the text under that heading. Refine the body so it tells a consumer how to migrate.
 
-Changesets are Markdown files stored in `.contractual/changesets/`. Each changeset declares which contracts are changing and at what semver level, and provides human-readable context about the change.
-
+```md
+---
+"orders": major
 ---
 
-## File structure
+## orders
 
-A changeset file has two parts: a YAML frontmatter block and a Markdown body.
-
-<CodeFile filename=".contractual/changesets/fuzzy-lion-dances.md" lang="markdown">
-<span class="md-fence">---</span>
-<span class="md-key">"orders-api"</span>: <span class="md-major">major</span>
-<span class="md-key">"order-schema"</span>: <span class="md-minor">minor</span>
-<span class="md-fence">---</span>
-
-<span class="md-heading">## orders-api</span>
-
-Removed the <span class="md-code">`GET /orders/&#123;id&#125;/details`</span> endpoint. Consumers using this endpoint
-must migrate to <span class="md-code">`GET /orders/&#123;id&#125;?include=details`</span> before upgrading.
-
-<span class="md-heading">## order-schema</span>
-
-Added optional <span class="md-code">`shipping_address`</span> field to the Order object. Consumers do not
-need to make any changes. The field is not required and existing responses
-remain valid.
-</CodeFile>
-
----
-
-## Frontmatter
-
-The frontmatter is a YAML block delimited by `---`. Each line declares one contract and its bump level.
-
-### Format
-
-```yaml
----
-"contract-name": major | minor | patch
----
+POST /orders may omit items from the 201 response.
+Check whether items is present before reading the array length.
 ```
 
-- The key is the contract `name` as defined in `contractual.yaml`, enclosed in double quotes.
-- The value is one of `major`, `minor`, or `patch`.
-- Multiple contracts can appear in the same changeset.
-- Order does not matter.
+The keys are contract names from `contractual.yaml`. Each value is a release level such as `major`, `minor` or `patch`. A file can cover several contracts. With multiple pending files, the highest bump for each contract wins.
 
-### Valid examples
+## Review checklist
 
-Single contract, single bump:
+- Name the affected operation, field or message.
+- Describe the old guarantee and the new behavior.
+- Include a concrete migration step. If the impact is uncertain, explain what needs checking.
+- Keep release notes free of credentials and customer data.
 
-<CodeFile filename="single-bump.md" lang="markdown">
-<span class="md-fence">---</span>
-<span class="md-key">"orders-api"</span>: <span class="md-major">major</span>
-<span class="md-fence">---</span>
-</CodeFile>
-
-Multiple contracts with different bump levels:
-
-<CodeFile filename="multiple-bumps.md" lang="markdown">
-<span class="md-fence">---</span>
-<span class="md-key">"orders-api"</span>: <span class="md-major">major</span>
-<span class="md-key">"order-schema"</span>: <span class="md-minor">minor</span>
-<span class="md-key">"payment-schema"</span>: <span class="md-patch">patch</span>
-<span class="md-fence">---</span>
-</CodeFile>
-
-<Aside type="caution">
-The contract name in the frontmatter must exactly match the `name` field in `contractual.yaml`. Mismatched names cause `contractual version` to exit with a configuration error.
-</Aside>
-
----
-
-## Body
-
-The body is free-form Markdown. It is appended directly to `CHANGELOG.md` under the version heading when `contractual version` runs.
-
-**Recommended structure:** One `##` heading per contract, followed by a description of what changed and any migration steps.
-
-<CodeFile filename="changeset-body.md" lang="markdown">
-<span class="md-heading">## orders-api</span>
-
-Removed the <span class="md-code">`legacy_id`</span> field from the Order response object. This field was
-deprecated in v2.1.0. Consumers relying on <span class="md-code">`order.legacy_id`</span> should use
-<span class="md-code">`order.id`</span> instead.
-
-<span class="md-heading">## order-schema</span>
-
-Added <span class="md-code">`billing_address`</span> as an optional field. No migration required.
-</CodeFile>
-
-The body can be empty if there is nothing to add beyond the structural diff output. Contractual will still generate a minimal changelog entry from the detected changes.
-
----
-
-## Naming convention
-
-Changeset files use an `adjective-noun-verb.md` naming pattern. This produces human-readable names that are easy to distinguish in pull request file trees.
-
-Examples:
-
-- `gentle-tigers-fly.md`
-- `angry-lions-jump.md`
-- `lucky-foxes-swim.md`
-
-Contractual generates names using a dictionary of common adjectives, animals, and verbs. The combination is random and has no semantic meaning. The content of the file is what matters.
-
-<Aside type="note">
-The naming convention is not required for manually created changesets. Any `.md` filename works.
-</Aside>
-
----
-
-## How auto-generation works
-
-When the GitHub Action runs in `pr-check` mode and detects spec changes, it generates a changeset automatically:
-
-1. Contractual runs `contractual breaking` to produce the structural diff.
-2. Each detected change is classified according to the [Classifications](/breaking/classifications) rules.
-3. The highest classification across all changes for each contract becomes the frontmatter bump level.
-4. A changeset body is generated describing each detected change.
-5. The file is committed to the PR branch with an auto-generated name.
-
-The auto-generated file is a starting point. Review and edit the classification or body before the PR merges if the auto-detection is wrong.
-
----
-
-## Editing auto-generated classifications
-
-If auto-detection classifies a change incorrectly, edit the frontmatter directly:
-
-**Before (auto-generated):**
-
-<CodeFile filename="brave-wolf-leaps.md" lang="markdown">
-<span class="md-fence">---</span>
-<span class="md-key">"orders-api"</span>: <span class="md-major">major</span>
-<span class="md-fence">---</span>
-
-Removed field <span class="md-code">`internal_trace_id`</span> from Order response.
-</CodeFile>
-
-**After (corrected):**
-
-<CodeFile filename="brave-wolf-leaps.md" lang="markdown">
-<span class="md-fence">---</span>
-<span class="md-key">"orders-api"</span>: <span class="md-patch">patch</span>  <span class="md-comment"># was: major; field removed but unused</span>
-<span class="md-fence">---</span>
-
-Removed the internal <span class="md-code">`internal_trace_id`</span> field from the Order response. This
-field was never documented, never included in the published schema, and no
-external consumers reference it. No migration required.
-</CodeFile>
-
-Contractual uses the value in the file at `contractual version` time. It does not re-run detection or override edits.
-
----
-
-## Creating a changeset manually
-
-Use the `contractual changeset` command to create a changeset interactively:
-
-```bash
-contractual changeset
-```
-
-Or skip the prompt and specify everything inline:
-
-```bash
-contractual changeset --contract orders-api --bump major --no-interactive
-```
-
-To create one by hand, create a `.md` file in `.contractual/changesets/` with the correct frontmatter:
-
-```bash
-touch .contractual/changesets/my-change.md
-```
-
-Then open it in an editor and write the frontmatter and body.
-
----
-
-## Where changesets live
-
-```
-.contractual/
-  changesets/
-    gentle-tigers-fly.md     # created on PR #42
-    lucky-foxes-swim.md      # created on PR #43
-  snapshots/
-    orders-api/
-      1.2.0.yaml
-      1.3.0.yaml
-  versions.json
-```
-
-All files in `.contractual/changesets/` are consumed and deleted when `contractual version` runs. The directory is empty between releases.
-
----
-
-## Next steps
-
-- [Usage](/versioning/usage): CLI commands for creating and consuming changesets
-- [Overview](/versioning/overview): The changeset model explained
+The [PR check](/github-action/pr-checks/) can require coverage at the suggested bump or higher. A major changeset alone does not permit a breaking change under a blocking policy.

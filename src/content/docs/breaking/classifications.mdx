@@ -1,17 +1,16 @@
 ---
 title: Classifications
-description: "Reference for how Contractual classifies every structural change: what is breaking, non-breaking, and patch across JSON Schema and OpenAPI."
+description: "How Contractual classifies changes to JSON Schema and OpenAPI and suggests semantic versions."
 ---
 
-import { Aside, Tabs, TabItem } from '@astrojs/starlight/components';
+import { Aside } from '@astrojs/starlight/components';
 
-When Contractual detects a structural difference between a spec and its previous snapshot, it classifies the change into one of three categories:
+Contractual compares each contract with its own reviewed snapshot. The result guides the release decision.
 
-- **Breaking (major)**: Existing consumers may fail. Requires a major version bump.
-- **Non-breaking (minor)**: Backward-compatible addition or relaxation. Requires a minor version bump.
-- **Patch**: Metadata-only change with no behavioral effect. Requires a patch version bump.
-
-Classifications map directly to [semver](https://semver.org/) bumps.
+- **Breaking** changes may invalidate existing integrations. Contractual suggests a major bump.
+- **Non-breaking** changes such as a new endpoint suggest a minor bump.
+- **Patch** changes such as an edited description suggest a patch bump.
+- **Unknown** findings need manual review.
 
 ---
 
@@ -23,14 +22,14 @@ Contractual's built-in structural differ walks two JSON Schema documents recursi
 
 | Classification | Description | Example |
 |---------------|-------------|---------|
-| `field-removed` | A property present in the old schema is absent in the new schema | `"email"` property deleted from object |
+| `property-removed` | A property present in the old schema is absent in the new schema | `"email"` property deleted from object |
 | `required-added` | A property has been added to the `required` array | `"userId"` added to `required` |
 | `type-changed` | The `type` of a field has changed to an incompatible type | `"string"` changed to `"integer"` |
 | `type-narrowed` | A field that previously accepted multiple types now accepts fewer | `["string", "null"]` changed to `"string"` |
 | `enum-value-removed` | A value has been removed from an `enum` array | `"active"` removed from status enum |
 | `constraint-tightened` | A numeric or string constraint has become more restrictive | `maxLength: 255` changed to `maxLength: 50`; `minimum: 0` changed to `minimum: 1` |
 | `additional-properties-denied` | `additionalProperties` changed from `true` or absent to `false` | Object can no longer accept unknown fields |
-| `required-field-added` | A new required property was added to the schema | New `"taxId"` field added and marked required |
+| `property-added` (required) | A new required property was added to the schema | New `"taxId"` field added and marked required |
 | `anyof-option-added` | A new option was added to an `anyOf` array | New type added to union |
 | `oneof-option-added` | A new option was added to a `oneOf` array | New variant added to discriminated union |
 | `allof-member-added` | A new member was added to an `allOf` array | Additional constraints added |
@@ -41,13 +40,13 @@ Contractual's built-in structural differ walks two JSON Schema documents recursi
 
 | Classification | Description | Example |
 |---------------|-------------|---------|
-| `optional-field-added` | A new property was added but is not in the `required` array | New `"nickname"` optional field |
+| `property-added` (optional) | A new property was added but is not in the `required` array | New `"nickname"` optional field |
 | `enum-value-added` | A new value was added to an `enum` array | `"pending"` added to status enum |
 | `constraint-loosened` | A numeric or string constraint has become less restrictive | `maxLength: 50` changed to `maxLength: 255` |
 | `additional-properties-allowed` | `additionalProperties` changed from `false` to `true` or removed | Object now accepts unknown fields |
-| `new-definition` | A new entry was added to `$defs` or `definitions` without being referenced | New reusable `AddressSchema` definition |
+| `required-removed` | A property remains defined but becomes optional | `"nickname"` removed from `required` |
 | `type-widened` | A field now accepts more types than before | `"string"` changed to `["string", "null"]` |
-| `anyof-option-removed` | An option was removed from an `anyOf` array | Type removed from union (less restrictive) |
+| `anyof-option-removed` | An option was removed from an `anyOf` array | A branch for string values was removed |
 | `oneof-option-removed` | An option was removed from a `oneOf` array | Variant removed from discriminated union |
 | `allof-member-removed` | A member was removed from an `allOf` array | Constraints relaxed |
 | `dependent-required-removed` | A `dependentRequired` constraint was removed | Conditional requirement relaxed |
@@ -69,51 +68,42 @@ Contractual's built-in structural differ walks two JSON Schema documents recursi
 | `write-only-changed` | The `writeOnly` annotation changed | Field marked as write-only |
 
 <Aside type="note">
-`default-changed` and `format-*` changes are classified as patch because they do not affect the structural contract. Per the JSON Schema specification, `format` is an annotation keyword. Validators are not required to enforce it. Most validators (including ajv) treat `format` as informational unless explicitly configured otherwise.
+A patch classification describes the schema comparison. Check how your validator handles `format` and whether any client relies on a default value.
 </Aside>
 
 ---
 
 ## OpenAPI classifications
 
-Contractual's built-in OpenAPI differ supports **OpenAPI 3.0 and 3.1**. It analyzes the structure of two OpenAPI specifications — resolving all `$ref` pointers via Redocly — and applies semantic versioning rules to classify changes.
+The [OpenAPI 3.0 and 3.1 differ](/reference/openapi-support/) accounts for the direction of a change. In the examples below, the field stays in `properties` and only its membership in `required` changes.
 
-OpenAPI 3.1-specific schema features (type arrays, numeric `exclusiveMinimum`/`exclusiveMaximum`, `jsonSchemaDialect`) are classified with the same rules as their JSON Schema equivalents. See [OpenAPI 3.1 Support](/reference/openapi-support) for the full list of supported 3.1 constructs.
+| Change to an existing field | Request body | Response body |
+| --- | --- | --- |
+| Required → optional | Non-breaking. Existing callers can still send it. | Breaking. A client may receive a response without it. |
+| Optional → required | Breaking. Some valid requests would now fail. | Non-breaking. Clients can rely on its presence. |
+
+In the [Orders example](/getting-started/quickstart/), the first row explains why the `201` response change calls for a major version. Deleting the property entirely is a separate change.
 
 ### OpenAPI breaking changes (major)
 
-The following changes are classified as **breaking (major)**:
-
-- Removing an endpoint (`DELETE /orders/{id}` no longer exists)
-- Changing an HTTP method (`POST /orders` changed to `PUT /orders`)
-- Removing a required request body field
-- Adding a required request body field with no default
-- Removing a response field consumers depend on
-- Changing the type of a request or response field
-- Removing a supported content type (`application/json` removed)
-- Tightening a path, query, or header parameter constraint
-- Changing authentication scheme from optional to required
-- Removing a path parameter
+- Removing a path, an operation or a response status
+- Removing a declared property from a response schema
+- Changing a request or response field from a string to an integer
+- Adding a required query parameter
+- Removing an operation parameter
 
 ### OpenAPI non-breaking changes (minor)
 
-- Adding a new endpoint
-- Adding an optional request body field
-- Adding a new response field
-- Adding a new content type
-- Loosening a parameter constraint
-- Adding a new query parameter (non-required)
+- Adding a path or operation
+- Adding a response status
+- Adding an optional query parameter
 
 ### OpenAPI patch changes (informational)
 
-- Description or summary changes on operations, parameters, or fields
-- Example value changes
-- Deprecation markers added (these are informational; consumers still work)
-- `x-` extension field changes
+- Editing an operation summary or description
+- Changing the deprecation marker on an operation
 
-<Aside type="note">
-The built-in OpenAPI differ follows semantic versioning principles and common REST API evolution patterns. It supports OpenAPI 3.0 and 3.1. For custom classification rules, configure a custom differ command in `contractual.yaml`.
-</Aside>
+Review media types, authentication requirements and server addresses separately. See [what the comparison covers](/breaking/overview/#openapi-structural-diffing).
 
 ---
 
@@ -143,43 +133,18 @@ Constructs that produce `unknown` classifications:
 - `dependentSchemas` changes (schema-level conditional dependencies)
 - `propertyNames` changes (property name validation constraints)
 - `unevaluatedProperties` / `unevaluatedItems` changes (Draft 2020-12 keywords)
-- `$ref` cycles or external references that cannot be resolved at diff time
-- Custom vocabularies and `$vocabulary` declarations
 
 <Aside type="tip">
-Simple composition changes are now classified automatically: adding options to `anyOf`/`oneOf`/`allOf` is breaking, removing options is non-breaking. Only complex conditional schemas require manual review.
+The beta classifies adding a branch to `anyOf`, `oneOf` or `allOf` as breaking and removing one as non-breaking. Review real payloads in both directions. For example, removing an `anyOf` branch can exclude values that only matched that branch.
 </Aside>
 
-When a change is marked `unknown`:
+An unknown finding warrants manual review. The default breaking threshold checks the number of breaking findings. Use `contractual breaking --fail-on any` to stop on every reported change, including unknowns and patches.
 
-1. The `breaking` command exits with code `1` (treated conservatively as potentially breaking)
-2. The auto-generated changeset sets the classification to `major` as a safe default
-3. The changeset body includes a note explaining which construct triggered the unknown classification
+## Recording a decision
 
-The classification can be overridden by editing the changeset file before merging.
+A changeset records the release level. Editing the Markdown does not change the result of the structural comparison. With changesets required on PRs, the Action checks that every affected contract has sufficient coverage. Keep the suggested bump or raise it when additional context justifies a larger migration.
 
----
-
-## Overriding auto-detected classifications
-
-Auto-detection is right most of the time but not always. A field removal might be intentional and already communicated to all consumers. A required field addition might be in a section only internal tooling reads.
-
-To override a classification, edit the changeset frontmatter directly:
-
-```markdown
----
-"orders-api": minor
----
-
-The `legacy_id` field was removed but has been deprecated for 6 months
-and no active consumers depend on it per our usage analytics.
-```
-
-Contractual uses whatever classification is in the file. It does not re-run detection at version time. The override is permanent for that changeset.
-
-See [Changeset Format](/versioning/changeset-format) for the full frontmatter specification.
-
----
+See the [changeset format](/versioning/changeset-format/) and [PR policy](/github-action/pr-checks/).
 
 ## Next steps
 

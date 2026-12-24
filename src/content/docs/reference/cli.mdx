@@ -1,291 +1,52 @@
 ---
-title: CLI Commands
-description: "Reference for all Contractual CLI commands: init, lint, diff, breaking, changeset, version, status, contract, and pre."
+title: "CLI commands"
+description: "Commands and options for the Contractual CLI."
 ---
 
-import { Aside } from '@astrojs/starlight/components';
-import Terminal from '../../../components/Terminal.astro';
+<span id="global-options" />
 
-All commands read from `contractual.yaml` in the current directory.
+Run `contractual --version` to identify your installed CLI. Use `contractual <command> --help` for the options accepted by that build. Run commands from your configured project root.
 
----
+## Initialize and inspect
 
-## Global options
+| Command | Options |
+| --- | --- |
+| <span id="init" />`contractual init` | `--initial-version <version>`, `--versioning independent`, `--yes`, `--force` |
+| <span id="contract" />`contractual contract add` | `--name`, `--type`, `--path`, `--initial-version`, `--skip-validation`, `--yes` |
+| `contractual contract list [name]` | `--json` |
+| <span id="status" />`contractual status` | Show versions and pending changesets |
 
-All commands support these flags:
+Use `--force` only when intentionally reinitializing. Check the original files first. See [configuration](/reference/configuration/) and [contract management](/reference/contract/).
 
-| Flag | Alias | Description |
-|------|-------|-------------|
-| `--help` | `-h` | Show help for command |
-| `--version` | | Show CLI version |
-| `--yes` | `-y` | Skip interactive prompts, use defaults |
-| `--interactive` | | Force interactive mode (even in CI) |
-| `--json` | | Output as JSON (implies `--yes`) |
-| `--quiet` | `-q` | Minimal output |
-| `--verbose` | `-v` | Detailed output |
-| `--config` | `-c` | Path to contractual.yaml (default: auto-detect) |
+## Check a schema
 
----
+The following commands accept `--contract <name>` (short form `-c`) and `--format text` or `--format json`. Omit the contract name to check all configured contracts.
 
-## init
-
-Scan the project for spec files and generate the initial configuration.
+| Command | Purpose | Additional flags |
+| --- | --- | --- |
+| <span id="lint" />`contractual lint` | Run configured linters | `--fail-on-warn` |
+| <span id="diff" />`contractual diff` | Show changes from saved snapshots | `--verbose`, `--severity` with `all`, `breaking`, `non-breaking` or `patch` |
+| <span id="breaking" />`contractual breaking` | Fail on changes meeting a threshold | `--fail-on` with `breaking`, `non-breaking` or `any` |
 
 ```sh
-contractual init [options]
+contractual lint --format json > lint.json
+contractual diff -c orders --format json > orders-diff.json
+contractual breaking -c orders --fail-on breaking
 ```
 
-| Option | Alias | Description | Default |
-|--------|-------|-------------|---------|
-| `--dir <path>` | | Root directory to scan | `.` |
-| `--initial-version` | `-V` | Initial version for contracts | `0.0.0` |
-| `--versioning` | | Versioning mode: `independent` or `fixed` | `independent` |
-| `--force` | `-f` | Reinitialize even if config exists | `false` |
-| `--format <fmt>` | | Output format: `text` or `json` | `text` |
-
-**What it does:**
-- Scans for OpenAPI and JSON Schema files
-- Creates `contractual.yaml` with detected contracts
-- Creates `.contractual/` directory with initial snapshots
-
-<Terminal
-  command="contractual init"
-  output={`Scanning for contract specs...
-
-  Detected specs
-  <span class="success">✔</span>  openapi      api/openapi.yaml
-  <span class="success">✔</span>  json-schema  schemas/user.schema.json
-
-Created contractual.yaml
-Created .contractual/
-Wrote snapshots for 2 contract(s)`}
-/>
-
----
-
-## lint
-
-Validate specs against their format specification.
-
-```sh
-contractual lint [contracts...] [options]
-```
-
-| Option | Description | Default |
-|--------|-------------|---------|
-| `--contract <name>` | Lint only named contract(s) | All |
-| `--fix` | Auto-fix issues where possible | Off |
-| `--format <fmt>` | Output format: `text`, `json`, or `stylish` | `text` |
-
-<Terminal
-  command="contractual lint"
-  output={`Linting contracts...
-
-  payments-api  (openapi)
-  <span class="error">✖</span>  <span class="error">[error]</span>  oas3-api-servers  No servers defined  api/openapi.yaml:1
-  <span class="success">✔</span>  user-schema  (json-schema)  No violations
-
-1 contract(s) passed, 1 contract(s) have errors.`}
-/>
-
----
-
-## diff
-
-Show all changes between current specs and their last versioned snapshots, classified by severity.
-
-```sh
-contractual diff [contracts...] [options]
-```
-
-| Option | Alias | Description | Default |
-|--------|-------|-------------|---------|
-| `--contract <name>` | | Diff only named contract(s) | All |
-| `--base` | `-b` | Compare against specific version | Latest |
-| `--format <fmt>` | | Output format: `text`, `json`, or `markdown` | `text` |
-| `--severity <level>` | | Filter: `all`, `breaking`, `non-breaking`, `patch` | `all` |
-| `--verbose` | | Show JSON Pointer paths for each change | Off |
-
-Unlike `breaking`, which exits 1 if breaking changes exist, `diff` is informational—it always exits 0 and shows every change.
-
-<Terminal
-  command="contractual diff"
-  output={`orders-api: 3 changes (2 breaking, 1 non-breaking) — suggested bump: major
-
-  <span class="breaking">BREAKING</span>     Removed endpoint GET /orders/&#123;id&#125;/details
-  <span class="breaking">BREAKING</span>     Changed type of field 'amount': string → number
-  <span class="minor">non-breaking</span>  Added optional field 'tracking_url'
-
-order-schema: no changes`}
-/>
-
----
-
-## breaking
-
-Compare specs against snapshots and **exit 1 if breaking changes are found**. This is the CI gate command.
-
-<Aside type="tip">
-`breaking` runs `contractual diff` internally but exits 1 if breaking changes are found. To see all changes (breaking, non-breaking, and patch) without a pass/fail gate, use `contractual diff`.
-</Aside>
-
-```sh
-contractual breaking [--contract <name>] [--format <fmt>] [--base <ref>]
-```
-
-| Option | Description | Default |
-|--------|-------------|---------|
-| `--contract <name>` | Check only named contract(s) | All |
-| `--format <fmt>` | Output format: `text` or `json` | `text` |
-| `--base <ref>` | Snapshot tag or git ref to compare against | Latest |
-
-<Terminal
-  command="contractual breaking"
-  output={`Comparing contracts against last snapshot...
-
-  payments-api  (openapi)
-  <span class="error">✖</span>  <span class="breaking">[breaking]</span>      DELETE /v1/charges/&#123;id&#125;  Endpoint removed
-  <span class="success">✔</span>  <span class="minor">[non-breaking]</span>  GET /v1/charges          Response field <span class="code">\`metadata\`</span> added
-
-  user-schema  (json-schema)
-  <span class="success">✔</span>  No changes detected.
-
-1 breaking change(s) found.`}
-/>
-
----
-
-## changeset
-
-Create a changeset file for detected changes.
-
-```sh
-contractual changeset [options]
-```
-
-| Option | Description | Default |
-|--------|-------------|---------|
-| `--no-interactive` | Auto-generate without prompts | Off |
-| `--empty` | Create changeset with no spec changes | Off |
-| `--message` | Changeset summary (skip prompt) | Interactive |
-
-<Terminal
-  command="contractual changeset"
-  output={`Detected changes in payments-api (openapi):
-  <span class="error">✖</span>  <span class="breaking">[breaking]</span>      DELETE /v1/charges/&#123;id&#125;  Endpoint removed
-
-? Bump type for payments-api: (major)
-? Summary: Remove deprecated endpoint
-
-Wrote .contractual/changesets/fuzzy-lion-dances.md`}
-/>
-
----
-
-## version
-
-Consume changesets and bump versions.
-
-```sh
-contractual version [options]
-```
-
-| Option | Description | Default |
-|--------|-------------|---------|
-| `--dry-run` | Preview without writing files | Off |
-| `--no-sync-version` | Skip writing the new version into spec files | Off |
-| `--no-changelog` | Skip CHANGELOG.md update | Off |
-| `--no-git` | Skip git operations | Off |
-| `--preid` | Pre-release identifier override | From pre.json |
-
-<Terminal
-  command="contractual version"
-  output={`Reading changesets...
-  fuzzy-lion-dances.md   →  payments-api  major
-
-Resolved bump types:
-  payments-api   1.4.2  →  <span class="breaking">2.0.0</span>  (major)
-
-Syncing spec versions...
-  <span class="success">✔</span>  payments-api  api/payments.yaml  info.version → 2.0.0
-
-Snapshotting specs...
-  <span class="success">✔</span>  .contractual/snapshots/payments-api@2.0.0.yaml
-
-Updated .contractual/versions.json
-Updated CHANGELOG.md
-Deleted 1 changeset file(s)
-
-Done. Commit these changes to complete the release.`}
-/>
-
----
-
-## status
-
-Show current versions and pending changesets.
-
-```sh
-contractual status [options]
-```
-
-| Option | Description | Default |
-|--------|-------------|---------|
-| `--format <fmt>` | Output format: `text` or `json` | `text` |
-| `--pending` | Show only contracts with pending changes | Off |
-
-<Terminal
-  command="contractual status"
-  output={`Contract Versions
-─────────────────────────────────────────────────────
-  payments-api   v1.4.2  →  <span class="breaking">v2.0.0</span>  (major pending)
-  user-schema    v0.9.1  <span class="success">✔</span>  up to date
-
-Pending changesets (1):
-  fuzzy-lion-dances.md
-    contracts: payments-api  bump: major
-
-Run <span class="code">\`contractual version\`</span> to apply these changesets.`}
-/>
-
----
-
-## contract
-
-Manage contracts in the project. See [Contract Management](/reference/contract) for full documentation.
-
-```sh
-contractual contract add      # Add a new contract
-contractual contract list     # List all contracts
-contractual contract remove   # Remove a contract
-```
-
----
-
-## pre
-
-Manage pre-release versions. See [Pre-release Versioning](/versioning/pre-release) for full documentation.
-
-```sh
-contractual pre enter <tag>   # Enter pre-release mode (alpha, beta, rc)
-contractual pre exit          # Exit pre-release mode
-contractual pre status        # Show pre-release state
-```
-
----
-
-## Exit codes
-
-| Code | Meaning | Commands |
-|------|---------|----------|
-| `0` | Success | All |
-| `1` | Breaking changes or lint errors found | `lint`, `breaking`, `status` |
-| `2` | Configuration error | All |
-| `3` | Tool execution error | `lint`, `breaking` |
-| `4` | User cancelled operation | Interactive commands |
-
-<Aside type="note">
-`diff` never exits 1. It's informational and always exits 0 on success, regardless of what changes are found.
-</Aside>
-
-See [Exit Codes](/reference/exit-codes) for detailed explanations.
+<span id="exit-codes" />[Read exit codes](/reference/exit-codes/) before interpreting a failed check.
+
+## Record and version
+
+| Command | Effect |
+| --- | --- |
+| <span id="changeset" />`contractual changeset` | Generate a Markdown file from the detected changes |
+| <span id="version" />`contractual version --dry-run` | Preview version changes without applying them |
+| `contractual version` | Confirm and apply pending changesets |
+| `contractual version --yes` | Apply without the prompt |
+| `contractual version --no-sync-version` | Leave embedded version fields alone when applying |
+| <span id="pre" />`contractual pre enter <tag>` | Enter prerelease mode |
+| `contractual pre status` | Inspect prerelease state |
+| `contractual pre exit` | Leave prerelease mode |
+
+**Important** — `contractual version --json` implies confirmation. Use `contractual version --dry-run --json` for a machine-readable preview.
