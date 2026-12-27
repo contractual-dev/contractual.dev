@@ -14,17 +14,18 @@ Open http://localhost:4321. Build and test the static deployment with `pnpm buil
 ## Project structure
 
 - `src/layouts/SiteLayout.astro` renders the shared site shell.
-- `src/pages/index.astro` renders the Contractual homepage from `src/data/contractual-home.json`.
+- `src/pages/index.astro` and `src/components/ContractualHome.astro` render the homepage. `src/components/LifecycleWalkthrough.astro` and `src/data/lifecycle.ts` supply its interactive release example.
 - `src/data/docs-outline.ts` defines the draft documentation navigation and section outlines.
-- `src/pages/[...slug].astro` builds the Contractual outline routes. The layout and sidebar use the Changesets site's visual pattern without exposing its content.
+- `src/pages/[...slug].astro` builds the Contractual documentation routes. Reviewed Markdown bodies in `src/content/docs/` render inside the draft outline shell; the remaining routes show their planned structure.
 - `src/markup/pages/` and `src/markup/fragments/` retain the licensed reference content, which is not routed.
-- `src/markup/contractual/` contains the Contractual homepage and branded navigation and footer.
+- `src/markup/contractual/` contains the branded navigation and footer.
 - `src/scripts/interactions.ts` implements the interactive site behavior.
 - `src/markdown/code-snippets.mjs` provides the Relay syntax theme and snippet toolbar. Use standard Markdown fences with a language, such as `sh`, `yaml`, `json`, or `go`, and an optional `title="contractual.yaml"` after the language to label a file example.
 - `src/data/reference-search-index.json` preserves the reference’s MiniSearch index for provenance. The draft site does not load it.
 - `public/assets/` contains the reference styles, fonts and illustrations.
 - `public/assets/contractual-colors.css` defines the selected Deep Violet palette, theme roles, semantic states and chart colors. The interactive comparison is available at `/palette-preview.html`.
 - `public/assets/contractual-docs.css` applies the Relay design system to the documentation shell, code examples, navigation, semantic callouts and search.
+- `public/install.sh`, `public/distribution.tsv`, and `public/schema.json` retain the existing native distribution and configuration endpoints.
 - `public/relay-deep-violet-light.svg` and `public/relay-deep-violet-dark.svg` contain the selected Relay logo.
 
 The original content was captured from the live Changesets website at [commit `808bb6e`](https://github.com/changesets/changesets/tree/808bb6e477f7c5f0da7022d42d6b1a404d6f998a/docs). Its MIT license is retained in `LICENSE`; additional theme and font licenses are included under `licenses/`.

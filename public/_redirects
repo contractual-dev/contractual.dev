@@ -1,0 +1,38 @@
+# Preserve documentation URLs from the previous site structure.
+/getting-started/quickstart-cli          /getting-started/quickstart/              301
+/getting-started/quickstart-action       /github-action/setup/                    301
+/concepts/breaking-changes              /breaking/overview/                      301
+/concepts/changesets                    /versioning/overview/                    301
+/concepts/how-it-works                  /concepts/release-flow/                  301
+/concepts/why-contractual               /getting-started/                        301
+/guides/ai-features                     /reference/configuration/#ai             301
+/guides/configuration                   /reference/configuration/                301
+/guides/custom-governance               /reference/configuration/#contracts      301
+/guides/github-action                   /github-action/setup/                    301
+/guides/monorepo                        /recipes/monorepo/                       301
+/guides/versioning                      /versioning/usage/                       301
+/recipes/event-driven-architecture      /recipes/json-schema-events/             301
+/recipes/json-schema-validation         /linting/usage/                          301
+/recipes/migration                      /getting-started/quickstart/             301
+/recipes/pre-release                    /versioning/pre-release/                 301
+/recipes/troubleshooting                /reference/exit-codes/                   301
+/reference/change-classifications       /breaking/classifications/               301
+/reference/changeset-format             /versioning/changeset-format/            301
+/reference/cli/breaking                 /reference/cli/#breaking                 301
+/reference/cli/changeset                /reference/cli/#changeset                301
+/reference/cli/init                     /reference/cli/#init                     301
+/reference/cli/lint                     /reference/cli/#lint                     301
+/reference/cli/status                   /reference/cli/#status                   301
+/reference/cli/version                  /reference/cli/#version                  301
+/reference/github-action               /github-action/setup/                    301
+
+# Retired blog articles now point to the corresponding maintained documentation.
+/blog/building-json-schema-differ       /breaking/overview/                      301
+/blog/design-decisions                 /concepts/local-vs-ci/                   301
+/blog/introducing-contractual           /getting-started/                        301
+/blog                                  /getting-started/                        301
+
+# Conventional entry points.
+/contact-us                            /contact/                                301
+/get-in-touch                          /contact/                                301
+/sitemap.xml                           /sitemap-index.xml                       301
