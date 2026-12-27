@@ -32,6 +32,12 @@ export const docsOutline: OutlineGroup[] = [
         { title: 'Explore the example', description: 'Follow the Payments release in the interactive demo.', path: '/#journey-panel-review' },
         { title: 'Install the CLI', description: 'Get the released CLI for your platform.', path: '/getting-started/installation/' },
       ] },
+      {
+        path: '/concepts/technical-decisions/',
+        title: 'Technical Decisions',
+        question: 'Why does Contractual compare contracts twice, version them independently, and separate approval from publication?',
+        sections: ['Independent versions', 'Comparison baselines', 'Changesets', 'Combined increments', 'Request and response compatibility', 'Git approvals', 'Publication retries', 'Package managers'],
+      },
     ],
   },
   {
