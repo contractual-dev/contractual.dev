@@ -1,24 +1,31 @@
 ---
-import site from '../data/site.json';
 import DocsHeader from '../components/DocsHeader.astro';
 import DocsOutlineSidebar from '../components/DocsOutlineSidebar.astro';
 import DocsOutlinePage from '../components/DocsOutlinePage.astro';
+import ContractualHome from '../components/ContractualHome.astro';
 import type { OutlinePage } from '../data/docs-outline';
+import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
+
+interface SitePage {
+  path: string;
+  title: string;
+  description: string;
+  header: string;
+  localNav: string | null;
+  sidebar: string | null;
+  footer: string;
+}
 
 interface Props {
-  page: (typeof site.pages)[number];
+  page: SitePage;
   contentOverride?: string;
   notFound?: boolean;
   outline?: OutlinePage;
+  DocContent?: AstroComponentFactory;
 }
 
-const { page, contentOverride, notFound = false, outline } = Astro.props;
-const fragments = import.meta.glob<string>(['../markup/fragments/*.html', '../markup/contractual/fragments/*.html'], {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-});
-const contents = import.meta.glob<string>(['../markup/pages/*.html', '../markup/contractual/pages/*.html'], {
+const { page, contentOverride, notFound = false, outline, DocContent } = Astro.props;
+const fragments = import.meta.glob<string>('../markup/contractual/fragments/*.html', {
   query: '?raw',
   import: 'default',
   eager: true,
@@ -26,7 +33,7 @@ const contents = import.meta.glob<string>(['../markup/pages/*.html', '../markup/
 
 function fragment(id: string | null): string {
   if (id === null) return '';
-  const markup = fragments[`../markup/contractual/fragments/${id}.html`] ?? fragments[`../markup/fragments/${id}.html`];
+  const markup = fragments[`../markup/contractual/fragments/${id}.html`];
   if (markup === undefined) throw new Error(`Missing site fragment: ${id}`);
   return markup;
 }
@@ -38,11 +45,14 @@ function applyRelayLogo(markup: string): string {
     .replaceAll('alt="Changesets logo"', 'alt="Contractual Relay logo"');
 }
 
-const header = notFound
-  ? fragment(page.header).replace('VPNavBar home top', 'VPNavBar top')
-  : fragment(page.header);
-const content = outline ? null : contentOverride ?? contents[`../markup/contractual/pages/${page.content}.html`] ?? contents[`../markup/pages/${page.content}.html`];
-if (content === undefined) throw new Error(`Missing content for ${page.path}`);
+const header = outline
+  ? ''
+  : notFound
+    ? fragment(page.header).replace('VPNavBar home top', 'VPNavBar top')
+    : fragment(page.header);
+const homePage = page.path === '/' && !notFound;
+const content = outline || homePage ? null : contentOverride;
+if (!outline && !homePage && content === undefined) throw new Error(`Missing content for ${page.path}`);
 
 const contractualPage = page.path === '/' || notFound;
 const enableAnalytics = import.meta.env.PROD;
@@ -72,6 +82,7 @@ const socialImage = new URL(
     </script>}
     <title>{page.title}</title>
     <meta name="description" content={page.description} />
+    {(outline || homePage) && <meta name="robots" content="noindex, nofollow" />}
     <meta name="generator" content={Astro.generator} />
     <link rel="preload stylesheet" href="/assets/style.BGPCNVzF.css" as="style" />
     <link rel="preload stylesheet" href="/assets/vp-icons.ecf5a2fe.css" as="style" />
@@ -86,6 +97,7 @@ const socialImage = new URL(
     <meta name="theme-color" content="#111824" media="(prefers-color-scheme: dark)" />
     <link rel="stylesheet" href="/assets/contractual-fonts.css" />
     <link rel="stylesheet" href="/assets/contractual-colors.css" />
+    {homePage && <link rel="stylesheet" href="/assets/contractual-home.css" />}
     {!contractualPage && <link rel="stylesheet" href="/assets/contractual-docs.css" />}
     <script id="check-dark-mode" is:inline>
       (() => {
@@ -113,7 +125,7 @@ const socialImage = new URL(
         {contractualPage ? <Fragment set:html={applyRelayLogo(header)} /> : <DocsHeader path={page.path} hasSidebar={!!page.sidebar} draftStructure={!!outline} />}
         {page.localNav && <Fragment set:html={fragment(page.localNav)} />}
         {outline ? <DocsOutlineSidebar currentPath={page.path} /> : page.sidebar && <Fragment set:html={fragment(page.sidebar)} />}
-        {outline ? <DocsOutlinePage doc={outline} /> : <Fragment set:html={applyRelayLogo(content ?? '')} />}
+        {outline ? <DocsOutlinePage doc={outline} DocContent={DocContent} /> : homePage ? <ContractualHome /> : <Fragment set:html={applyRelayLogo(content ?? '')} />}
         <Fragment set:html={fragment(outline ? 'footer-contractual' : page.sidebar ? page.footer : 'footer-contractual')} />
       </div>
     </div>

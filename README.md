@@ -20,6 +20,7 @@ Open http://localhost:4321. Build and test the static deployment with `pnpm buil
 - `src/markup/pages/` and `src/markup/fragments/` retain the licensed reference content, which is not routed.
 - `src/markup/contractual/` contains the Contractual homepage and branded navigation and footer.
 - `src/scripts/interactions.ts` implements the interactive site behavior.
+- `src/markdown/code-snippets.mjs` provides the Relay syntax theme and snippet toolbar. Use standard Markdown fences with a language, such as `sh`, `yaml`, `json`, or `go`, and an optional `title="contractual.yaml"` after the language to label a file example.
 - `src/data/reference-search-index.json` preserves the reference’s MiniSearch index for provenance. The draft site does not load it.
 - `public/assets/` contains the reference styles, fonts and illustrations.
 - `public/assets/contractual-colors.css` defines the selected Deep Violet palette, theme roles, semantic states and chart colors. The interactive comparison is available at `/palette-preview.html`.

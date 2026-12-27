@@ -1,15 +1,19 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { docsPages } from '../data/docs-outline';
+import { getCollection, render } from 'astro:content';
 
-export function getStaticPaths() {
+export async function getStaticPaths() {
+  const entries = await getCollection('docs');
+  const byId = new Map(entries.map((entry) => [entry.id, entry]));
   return docsPages.map((doc) => ({
     params: { slug: doc.path.replace(/^\/+|\/+$/g, '') },
-    props: { doc },
+    props: { doc, entry: byId.get(doc.path.replace(/^\/+|\/+$/g, '')) },
   }));
 }
 
-const { doc } = Astro.props;
+const { doc, entry } = Astro.props;
+const DocContent = entry ? (await render(entry)).Content : undefined;
 const page = {
   path: doc.path,
   title: `${doc.title} | Contractual`,
@@ -22,4 +26,4 @@ const page = {
 };
 ---
 
-<SiteLayout page={page} outline={doc} />
+<SiteLayout page={page} outline={doc} DocContent={DocContent} />

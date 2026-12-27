@@ -1,11 +1,12 @@
 ---
-import { docsPages, type OutlinePage } from '../data/docs-outline';
+import { navigationPages, type OutlinePage } from '../data/docs-outline';
+import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
 
-interface Props { doc: OutlinePage }
-const { doc } = Astro.props;
-const index = docsPages.findIndex((page) => page.path === doc.path);
-const previous = index > 0 ? docsPages[index - 1] : null;
-const next = index < docsPages.length - 1 ? docsPages[index + 1] : null;
+interface Props { doc: OutlinePage; DocContent?: AstroComponentFactory }
+const { doc, DocContent } = Astro.props;
+const index = navigationPages.findIndex((page) => page.path === doc.path);
+const previous = index > 0 ? navigationPages[index - 1] : null;
+const next = index >= 0 && index < navigationPages.length - 1 ? navigationPages[index + 1] : null;
 ---
 
 <div class="VPContent has-sidebar" id="VPContent" data-v-1e4443a3 data-v-20f9708b>
@@ -16,13 +17,21 @@ const next = index < docsPages.length - 1 ? docsPages[index + 1] : null;
           <main class="main" data-v-1a06062c>
             <div class="vp-doc" data-v-1a06062c>
               <h1>{doc.title}</h1>
-              <p>{doc.question}</p>
-              <div class="tip custom-block">
-                <p class="custom-block-title">Documentation outline</p>
-                <p>This page defines the topics to cover in the next beta. The instructions and examples have not been written or verified yet.</p>
-              </div>
-              <h2>Planned sections</h2>
-              <ol>{doc.sections.map((section) => <li>{section}</li>)}</ol>
+              {DocContent ? <DocContent /> : <>
+                <p>{doc.question}</p>
+                <div class="tip custom-block">
+                  <p class="custom-block-title">Documentation outline</p>
+                  <p>{doc.sections.length ? 'This page defines the topics to cover in the next beta. The instructions and examples have not been written or verified yet.' : 'This published URL is reserved while its next-beta guidance is reviewed. It is not a completed guide.'}</p>
+                </div>
+                {doc.sections.length > 0 && <>
+                  <h2>Planned sections</h2>
+                  <ol>{doc.sections.map((section) => <li>{section}</li>)}</ol>
+                </>}
+              </>}
+              {doc.nextSteps && <nav aria-label="Suggested reading">
+                <h2>Choose your next step</h2>
+                <ul>{doc.nextSteps.map((step) => <li><a href={step.path}>{step.title}</a> — {step.description}</li>)}</ul>
+              </nav>}
             </div>
           </main>
           <footer class="VPDocFooter" data-v-1a06062c data-v-48e9f1b7>

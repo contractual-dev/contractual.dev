@@ -398,6 +398,173 @@
 }
 
 /* Code panel controls, tabs, syntax, and diffs. */
+.docs-theme .relay-code-snippet {
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+  margin: 1.25rem 0;
+  overflow: hidden;
+  border: 1px solid var(--code-border);
+  border-radius: .625rem;
+  background: var(--code-bg);
+  color: var(--code-text);
+}
+
+.docs-theme .relay-code-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem .75rem;
+  flex-wrap: wrap;
+  padding: .375rem .625rem .375rem 1rem;
+  min-height: 2.75rem;
+  background: var(--code-panel);
+  border-bottom: 1px solid var(--code-border);
+}
+
+.docs-theme .relay-code-label {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: .25rem .625rem;
+  font-size: .8125rem;
+  line-height: 1.4;
+}
+
+.docs-theme .relay-code-title {
+  color: var(--code-text);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.docs-theme .relay-code-language {
+  color: var(--code-muted);
+  font-size: .75rem;
+}
+
+.docs-theme .relay-code-actions {
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+  margin-inline-start: auto;
+}
+
+.docs-theme .relay-code-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .375rem;
+  min-height: 2rem;
+  padding: .3rem .625rem;
+  border: 1px solid transparent;
+  border-radius: .375rem;
+  color: var(--code-muted);
+  font-family: var(--vp-font-family-base);
+  font-size: .8125rem;
+  font-weight: 500;
+  line-height: 1.4;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.docs-theme .relay-code-actions button[hidden] {
+  display: none;
+}
+
+.docs-theme .relay-code-actions button:hover,
+.docs-theme .relay-code-wrap[aria-pressed='true'] {
+  border-color: var(--code-border);
+  background: var(--code-bg);
+  color: var(--syntax-keyword);
+}
+
+.docs-theme .relay-code-actions button:focus-visible {
+  outline: 2px solid var(--accent-40);
+  outline-offset: 1px;
+}
+
+.docs-theme .relay-code-copy {
+  min-inline-size: 5.375rem;
+}
+
+.docs-theme .relay-code-copy-icon {
+  display: inline-block;
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  background-color: currentColor;
+  -webkit-mask: var(--vp-icon-copy) center / contain no-repeat;
+  mask: var(--vp-icon-copy) center / contain no-repeat;
+}
+
+.docs-theme .relay-code-actions .relay-code-copy[data-state='copied'] {
+  color: var(--syntax-string);
+}
+
+.docs-theme .relay-code-copy[data-state='copied'] .relay-code-copy-icon {
+  -webkit-mask-image: var(--vp-icon-copied);
+  mask-image: var(--vp-icon-copied);
+}
+
+.docs-theme .relay-code-actions .relay-code-copy[data-state='failed'] {
+  color: var(--syntax-danger);
+}
+
+.docs-theme .relay-code-snippet pre {
+  margin: 0;
+  padding: .875rem 1rem 1rem;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--code-border) var(--code-bg);
+  background: transparent;
+  color: var(--code-text);
+  border: 0;
+  border-radius: 0;
+  white-space: pre;
+  tab-size: 2;
+}
+
+.docs-theme .relay-code-snippet pre:focus-visible {
+  outline: 2px solid var(--accent-40);
+  outline-offset: -2px;
+}
+
+.docs-theme .relay-code-snippet pre code {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font-family: var(--vp-font-family-mono);
+  font-size: .875rem;
+  font-weight: 400;
+  line-height: 1.7;
+  font-variant-ligatures: none;
+  white-space: inherit;
+}
+
+.docs-theme .relay-code-snippet[data-wrapped='true'] pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.docs-theme .relay-code-snippet[data-wrapped='true'] pre code {
+  width: auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (pointer: coarse) {
+  .docs-theme .relay-code-actions button {
+    min-height: 2.5rem;
+  }
+}
+
 .docs-theme .vp-doc div[class*='language-'],
 .docs-theme .vp-doc .vp-block {
   border: 1px solid var(--code-border);
@@ -432,6 +599,21 @@
   height: 1.75rem;
 }
 
+.docs-theme .vp-doc [class*='language-'] > button.copy.copy-failed:before {
+  content: 'Copy failed';
+  position: absolute;
+  inset-block-start: -1px;
+  inset-inline-end: 100%;
+  padding: .25rem .5rem;
+  border: 1px solid var(--code-border);
+  border-radius: .25rem;
+  background: var(--code-panel);
+  color: var(--syntax-danger);
+  font-size: .75rem;
+  line-height: 1.25rem;
+  white-space: nowrap;
+}
+
 .docs-theme .vp-doc [class*='language-'] > span.lang,
 .docs-theme .vp-doc [class*='language-']:hover > button.copy + span.lang,
 .docs-theme .vp-doc [class*='language-'] > button.copy:focus + span.lang {
@@ -442,7 +624,8 @@
   font-size: .6875rem;
 }
 
-.docs-theme .vp-doc [class*='language-'] > button.copy.copied + span.lang {
+.docs-theme .vp-doc [class*='language-'] > button.copy.copied + span.lang,
+.docs-theme .vp-doc [class*='language-'] > button.copy.copy-failed + span.lang {
   opacity: 0;
 }
 

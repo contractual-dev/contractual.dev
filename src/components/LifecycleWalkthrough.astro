@@ -1,0 +1,243 @@
+---
+import { lifecycleScenes } from '../data/lifecycle';
+---
+
+<section class="journey" id="lifecycle" data-journey aria-labelledby="journey-heading">
+  <div class="journey-layout">
+    <div class="journey-sidebar">
+      <div class="journey-lead">
+        <h2 id="journey-heading">Contract lifecycle in action</h2>
+      </div>
+
+      <nav class="journey-navigation" aria-label="Acme contract journey" data-journey-navigation>
+        <p class="journey-navigation-label">Explore the release</p>
+        <ol>
+          {lifecycleScenes.map((scene, index) => <li>
+            <a
+              href={`#journey-panel-${scene.id}`}
+              class:list={['journey-tab', { 'is-active': index === 0 }]}
+              data-journey-tab={index}
+              data-journey-id={scene.id}
+              aria-controls={`journey-panel-${scene.id}`}
+              aria-label={`Chapter ${index + 1} of ${lifecycleScenes.length}: ${scene.navLabel}`}
+            >
+              <span class="journey-tab-number">{String(index + 1).padStart(2, '0')}</span>
+              <span class="journey-tab-label">{scene.navLabel}</span>
+              <span class="journey-tab-rule" aria-hidden="true"></span>
+            </a>
+          </li>)}
+        </ol>
+      </nav>
+    </div>
+
+    <div class="journey-content">
+      {lifecycleScenes.map((scene, index) => <article
+        class:list={['journey-scene', { 'is-active': index === 0 }]}
+        id={`journey-panel-${scene.id}`}
+        data-journey-scene={index}
+        aria-labelledby={`journey-title-${scene.id}`}
+      >
+        <header class="journey-scene-header">
+          <p class="journey-scene-index">{String(index + 1).padStart(2, '0')} / {String(lifecycleScenes.length).padStart(2, '0')} · {scene.label}</p>
+          <h2 id={`journey-title-${scene.id}`}>{scene.title}</h2>
+        </header>
+
+        <div class:list={['journey-evidence', `journey-evidence-${scene.id}`]}>
+          {scene.id === 'author' && <div class="journey-author-grid">
+            <div class="journey-file-pane">
+              <p class="journey-pane-label">Producer repository</p>
+          <p class="journey-file-root">.contractual/<wbr />contracts/<wbr />payments-api/</p>
+              <ul class="journey-tree">
+                <li><span>openapi.yaml</span><em>entrypoint</em></li>
+                <li><span>version.json</span><em>required</em></li>
+                <li><span>package.json</span><em>npm opt-in</em></li>
+                <li><span>components/Money.yaml</span><em>reference</em></li>
+              </ul>
+            </div>
+            <div class="journey-diff-pane">
+              <div class="journey-pane-head"><span>openapi.yaml</span><span>PR edit</span></div>
+              <div class="journey-code-lines" aria-label="Added refunds endpoint">
+                <span>  paths:</span>
+                <span class="is-add">+   /refunds:</span>
+                <span class="is-add">+     post:</span>
+                <span class="is-add">+       responses:</span>
+                <span class="is-add">+         '201':</span>
+                <span class="is-add">+           description: Created</span>
+              </div>
+            </div>
+          </div>}
+
+          {scene.id === 'review' && <div class="journey-review-board">
+            <div class="journey-scope-grid">
+              <div class="journey-scope">
+                <p class="journey-pane-label">This pull request</p>
+                <strong class="journey-result is-compatible">Compatible</strong>
+                <p>The new refunds route adds a response.</p>
+                <code class="journey-change is-add">+ /refunds · post</code>
+              </div>
+              <div class="journey-scope">
+                <p class="journey-pane-label">Since last approval</p>
+                <strong class="journey-result is-breaking">Breaking classification</strong>
+                <p>An earlier merged PR removed a legacy route.</p>
+                <code class="journey-change is-remove">− /legacy-payments · get</code>
+              </div>
+            </div>
+            <div class="journey-review-resolution">
+              <span>Check finds missing refunds intent</span>
+              <span aria-hidden="true">→</span>
+              <strong>Developer adds a changeset; Check passes</strong>
+            </div>
+          </div>}
+
+          {scene.id === 'approve' && <div class="journey-approval-board">
+            <div class="journey-pane-head"><span>Version Contracts PR</span><span>Review in Git</span></div>
+            <div class="journey-version-row">
+              <div><strong>Payments</strong><small>cumulative breaking change</small></div>
+              <span>2.4.0 <b aria-hidden="true">→</b> 3.0.0</span>
+            </div>
+            <div class="journey-version-row">
+              <div><strong>Orders</strong><small>independent documentation patch</small></div>
+              <span>1.8.2 <b aria-hidden="true">→</b> 1.8.3</span>
+            </div>
+            <div class="journey-approval-footer">
+              <div><span>Tracked proposal</span><code>.contractual/release.json</code></div>
+              <div><span>After merge</span><strong>Git approval commit</strong></div>
+            </div>
+          </div>}
+
+          {scene.id === 'deliver' && <div class="journey-delivery-board">
+            <div class="journey-pane-head"><span>Separate Publish run</span><span>Partial delivery</span></div>
+            <div class="journey-delivery-row">
+              <div><strong>Payments 3.0.0</strong><code>@acme/payments-api@3.0.0</code></div>
+              <span class="journey-status is-delivered">Published</span>
+            </div>
+            <div class="journey-delivery-row">
+              <div><strong>Orders 1.8.3</strong><small>registry response timed out</small></div>
+              <span class="journey-status is-unknown">Outcome unverified</span>
+            </div>
+            <p class="journey-run-result">Run result: failed with partial delivery. The Orders outcome must be checked before retrying.</p>
+          </div>}
+
+          {scene.id === 'recover' && <div class="journey-recovery-board">
+            <div class="journey-pane-head"><span>Fresh runner</span><span>Same approved release</span></div>
+            <div class="journey-recovery-source"><span>Recover from Git</span><strong>Release ID + full approval commit</strong></div>
+            <div class="journey-recovery-grid">
+              <div><span class="journey-recovery-number">1</span><strong>Payments</strong><p>Exact package matches. Skip upload.</p></div>
+              <div><span class="journey-recovery-number">2</span><strong>Orders</strong><p>Verify a matching arrival, or confirm absence before uploading the approved version.</p></div>
+            </div>
+            <p class="journey-recovery-footnote">The report distinguishes a verified skip from a new upload.</p>
+          </div>}
+
+          {scene.id === 'consume' && <div class="journey-consumer-board">
+            <div class="journey-pane-head"><span>Installed npm package</span><span>Exact version</span></div>
+            <p class="journey-file-root">node_modules/<wbr />@acme/<wbr />payments-api/</p>
+            <ul class="journey-tree journey-tree-installed">
+              <li><span>openapi.yaml</span><em>entrypoint</em></li>
+              <li><span>components/Money.yaml</span><em>reference</em></li>
+              <li><span>common/Currency.yaml</span><em>nested reference</em></li>
+              <li><span>contractual.json</span><em>manifest</em></li>
+              <li><span>package.json</span><em>npm metadata</em></li>
+              <li><span>README.md</span><em>generated guide</em></li>
+            </ul>
+          </div>}
+        </div>
+
+        <div class="journey-outcome">
+          <p>{scene.summary}</p>
+          <a href={scene.guidePath}>{scene.guideLabel}</a>
+        </div>
+      </article>)}
+
+      <div class="journey-controls" data-journey-controls>
+        <button type="button" data-journey-prev disabled>Previous</button>
+        <span data-journey-count>1 of {lifecycleScenes.length}</span>
+        <button type="button" data-journey-next>Next</button>
+      </div>
+    </div>
+  </div>
+  <span class="journey-visually-hidden" role="status" aria-live="polite" data-journey-announcement></span>
+</section>
+
+<script>
+  import { lifecycleScenes } from '../data/lifecycle';
+
+  const root = document.querySelector<HTMLElement>('[data-journey]');
+  if (root) {
+    const navigation = root.querySelector<HTMLElement>('[data-journey-navigation]');
+    const tabs = [...root.querySelectorAll<HTMLAnchorElement>('[data-journey-tab]')];
+    const scenes = [...root.querySelectorAll<HTMLElement>('[data-journey-scene]')];
+    const previous = root.querySelector<HTMLButtonElement>('[data-journey-prev]');
+    const next = root.querySelector<HTMLButtonElement>('[data-journey-next]');
+    const count = root.querySelector<HTMLElement>('[data-journey-count]');
+    const announcement = root.querySelector<HTMLElement>('[data-journey-announcement]');
+    let current = 0;
+
+    navigation?.setAttribute('role', 'tablist');
+    root.classList.add('is-enhanced');
+    tabs.forEach((tab, index) => {
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-selected', index === 0 ? 'true' : 'false');
+      tab.tabIndex = index === 0 ? 0 : -1;
+      tab.addEventListener('click', (event) => { event.preventDefault(); select(index, false, true); });
+    });
+    scenes.forEach((scene, index) => {
+      scene.setAttribute('role', 'tabpanel');
+      scene.setAttribute('aria-labelledby', `journey-tab-${lifecycleScenes[index].id}`);
+      scene.tabIndex = index === 0 ? 0 : -1;
+      scene.inert = index !== 0;
+      scene.setAttribute('aria-hidden', index === 0 ? 'false' : 'true');
+    });
+    tabs.forEach((tab, index) => { tab.id = `journey-tab-${lifecycleScenes[index].id}`; });
+
+    function select(index: number, focusTab = false, updateHistory = false) {
+      if (index < 0 || index >= lifecycleScenes.length) return;
+      current = index;
+      if (updateHistory) {
+        const hash = `#journey-panel-${lifecycleScenes[index].id}`;
+        if (location.hash !== hash) history.pushState(null, '', hash);
+      }
+      tabs.forEach((tab, tabIndex) => {
+        const selected = tabIndex === index;
+        tab.classList.toggle('is-active', selected);
+        tab.setAttribute('aria-selected', selected ? 'true' : 'false');
+        tab.tabIndex = selected ? 0 : -1;
+      });
+      scenes.forEach((scene, sceneIndex) => {
+        const selected = sceneIndex === index;
+        scene.classList.toggle('is-active', selected);
+        scene.inert = !selected;
+        scene.tabIndex = selected ? 0 : -1;
+        scene.setAttribute('aria-hidden', selected ? 'false' : 'true');
+      });
+      if (previous) previous.disabled = index === 0;
+      if (next) next.disabled = index === lifecycleScenes.length - 1;
+      if (count) count.textContent = `${index + 1} of ${lifecycleScenes.length}`;
+      if (announcement) announcement.textContent = `Chapter ${index + 1} of ${lifecycleScenes.length}: ${lifecycleScenes[index].label}`;
+      if (focusTab) tabs[index]?.focus();
+    }
+
+    previous?.addEventListener('click', () => select(current - 1, false, true));
+    next?.addEventListener('click', () => select(current + 1, false, true));
+    navigation?.addEventListener('keydown', (event) => {
+      if (!(event.target instanceof HTMLAnchorElement) || !event.target.matches('[data-journey-tab]')) return;
+      let index: number | undefined;
+      if (event.key === 'ArrowRight' || event.key === 'ArrowDown') index = (current + 1) % tabs.length;
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') index = (current - 1 + tabs.length) % tabs.length;
+      if (event.key === 'Home') index = 0;
+      if (event.key === 'End') index = tabs.length - 1;
+      if (index === undefined) return;
+      event.preventDefault();
+      select(index, true, true);
+    });
+
+    function selectFromHash() {
+      const linkedChapter = lifecycleScenes.findIndex((scene) => location.hash === `#journey-panel-${scene.id}`);
+      if (linkedChapter >= 0) select(linkedChapter);
+      else if (!location.hash) select(0);
+    }
+
+    window.addEventListener('popstate', selectFromHash);
+    window.addEventListener('hashchange', selectFromHash);
+    selectFromHash();
+  }
+</script>

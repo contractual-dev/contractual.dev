@@ -547,6 +547,95 @@ const codeGroups = Array.from(document.querySelectorAll<HTMLElement>('.vp-code-g
 window.addEventListener('storage', (event) => {
   if (event.key && event.newValue) codeGroups.filter(group => group.key === event.key).forEach(group => group.select(event.newValue!));
 });
+
+async function copyText(text: string, button: HTMLButtonElement): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const input = element('textarea');
+    input.value = text;
+    input.readOnly = true;
+    input.style.position = 'fixed';
+    input.style.top = '0';
+    input.style.opacity = '0';
+    input.style.pointerEvents = 'none';
+    document.body.append(input);
+    try {
+      input.focus({ preventScroll: true });
+      input.select();
+      return document.execCommand('copy');
+    } catch {
+      return false;
+    } finally {
+      input.remove();
+      button.focus({ preventScroll: true });
+    }
+  }
+}
+
+// Native Markdown fences use a static toolbar and preserve their exact text.
+for (const snippet of document.querySelectorAll<HTMLElement>('.relay-code-snippet')) {
+  const pre = snippet.querySelector<HTMLPreElement>('pre');
+  const code = pre?.querySelector<HTMLElement>('code');
+  const copy = snippet.querySelector<HTMLButtonElement>('.relay-code-copy');
+  const label = copy?.querySelector<HTMLElement>('.relay-code-copy-label');
+  const wrap = snippet.querySelector<HTMLButtonElement>('.relay-code-wrap');
+  const status = snippet.querySelector<HTMLElement>('.relay-code-status');
+  if (!pre || !code || !copy || !label || !wrap || !status) continue;
+
+  let wrapped = false;
+  let autoWrap = matchMedia('(max-width: 640px)').matches;
+  let copying = false;
+  let feedbackTimer = 0;
+
+  const setWrapped = (value: boolean) => {
+    wrapped = value;
+    snippet.dataset.wrapped = String(wrapped);
+    wrap.setAttribute('aria-pressed', String(wrapped));
+    if (wrapped) pre.scrollLeft = 0;
+  };
+  const updateWrapControl = () => {
+    const overflowing = pre.scrollWidth > pre.clientWidth + 1;
+    if (autoWrap && overflowing && !wrapped) setWrapped(true);
+    wrap.hidden = !wrapped && !overflowing;
+  };
+  wrap.addEventListener('click', () => {
+    autoWrap = false;
+    setWrapped(!wrapped);
+    updateWrapControl();
+  });
+  if (typeof ResizeObserver !== 'undefined') {
+    const observer = new ResizeObserver(updateWrapControl);
+    observer.observe(pre);
+    observer.observe(code);
+  } else {
+    window.addEventListener('resize', updateWrapControl);
+  }
+  document.fonts?.ready.then(updateWrapControl);
+  updateWrapControl();
+
+  copy.hidden = false;
+  copy.addEventListener('click', async () => {
+    if (copying) return;
+    copying = true;
+    clearTimeout(feedbackTimer);
+    status.textContent = '';
+    copy.setAttribute('aria-busy', 'true');
+    const copied = await copyText(code.textContent ?? '', copy);
+    copying = false;
+    copy.removeAttribute('aria-busy');
+    copy.dataset.state = copied ? 'copied' : 'failed';
+    label.textContent = copied ? 'Copied' : 'Copy failed';
+    status.textContent = copied ? 'Code copied to clipboard.' : 'Could not copy code. Select the code and copy it manually.';
+    feedbackTimer = window.setTimeout(() => {
+      delete copy.dataset.state;
+      label.textContent = 'Copy';
+      status.textContent = '';
+    }, copied ? 2000 : 4000);
+  });
+}
+
 const copyTimers = new WeakMap<HTMLButtonElement, number>();
 for (const button of document.querySelectorAll<HTMLButtonElement>('.vp-doc button.copy')) {
   button.addEventListener('click', async () => {
@@ -554,13 +643,11 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('.vp-doc butto
     if (!source) return;
     source.querySelectorAll('[style*="user-select:none"], .diff.remove, .line.remove').forEach(node => node.remove());
     const text = (source.textContent ?? '').trimEnd();
-    try { await navigator.clipboard.writeText(text); }
-    catch {
-      const input = element('textarea'); input.value = text; input.style.position = 'fixed'; input.style.opacity = '0';
-      document.body.append(input); input.select(); document.execCommand('copy'); input.remove(); button.focus();
-    }
-    button.classList.add('copied'); clearTimeout(copyTimers.get(button));
-    copyTimers.set(button, window.setTimeout(() => button.classList.remove('copied'), 2000));
+    const copied = await copyText(text, button);
+    button.classList.toggle('copied', copied);
+    button.classList.toggle('copy-failed', !copied);
+    clearTimeout(copyTimers.get(button));
+    copyTimers.set(button, window.setTimeout(() => button.classList.remove('copied', 'copy-failed'), 2000));
   });
 }
 

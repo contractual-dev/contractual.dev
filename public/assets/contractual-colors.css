@@ -199,24 +199,6 @@
   font-weight: 400;
 }
 
-.contractual-install {
-  margin-top: 1.25rem;
-  color: var(--muted);
-}
-
-.contractual-install code {
-  display: inline-block;
-  max-width: 100%;
-  padding: .625rem .875rem;
-  border: 1px solid var(--line);
-  border-radius: .375rem;
-  background: var(--surface);
-  color: var(--text);
-  font-family: var(--vp-font-family-mono);
-  font-size: .8125rem;
-  overflow-wrap: anywhere;
-}
-
 .contractual-home .VPFeature {
   background: var(--surface);
   border-color: var(--line);
