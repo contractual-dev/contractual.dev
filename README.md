@@ -1,6 +1,6 @@
 # Contractual website v2
 
-An Astro website for Contractual using the Relay Deep Violet color system and Fraunces, Space Grotesk and JetBrains Mono font families. The homepage presents Contractual's schema contract lifecycle. The documentation routes currently show a next-beta navigation and page outline, not published instructions. The copied Changesets pages remain in the source tree as a design reference and are not routed.
+An Astro website for Contractual using the Relay Deep Violet color system and Fraunces, Space Grotesk and JetBrains Mono font families. The homepage presents Contractual's schema contract lifecycle. Why Contractual, How It Works and Installation have complete guide bodies. Other documentation routes still show outlines. The copied Changesets pages remain in the source tree as a design reference and are not routed.
 
 ## Run locally
 
@@ -14,7 +14,7 @@ Open http://localhost:4321. Build and test the static deployment with `pnpm buil
 ## Project structure
 
 - `src/layouts/SiteLayout.astro` renders the shared site shell.
-- `src/pages/index.astro` and `src/components/ContractualHome.astro` render the homepage. `src/components/LifecycleWalkthrough.astro` and `src/data/lifecycle.ts` supply its interactive release example.
+- `src/pages/index.astro` and `src/components/ContractualHome.astro` render the homepage. `src/components/LifecycleWalkthrough.astro` and `src/data/lifecycle.ts` show the four steps of the Acme example. Review, Approve, Publish and Upgrade work as section links without JavaScript. The enhanced demo simulates publishing and installing locally in the browser.
 - `src/data/docs-outline.ts` defines the draft documentation navigation and section outlines.
 - `src/pages/[...slug].astro` builds the Contractual documentation routes. Reviewed Markdown bodies in `src/content/docs/` render inside the draft outline shell; the remaining routes show their planned structure.
 - `src/markup/pages/` and `src/markup/fragments/` retain the licensed reference content, which is not routed.

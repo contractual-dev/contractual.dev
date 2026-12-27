@@ -27,10 +27,10 @@ export const docsOutline: OutlineGroup[] = [
         { title: 'Find a package', description: 'See how registry discovery and exact lookup differ.', path: '/registry/overview/' },
         { title: 'Use the contract', description: 'Install or download with native package tools.', path: '/packages/consuming/' },
       ] },
-      { path: '/concepts/why-contractual/', title: 'Why Contractual', question: 'What problem does Contractual solve?', sections: ['Schema compatibility', 'Independent versions', 'Reviewable release intent', 'Native package tools'] },
-      { path: '/concepts/release-flow/', title: 'How It Works', question: 'What happens between a schema edit and a consumer download?', sections: ['Edit a contract', 'Record intent', 'Review and approve', 'Deliver and verify'], nextSteps: [
-        { title: 'Record a change', description: 'Plan the changeset a reviewer will see.', path: '/versioning/writing-changesets/' },
-        { title: 'Compare contracts', description: 'See the PR and cumulative comparison paths.', path: '/breaking/diff/' },
+      { path: '/concepts/why-contractual/', title: 'Why Contractual', question: 'What problem does Contractual solve?', sections: ['Compatibility', 'Independent versions', 'Changesets', 'Package dependencies', 'Coding agents'] },
+      { path: '/concepts/release-flow/', title: 'How It Works', question: 'What happens between a schema edit and a consumer download?', sections: ['Define contracts', 'Edit and review', 'Record intent', 'Approve', 'Publish', 'Consume'], nextSteps: [
+        { title: 'Explore the example', description: 'Follow the Payments release in the interactive demo.', path: '/#journey-panel-review' },
+        { title: 'Install the CLI', description: 'Get the released CLI for your platform.', path: '/getting-started/installation/' },
       ] },
     ],
   },
