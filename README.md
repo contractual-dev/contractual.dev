@@ -1,6 +1,6 @@
 # Contractual website v2
 
-An Astro website for Contractual using the Relay Deep Violet color system and Fraunces, Space Grotesk and JetBrains Mono font families. The homepage presents Contractual's schema contract lifecycle. Why Contractual, How It Works, Technical Decisions and Installation have complete guide bodies. Other documentation routes still show outlines. The copied Changesets pages remain in the source tree as a design reference and are not routed.
+An Astro website for Contractual using the Relay Deep Violet color system and Fraunces, Space Grotesk and JetBrains Mono font families. The homepage presents Contractual's schema contract lifecycle. The introduction, all 13 guides and the GitHub Action reference cover the upcoming beta. The remaining API references, FAQ and reserved routes still show outlines. The copied Changesets pages remain in the source tree as a design reference and are not routed.
 
 ## Run locally
 
