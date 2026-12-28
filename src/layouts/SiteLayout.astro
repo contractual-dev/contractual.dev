@@ -1,0 +1,136 @@
+---
+import DocsHeader from '../components/DocsHeader.astro';
+import DocsOutlineSidebar from '../components/DocsOutlineSidebar.astro';
+import DocsOutlinePage from '../components/DocsOutlinePage.astro';
+import ContractualHome from '../components/ContractualHome.astro';
+import type { OutlinePage } from '../data/docs-outline';
+import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
+
+interface SitePage {
+  path: string;
+  title: string;
+  description: string;
+  header: string;
+  localNav: string | null;
+  sidebar: string | null;
+  footer: string;
+}
+
+interface Props {
+  page: SitePage;
+  contentOverride?: string;
+  notFound?: boolean;
+  outline?: OutlinePage;
+  DocContent?: AstroComponentFactory;
+}
+
+const { page, contentOverride, notFound = false, outline, DocContent } = Astro.props;
+const fragments = import.meta.glob<string>('../markup/contractual/fragments/*.html', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
+function fragment(id: string | null): string {
+  if (id === null) return '';
+  const markup = fragments[`../markup/contractual/fragments/${id}.html`];
+  if (markup === undefined) throw new Error(`Missing site fragment: ${id}`);
+  return markup;
+}
+
+function applyRelayLogo(markup: string): string {
+  return markup
+    .replaceAll('/logo-light.svg?v=2', '/relay-deep-violet-light.svg')
+    .replaceAll('/logo-dark.svg?v=2', '/relay-deep-violet-dark.svg')
+    .replaceAll('alt="Changesets logo"', 'alt="Contractual Relay logo"');
+}
+
+const header = outline
+  ? ''
+  : notFound
+    ? fragment(page.header).replace('VPNavBar home top', 'VPNavBar top')
+    : fragment(page.header);
+const homePage = page.path === '/' && !notFound;
+const content = outline || homePage ? null : contentOverride;
+if (!outline && !homePage && content === undefined) throw new Error(`Missing content for ${page.path}`);
+
+const contractualPage = page.path === '/' || notFound;
+const enableAnalytics = import.meta.env.PROD;
+const origin = Astro.site ?? new URL('https://contractual.dev');
+const pageUrl = new URL(page.path, origin);
+const socialImage = new URL(
+  '/contractual-og.png',
+  origin,
+);
+---
+
+<!DOCTYPE html>
+<html lang="en-US" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    {enableAnalytics && <script is:inline>
+      if (location.hostname === 'contractual.dev' || location.hostname === 'www.contractual.dev') {
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        const analytics = document.createElement('script');
+        analytics.async = true;
+        analytics.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-KVG5HRMM';
+        document.head.appendChild(analytics);
+      }
+    </script>}
+    <title>{page.title}</title>
+    <meta name="description" content={page.description} />
+    {(outline || homePage) && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="generator" content={Astro.generator} />
+    <link rel="preload stylesheet" href="/assets/style.BGPCNVzF.css" as="style" />
+    <link rel="preload stylesheet" href="/assets/vp-icons.ecf5a2fe.css" as="style" />
+    <link rel="preload" href="/assets/contractual-fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href="/assets/contractual-fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="icon" href="/relay-deep-violet-light.svg" media="(prefers-color-scheme: light)" />
+    <link rel="icon" href="/relay-deep-violet-dark.svg" media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Contractual" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#644489" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111824" media="(prefers-color-scheme: dark)" />
+    <link rel="stylesheet" href="/assets/contractual-fonts.css" />
+    <link rel="stylesheet" href="/assets/contractual-colors.css" />
+    {homePage && <link rel="stylesheet" href="/assets/contractual-home.css" />}
+    {!contractualPage && <link rel="stylesheet" href="/assets/contractual-docs.css" />}
+    <script id="check-dark-mode" is:inline>
+      (() => {
+        const appearance = localStorage.getItem('vitepress-theme-appearance') || 'auto';
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (appearance === 'auto' ? prefersDark : appearance === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
+    <script id="check-mac-os" is:inline>
+      document.documentElement.classList.toggle('mac', /Mac|iPhone|iPod|iPad/i.test(navigator.platform));
+    </script>
+    <meta property="og:title" content={page.title} />
+    <meta property="og:description" content={page.description} />
+    <meta property="og:url" content={pageUrl.href} />
+    <meta property="og:image" content={socialImage.href} />
+  </head>
+  <body class:list={{ 'docs-theme': !contractualPage }}>
+    <div id="app">
+      <div class="Layout" data-v-1e4443a3>
+        <span tabindex="-1" data-v-bbac5f17></span>
+        <a href="#VPContent" class="VPSkipLink visually-hidden" data-v-bbac5f17>Skip to content</a>
+        {page.sidebar && <div class="VPBackdrop" data-v-1e4443a3 data-v-22a8cfda hidden></div>}
+        {contractualPage ? <Fragment set:html={applyRelayLogo(header)} /> : <DocsHeader path={page.path} hasSidebar={!!page.sidebar} draftStructure={!!outline} />}
+        {page.localNav && <Fragment set:html={fragment(page.localNav)} />}
+        {outline ? <DocsOutlineSidebar currentPath={page.path} /> : page.sidebar && <Fragment set:html={fragment(page.sidebar)} />}
+        {outline ? <DocsOutlinePage doc={outline} DocContent={DocContent} /> : homePage ? <ContractualHome /> : <Fragment set:html={applyRelayLogo(content ?? '')} />}
+        <Fragment set:html={fragment(outline ? 'footer-contractual' : page.sidebar ? page.footer : 'footer-contractual')} />
+      </div>
+    </div>
+    <script>
+      import '../scripts/interactions.ts';
+    </script>
+  </body>
+</html>

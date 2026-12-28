@@ -1,0 +1,29 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { docsPages } from '../data/docs-outline';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('docs');
+  const byId = new Map(entries.map((entry) => [entry.id, entry]));
+  return docsPages.map((doc) => ({
+    params: { slug: doc.path.replace(/^\/+|\/+$/g, '') },
+    props: { doc, entry: byId.get(doc.path.replace(/^\/+|\/+$/g, '')) },
+  }));
+}
+
+const { doc, entry } = Astro.props;
+const DocContent = entry ? (await render(entry)).Content : undefined;
+const page = {
+  path: doc.path,
+  title: `${doc.title} | Contractual`,
+  description: doc.question,
+  header: 'header-26763b35da96',
+  localNav: null,
+  sidebar: 'sidebar-6249b755118f',
+  content: '',
+  footer: 'footer-contractual',
+};
+---
+
+<SiteLayout page={page} outline={doc} DocContent={DocContent} />

@@ -36,7 +36,6 @@ jobs:
           assertReleaseHistory(parseDistribution(readFileSync(process.argv[2], 'utf8')), readDistribution());
           NODE
           fi
-      - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm build
   installer:
     strategy:

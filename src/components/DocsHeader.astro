@@ -1,0 +1,82 @@
+---
+interface Props {
+  path: string;
+  hasSidebar: boolean;
+  draftStructure?: boolean;
+}
+
+const { path, hasSidebar, draftStructure = false } = Astro.props;
+const guideActive = path !== '/faq/' && path !== '/faq';
+const faqActive = path === '/faq/' || path === '/faq';
+const resourcesActive = path.startsWith('/blog/') || path === '/acknowledgements';
+---
+
+<header class="VPNav contractual-nav" data-v-1e4443a3 data-v-d6f29836>
+  <div class:list={['VPNavBar top', { 'has-sidebar': hasSidebar }]} data-v-d6f29836 data-v-1e961254>
+    <div class="wrapper" data-v-1e961254>
+      <div class="container" data-v-1e961254>
+        <div class="title" data-v-1e961254>
+          <div class:list={['VPNavBarTitle', { 'has-sidebar': hasSidebar }]} data-v-1e961254 data-v-5e351e0d>
+            <a class="title" href="/" aria-label="Contractual home" data-v-5e351e0d>
+              <img class="VPImage dark logo" src="/relay-deep-violet-dark.svg" alt="" data-v-1b7af636 />
+              <img class="VPImage light logo" src="/relay-deep-violet-light.svg" alt="" data-v-1b7af636 />
+              <span data-v-5e351e0d>Contractual</span>
+            </a>
+          </div>
+        </div>
+        <div class="content" data-v-1e961254>
+          <div class="content-body" data-v-1e961254>
+            {!draftStructure && <div class="VPNavBarSearch search" data-v-1e961254 data-v-dcfa5f84>
+              <button type="button" class="VPNavBarSearchButton" aria-label="Search documentation" aria-keyshortcuts="/ control+k meta+k" data-v-dcfa5f84 data-v-1ada5a59>
+                <span class="vpi-search" aria-hidden="true" data-v-1ada5a59></span>
+                <span class="text" data-v-1ada5a59>Search docs</span>
+                <span class="keys" aria-hidden="true" data-v-1ada5a59><kbd class="key-mod" data-v-1ada5a59></kbd><kbd class="key-k" data-v-1ada5a59></kbd></span>
+              </button>
+            </div>}
+            <nav aria-label="Main navigation" class="VPNavMenu VPNavBarMenu menu" data-v-1e961254 data-v-b3a280ab>
+              <ul class="list" data-v-b3a280ab>
+                <li data-v-b3a280ab>
+                  <a class:list={['VPLink link VPNavMenuLink VPNavBarMenuLink', { active: guideActive }]} href="/getting-started/" aria-current={path === '/getting-started/' ? 'page' : undefined} data-v-b3a280ab data-v-badfeb31 data-v-d0f05789>Guide</a>
+                </li>
+                <li data-v-b3a280ab>
+                  <a class:list={['VPLink link VPNavMenuLink VPNavBarMenuLink', { active: faqActive }]} href="/faq/" aria-current={faqActive ? 'page' : undefined} data-v-b3a280ab data-v-badfeb31 data-v-d0f05789>FAQ</a>
+                </li>
+                {!draftStructure && <li data-v-b3a280ab>
+                  <div class:list={['VPFlyout VPNavMenuGroup VPNavBarMenuGroup', { active: resourcesActive }]} data-v-b3a280ab data-v-7ff2ed88 data-v-d7a3c25e>
+                    <button type="button" class="button" aria-expanded="false" aria-controls="docs-resources-menu" data-v-d7a3c25e>
+                      <span class="text" data-v-d7a3c25e><span dir="auto" data-v-d7a3c25e>Resources</span><span class="vpi-chevron-down text-icon" aria-hidden="true" data-v-d7a3c25e></span></span>
+                    </button>
+                    <div class="menu" id="docs-resources-menu" data-v-d7a3c25e>
+                      <div class="VPMenu" data-v-d7a3c25e data-v-21c4c638>
+                        <ul class="items" data-v-21c4c638>
+                          <li class="VPMenuLink" data-v-21c4c638 data-v-6d7d4e1a><a class="VPLink link" href="/blog/" data-v-6d7d4e1a data-v-d0f05789>Blog</a></li>
+                          <li class="VPMenuLink" data-v-21c4c638 data-v-6d7d4e1a><a class="VPLink link" href="/acknowledgements" data-v-6d7d4e1a data-v-d0f05789>Acknowledgements</a></li>
+                          <li class="VPMenuLink" data-v-21c4c638 data-v-6d7d4e1a><a class="VPLink link" href="https://github.com/contractual-dev/contractual/blob/main/CODE_OF_CONDUCT.md" data-v-6d7d4e1a data-v-d0f05789>Code of Conduct</a></li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                </li>}
+              </ul>
+            </nav>
+            <div class="VPNavAppearance VPNavBarAppearance appearance" data-v-1e961254 data-v-64774011>
+              <button class="VPSwitch VPSwitchAppearance" type="button" role="switch" aria-label="Appearance" aria-checked="false" data-v-64774011 data-v-8528f5a5 data-v-668fa87c>
+                <span class="check" data-v-668fa87c><span class="icon" data-v-668fa87c>
+                  <span class="vpi-sun sun" aria-hidden="true" data-v-8528f5a5></span>
+                  <span class="vpi-moon moon" aria-hidden="true" data-v-8528f5a5></span>
+                </span></span>
+              </button>
+            </div>
+            <ul class="VPSocialLinks VPNavSocialLinks VPNavBarSocialLinks social-links" data-v-1e961254 data-v-f4d49761 data-v-affe3b24>
+              <li data-v-affe3b24><a class="VPSocialLink no-icon" href="https://github.com/codotech/contractual" aria-label="GitHub" data-v-affe3b24 data-v-9bae7243><span class="vpi-simple-icons-github" aria-hidden="true" data-v-9bae7243 data-v-fe6cc82b></span></a></li>
+            </ul>
+            <button type="button" class="VPNavBarHamburger hamburger" aria-label="Main menu" aria-expanded="false" data-v-1e961254 data-v-6f6caa84>
+              <span class="container" aria-hidden="true" data-v-6f6caa84><span class="top" data-v-6f6caa84></span><span class="middle" data-v-6f6caa84></span><span class="bottom" data-v-6f6caa84></span></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="divider" data-v-1e961254><div class="divider-line" data-v-1e961254></div></div>
+  </div>
+</header>

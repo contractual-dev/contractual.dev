@@ -1,0 +1,256 @@
+{
+  "referenceCommit": "808bb6e477f7c5f0da7022d42d6b1a404d6f998a",
+  "siteTitle": "Changesets",
+  "pages": [
+    {
+      "path": "/",
+      "title": "Changesets",
+      "description": "A tool to manage versioning and changelogs with a focus on monorepos",
+      "header": "header-ba0b3a0b7fc5",
+      "localNav": null,
+      "sidebar": null,
+      "content": "home",
+      "footer": "footer-2e906767c61e"
+    },
+    {
+      "path": "/guide/getting-started",
+      "title": "Getting Started | Changesets",
+      "description": "A tool to manage versioning and changelogs with a focus on monorepos",
+      "header": "header-485cfac0df88",
+      "localNav": "localNav-5e37a4d7b156",
+      "sidebar": "sidebar-6249b755118f",
+      "content": "guide-getting-started",
+      "footer": "footer-49585e1e5829"
+    },
+    {
+      "path": "/guide/why",
+      "title": "Why Changesets | Changesets",
+      "description": "A tool to manage versioning and changelogs with a focus on monorepos",
+      "header": "header-26763b35da96",
+      "localNav": "localNav-5e37a4d7b156",
+      "sidebar": "sidebar-82bcb29d25ed",
+      "content": "guide-why",
+      "footer": "footer-49585e1e5829"
+    },
+    {
+      "path": "/guide/technical-decisions",
+      "title": "Technical Decisions | Changesets",
+      "description": "A tool to manage versioning and changelogs with a focus on monorepos",
+      "header": "header-26763b35da96",
+      "localNav": "localNav-5e37a4d7b156",
+      "sidebar": "sidebar-50546c26229f",
+      "content": "guide-technical-decisions",
+      "footer": "footer-49585e1e5829"
+    },
+    {
+      "path": "/guide/config",
+      "title": "Configuration File | Changesets",
+      "description": "A tool to manage versioning and changelogs with a focus on monorepos",
+      "header": "header-26763b35da96",
+      "localNav": "localNav-5e37a4d7b156",
+      "sidebar": "sidebar-a644adaa794e",
+      "content": "guide-config",
+      "footer": "footer-49585e1e5829"
+    },
+    {
+      "path": "/guide/cli",
+      "title": "Command Line Interface | Changesets",
+      "description": "A tool to manage versioning and changelogs with a focus on monorepos",
+      "header": "header-26763b35da96",
+      "localNav": "localNav-5e37a4d7b156",
+      "sidebar": "sidebar-bb2bf3a8ba45",
+      "content": "guide-cli",
+      "footer": "footer-49585e1e5829"
+    },
+    {
+      "path": "/guide/writing-changesets",
+      "title": "Writing changesets | Changesets",
+      "description": "A tool to manage versioning and changelogs with a focus on monorepos",
+      "header": "header-26763b35da96",
+      "localNav": "localNav-5e37a4d7b156",
+      "sidebar": "sidebar-15866ac2b33e",
+      "content": "guide-writing-changesets",
+      "footer": "footer-49585e1e5829"
+    },
+    {
+      "path": "/guide/versioning-and-publishing",
+      "title": "Versioning and Publishing | Changesets",
+      "description": "A tool to manage versioning and changelogs with a focus on monorepos",
+      "header": "header-26763b35da96",
+      "localNav": "localNav-5e37a4d7b156",
+      "sidebar": "sidebar-ae41fc6fc853",
+      "content": "guide-versioning-and-publishing",
+      "footer": "footer-49585e1e5829"
+    },
+    {
+      "path": "/guide/automating",
+      "title": "Automating Changesets | Changesets",
+      "description": "A tool to manage versioning and changelogs with a focus on monorepos",
+      "header": "header-26763b35da96",
+      "localNav": "localNav-5e37a4d7b156",
+      "sidebar": "sidebar-9c8a42253e82",
+      "content": "guide-automating",
+      "footer": "footer-49585e1e5829"
+    },
+    {
+      "path": "/guide/backporting-changes",
+      "title": "Backporting Changes | Changesets",
+      "description": "A tool to manage versioning and changelogs with a focus on monorepos",
+      "header": "header-26763b35da96",
+      "localNav": "localNav-5e37a4d7b156",
+      "sidebar": "sidebar-27c84ff96e7a",
+      "content": "guide-backporting-changes",
+      "footer": "footer-49585e1e5829"
+    },
+    {
+      "path": "/guide/fixed-packages",
+      "title": "Fixed Packages | Changesets",
+      "description": "A tool to manage versioning and changelogs with a focus on monorepos",
+      "header": "header-26763b35da96",
+      "localNav": "localNav-5e37a4d7b156",
+      "sidebar": "sidebar-ad0d8411276b",
+      "content": "guide-fixed-packages",
+      "footer": "footer-49585e1e5829"
+    },
+    {
+      "path": "/guide/linked-packages",
+      "title": "Linked Packages | Changesets",
+      "description": "A tool to manage versioning and changelogs with a focus on monorepos",
+      "header": "header-26763b35da96",
+      "localNav": "localNav-5e37a4d7b156",
+      "sidebar": "sidebar-4bb544c22e1d",
+      "content": "guide-linked-packages",
+      "footer": "footer-49585e1e5829"
+    },
+    {
+      "path": "/guide/customize-changelog-format",
+      "title": "Customize Changelog Format | Changesets",
+      "description": "A tool to manage versioning and changelogs with a focus on monorepos",
+      "header": "header-26763b35da96",
+      "localNav": "localNav-5e37a4d7b156",
+      "sidebar": "sidebar-edfa38fbe96f",
+      "content": "guide-customize-changelog-format",
+      "footer": "footer-49585e1e5829"
+    },
+    {
+      "path": "/guide/customize-commit-format",
+      "title": "Customize Commit Format | Changesets",
+      "description": "A tool to manage versioning and changelogs with a focus on monorepos",
+      "header": "header-26763b35da96",
+      "localNav": "localNav-5e37a4d7b156",
+      "sidebar": "sidebar-53cfcb7d684e",
+      "content": "guide-customize-commit-format",
+      "footer": "footer-49585e1e5829"
+    },
+    {
+      "path": "/guide/snapshot-releases",
+      "title": "Snapshot Releases | Changesets",
+      "description": "A tool to manage versioning and changelogs with a focus on monorepos",
+      "header": "header-26763b35da96",
+      "localNav": "localNav-5e37a4d7b156",
+      "sidebar": "sidebar-294c103184a5",
+      "content": "guide-snapshot-releases",
+      "footer": "footer-49585e1e5829"
+    },
+    {
+      "path": "/guide/prereleases",
+      "title": "Prereleases | Changesets",
+      "description": "A tool to manage versioning and changelogs with a focus on monorepos",
+      "header": "header-26763b35da96",
+      "localNav": "localNav-5e37a4d7b156",
+      "sidebar": "sidebar-d52af7200c68",
+      "content": "guide-prereleases",
+      "footer": "footer-49585e1e5829"
+    },
+    {
+      "path": "/guide/beyond-npm",
+      "title": "Beyond npm | Changesets",
+      "description": "A tool to manage versioning and changelogs with a focus on monorepos",
+      "header": "header-26763b35da96",
+      "localNav": "localNav-5e37a4d7b156",
+      "sidebar": "sidebar-1dbdffd1542a",
+      "content": "guide-beyond-npm",
+      "footer": "footer-49585e1e5829"
+    },
+    {
+      "path": "/guide/migration",
+      "title": "Migrating from v2 to v3 | Changesets",
+      "description": "A tool to manage versioning and changelogs with a focus on monorepos",
+      "header": "header-26763b35da96",
+      "localNav": "localNav-5e37a4d7b156",
+      "sidebar": "sidebar-e074712ebda7",
+      "content": "guide-migration",
+      "footer": "footer-49585e1e5829"
+    },
+    {
+      "path": "/packages/changelog-github",
+      "title": "@changesets/changelog-github | Changesets",
+      "description": "A tool to manage versioning and changelogs with a focus on monorepos",
+      "header": "header-f2979f0f74b9",
+      "localNav": "localNav-5e37a4d7b156",
+      "sidebar": "sidebar-b66b7d492055",
+      "content": "packages-changelog-github",
+      "footer": "footer-49585e1e5829"
+    },
+    {
+      "path": "/packages/config",
+      "title": "@changesets/config | Changesets",
+      "description": "A tool to manage versioning and changelogs with a focus on monorepos",
+      "header": "header-f2979f0f74b9",
+      "localNav": "localNav-5e37a4d7b156",
+      "sidebar": "sidebar-b43cef13b062",
+      "content": "packages-config",
+      "footer": "footer-49585e1e5829"
+    },
+    {
+      "path": "/packages/parse",
+      "title": "@changesets/parse | Changesets",
+      "description": "A tool to manage versioning and changelogs with a focus on monorepos",
+      "header": "header-f2979f0f74b9",
+      "localNav": "localNav-5e37a4d7b156",
+      "sidebar": "sidebar-1981d0ee662f",
+      "content": "packages-parse",
+      "footer": "footer-49585e1e5829"
+    },
+    {
+      "path": "/faq",
+      "title": "Frequently Asked Questions | Changesets",
+      "description": "A tool to manage versioning and changelogs with a focus on monorepos",
+      "header": "header-0dc2d65b1026",
+      "localNav": "localNav-51cddcabbd9b",
+      "sidebar": null,
+      "content": "faq",
+      "footer": "footer-2e906767c61e"
+    },
+    {
+      "path": "/acknowledgements",
+      "title": "Acknowledgements | Changesets",
+      "description": "A tool to manage versioning and changelogs with a focus on monorepos",
+      "header": "header-a12da38baf5c",
+      "localNav": "localNav-51cddcabbd9b",
+      "sidebar": null,
+      "content": "acknowledgements",
+      "footer": "footer-2e906767c61e"
+    },
+    {
+      "path": "/blog/",
+      "title": "The Changesets Blog | Changesets",
+      "description": "A tool to manage versioning and changelogs with a focus on monorepos",
+      "header": "header-7c447af52440",
+      "localNav": "localNav-51cddcabbd9b",
+      "sidebar": null,
+      "content": "blog",
+      "footer": "footer-2e906767c61e"
+    },
+    {
+      "path": "/blog/announcing-changesets-v3",
+      "title": "Announcing Changesets v3 | Changesets",
+      "description": "A tool to manage versioning and changelogs with a focus on monorepos",
+      "header": "header-d753c148c3a0",
+      "localNav": "localNav-51cddcabbd9b",
+      "sidebar": null,
+      "content": "blog-announcing-changesets-v3",
+      "footer": "footer-2e906767c61e"
+    }
+  ]
+}

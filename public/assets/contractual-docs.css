@@ -1,0 +1,752 @@
+/* Documentation surfaces and component roles from the Relay color system. */
+.docs-theme {
+  --doc-canvas: var(--surface);
+  --doc-sidebar: var(--subtle);
+  --doc-panel: var(--subtle);
+  --vp-c-bg: var(--doc-canvas);
+  --vp-c-bg-alt: var(--doc-panel);
+  --vp-c-bg-soft: var(--doc-panel);
+  --vp-c-bg-elv: var(--surface);
+  --vp-sidebar-bg-color: var(--doc-sidebar);
+  --vp-nav-bg-color: var(--doc-canvas);
+  --vp-local-nav-bg-color: var(--doc-canvas);
+  --vp-nav-divider-color: var(--line);
+  --vp-local-nav-divider-color: var(--line);
+  --vp-backdrop-bg-color: color-mix(in srgb, var(--ink-90) 62%, transparent);
+  --vp-local-search-bg: var(--surface);
+  --vp-local-search-result-bg: var(--surface);
+  --vp-local-search-result-border: var(--line);
+  --vp-local-search-result-selected-bg: var(--accent-soft);
+  --vp-local-search-result-selected-border: var(--primary);
+  --vp-local-search-highlight-bg: var(--primary);
+  --vp-local-search-highlight-text: var(--primary-text);
+
+  /* The code canvas stays dark so syntax has one accessible palette. */
+  --code-panel: #202B3B;
+  --code-border: #354256;
+  --code-muted: #B3BFCD;
+  --syntax-keyword: var(--accent-30);
+  --syntax-string: #8CD3C5;
+  --syntax-identifier: #A1BCE0;
+  --syntax-comment: #A1ADBC;
+  --syntax-danger: #F0A39D;
+  --syntax-warning: #FFB58A;
+  --vp-code-bg: var(--accent-soft);
+  --vp-code-color: var(--link);
+  --vp-code-block-bg: var(--code-bg);
+  --vp-code-block-color: var(--code-text);
+  --vp-code-block-divider-color: var(--code-border);
+  --vp-code-lang-color: var(--code-muted);
+  --vp-code-line-number-color: var(--code-muted);
+  --vp-code-tab-bg: var(--code-panel);
+  --vp-code-tab-divider: var(--code-border);
+  --vp-code-tab-text-color: var(--code-muted);
+  --vp-code-tab-hover-text-color: var(--code-text);
+  --vp-code-tab-active-text-color: var(--syntax-keyword);
+  --vp-code-tab-active-bar-color: var(--accent-40);
+  --vp-code-copy-code-border-color: var(--code-border);
+  --vp-code-copy-code-bg: var(--code-panel);
+  --vp-code-copy-code-hover-border-color: var(--accent-50);
+  --vp-code-copy-code-hover-bg: var(--code-panel);
+  --vp-code-copy-code-active-text: var(--code-text);
+  --vp-code-line-highlight-color: var(--accent-90);
+  --vp-code-line-diff-add-color: #1B3828;
+  --vp-code-line-diff-add-symbol-color: #8BDDAD;
+  --vp-code-line-diff-remove-color: #3B2324;
+  --vp-code-line-diff-remove-symbol-color: var(--syntax-danger);
+  --vp-code-line-warning-color: #442B1E;
+  --vp-code-line-error-color: #3B2324;
+}
+
+.dark .docs-theme {
+  --doc-canvas: var(--page);
+  --doc-sidebar: var(--surface);
+  --doc-panel: var(--surface);
+}
+
+/* Header, sidebar, and reading hierarchy. */
+.docs-theme .VPNavBar {
+  background: var(--doc-canvas);
+}
+
+.docs-theme .VPNavBar .divider-line {
+  background: var(--line);
+}
+
+.docs-theme .VPSidebar {
+  border-inline-end: 1px solid var(--line);
+  scrollbar-color: var(--line) transparent;
+}
+
+.docs-theme .VPSidebar .group {
+  padding-top: .75rem;
+}
+
+.docs-theme .VPSidebarItem.level-0 > .item > .text {
+  color: var(--text);
+  font: 600 .8125rem/1.5 var(--vp-font-family-base) !important;
+  padding: .375rem 0 .5rem;
+}
+
+.docs-theme .VPSidebarItem.is-link > .item > .link {
+  border-radius: .375rem;
+  padding-inline: .625rem;
+  margin-inline: -.625rem;
+  transition: background-color .15s, color .15s;
+}
+
+.docs-theme .VPSidebarItem.is-link > .item .text {
+  font-weight: 400;
+  line-height: 1.5;
+  padding-block: .375rem;
+}
+
+.docs-theme .VPSidebarItem.is-link > .item > .link:hover {
+  background-color: var(--accent-soft);
+}
+
+.docs-theme .VPSidebarItem.is-active > .item > .link {
+  background-color: var(--accent-soft);
+  box-shadow: inset 2px 0 var(--primary);
+}
+
+.docs-theme .VPSidebarItem.is-active > .item > .link > .text {
+  color: var(--link);
+  font-weight: 600;
+}
+
+.docs-sidebar-heading {
+  display: none;
+}
+
+@media (max-width: 959px) {
+  .docs-theme .VPSidebar {
+    visibility: hidden;
+    transition: opacity .25s, transform .25s, visibility .25s;
+  }
+
+  .docs-theme .VPSidebar.open {
+    visibility: visible;
+  }
+
+  .docs-sidebar-heading {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    margin-bottom: .5rem;
+    padding: .5rem 0 .75rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--doc-sidebar);
+    font-weight: 600;
+  }
+
+  .docs-sidebar-close {
+    color: var(--link);
+    border: 1px solid var(--line);
+    border-radius: .375rem;
+    padding: .375rem .625rem;
+    background: var(--surface);
+    font-size: .8125rem;
+  }
+}
+
+.docs-theme .VPNavBarSearchButton .keys kbd,
+.docs-theme .VPLocalSearchBox .search-keyboard-shortcuts kbd {
+  background: var(--doc-panel);
+  border-color: var(--line);
+  color: var(--muted);
+  box-shadow: none;
+}
+
+.docs-theme .VPNavBar .VPNavBarMenuLink.active {
+  color: var(--link);
+  font-weight: 600;
+}
+
+@media (min-width: 768px) {
+  .docs-theme .VPNavBarSearchButton {
+    border: 1px solid var(--line);
+    background: var(--doc-panel);
+    min-height: 2.5rem;
+    border-radius: .5rem;
+  }
+  .docs-theme .VPNavBarSearchButton:hover {
+    border-color: var(--primary);
+    color: var(--link);
+  }
+}
+
+.docs-theme .vp-doc h1 {
+  color: var(--brand-heading);
+  font-size: clamp(2rem, 3vw, 2.625rem);
+  line-height: 1.16;
+  font-weight: 600;
+  letter-spacing: -.025em;
+}
+
+.docs-theme .vp-doc h2 {
+  font-size: 1.75rem;
+  line-height: 1.25;
+  margin-top: 2.5rem;
+  padding-top: 1.25rem;
+}
+
+.docs-theme .vp-doc h1 + h2 {
+  margin-top: 1.75rem;
+}
+
+.docs-theme .vp-doc h3 {
+  font-size: 1.375rem;
+  line-height: 1.35;
+}
+
+.docs-theme .vp-doc p,
+.docs-theme .vp-doc li {
+  line-height: 1.75;
+}
+
+.docs-theme .vp-doc a {
+  text-decoration-thickness: 1px;
+  text-underline-offset: .2em;
+}
+
+.docs-theme .VPDocAsideOutline .outline-title {
+  color: var(--text);
+  font-size: .8125rem;
+  font-weight: 600;
+  margin-bottom: .25rem;
+}
+
+.docs-theme .outline-link {
+  line-height: 1.45;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding-block: .35rem;
+  color: var(--muted);
+}
+
+.docs-theme .outline-link:hover,
+.docs-theme .outline-link.active {
+  color: var(--link);
+}
+
+.docs-theme .outline-link.active {
+  font-weight: 600;
+}
+
+.docs-theme .VPLocalNav {
+  border-bottom-color: var(--line);
+}
+
+.docs-theme .VPLocalNav .menu,
+.docs-theme .VPLocalNavOutlineDropdown button {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.docs-theme .VPLocalNavOutlineDropdown .items {
+  border-color: var(--line);
+  background: var(--line);
+  border-radius: .625rem;
+}
+
+.docs-theme .VPLocalNavOutlineDropdown .header,
+.docs-theme .VPLocalNavOutlineDropdown .outline {
+  background: var(--surface);
+}
+
+.docs-theme .VPLocalNavOutlineDropdown .outline-link {
+  padding-inline: 1rem;
+}
+
+/* Documentation content components. */
+.docs-theme .vp-doc blockquote {
+  border-inline-start-color: var(--accent-60);
+  background: var(--doc-panel);
+  padding: .75rem 1rem;
+  border-radius: 0 .375rem .375rem 0;
+}
+
+.docs-theme .vp-doc table {
+  width: fit-content;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+  background: var(--doc-canvas);
+}
+
+.docs-theme .vp-doc tr {
+  background: var(--doc-canvas);
+  border-top: 0;
+}
+
+.docs-theme .vp-doc tr:nth-child(2n),
+.docs-theme .vp-doc th {
+  background: var(--doc-panel);
+}
+
+.docs-theme .vp-doc th {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.docs-theme .vp-doc th,
+.docs-theme .vp-doc td {
+  border-color: var(--line);
+  padding: .75rem 1rem;
+}
+
+@media (max-width: 600px) {
+  .docs-theme .vp-doc th,
+  .docs-theme .vp-doc td {
+    padding: .55rem .4rem;
+    font-size: .8125rem;
+    line-height: 1.5;
+  }
+
+  .docs-theme .vp-doc td code {
+    overflow-wrap: anywhere;
+  }
+}
+
+.docs-theme .vp-doc :not(pre) > code {
+  color: var(--link);
+  background-color: var(--accent-soft);
+  border-radius: .25rem;
+}
+
+.docs-theme .custom-block {
+  --callout-color: var(--link);
+  --callout-background: var(--accent-soft);
+  --callout-border: color-mix(in srgb, var(--link) 24%, var(--line));
+  border: 1px solid var(--callout-border);
+  border-inline-start: 3px solid var(--callout-color);
+  border-radius: .5rem;
+  padding: 1rem 1.125rem;
+  background: var(--callout-background);
+  color: var(--text);
+  font-size: .9375rem;
+}
+
+.docs-theme .custom-block.info,
+.docs-theme .custom-block.note {
+  --callout-color: var(--info);
+  --callout-background: var(--info-soft);
+  --callout-border: var(--info-border);
+}
+
+.docs-theme .custom-block.success {
+  --callout-color: var(--success);
+  --callout-background: var(--success-soft);
+  --callout-border: var(--success-border);
+}
+
+.docs-theme .custom-block.warning {
+  --callout-color: var(--warning);
+  --callout-background: var(--warning-soft);
+  --callout-border: var(--warning-border);
+}
+
+.docs-theme .custom-block.danger,
+.docs-theme .custom-block.caution {
+  --callout-color: var(--danger);
+  --callout-background: var(--danger-soft);
+  --callout-border: var(--danger-border);
+}
+
+.docs-theme .custom-block.details {
+  --callout-color: var(--muted);
+  --callout-background: var(--doc-panel);
+  --callout-border: var(--line);
+}
+
+.docs-theme .vp-doc .custom-block-title {
+  color: var(--callout-color);
+  font-weight: 600;
+  margin-bottom: .375rem;
+}
+
+.docs-theme .custom-block a,
+.docs-theme .custom-block a code,
+.docs-theme .custom-block :not(pre) > code {
+  color: var(--callout-color);
+  background-color: transparent;
+}
+
+.docs-theme .custom-block a:hover,
+.docs-theme .custom-block a:hover > code {
+  color: var(--callout-color);
+  text-decoration-thickness: 2px;
+}
+
+.docs-theme .VPBadge.info,
+.docs-theme .VPBadge.note {
+  background: var(--info-soft);
+  color: var(--info);
+  border-color: var(--info-border);
+}
+
+.docs-theme .VPBadge.tip,
+.docs-theme .VPBadge.important {
+  background: var(--accent-soft);
+  color: var(--link);
+  border-color: var(--line);
+}
+
+.docs-theme .VPBadge.warning {
+  background: var(--warning-soft);
+  color: var(--warning);
+  border-color: var(--warning-border);
+}
+
+.docs-theme .VPBadge.danger,
+.docs-theme .VPBadge.caution {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-color: var(--danger-border);
+}
+
+/* Code panel controls, tabs, syntax, and diffs. */
+.docs-theme .relay-code-snippet {
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+  margin: 1.25rem 0;
+  overflow: hidden;
+  border: 1px solid var(--code-border);
+  border-radius: .625rem;
+  background: var(--code-bg);
+  color: var(--code-text);
+}
+
+.docs-theme .relay-code-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem .75rem;
+  flex-wrap: wrap;
+  padding: .375rem .625rem .375rem 1rem;
+  min-height: 2.75rem;
+  background: var(--code-panel);
+  border-bottom: 1px solid var(--code-border);
+}
+
+.docs-theme .relay-code-label {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: .25rem .625rem;
+  font-size: .8125rem;
+  line-height: 1.4;
+}
+
+.docs-theme .relay-code-title {
+  color: var(--code-text);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.docs-theme .relay-code-language {
+  color: var(--code-muted);
+  font-size: .75rem;
+}
+
+.docs-theme .relay-code-actions {
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+  margin-inline-start: auto;
+}
+
+.docs-theme .relay-code-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .375rem;
+  min-height: 2rem;
+  padding: .3rem .625rem;
+  border: 1px solid transparent;
+  border-radius: .375rem;
+  color: var(--code-muted);
+  font-family: var(--vp-font-family-base);
+  font-size: .8125rem;
+  font-weight: 500;
+  line-height: 1.4;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.docs-theme .relay-code-actions button[hidden] {
+  display: none;
+}
+
+.docs-theme .relay-code-actions button:hover,
+.docs-theme .relay-code-wrap[aria-pressed='true'] {
+  border-color: var(--code-border);
+  background: var(--code-bg);
+  color: var(--syntax-keyword);
+}
+
+.docs-theme .relay-code-actions button:focus-visible {
+  outline: 2px solid var(--accent-40);
+  outline-offset: 1px;
+}
+
+.docs-theme .relay-code-copy {
+  min-inline-size: 5.375rem;
+}
+
+.docs-theme .relay-code-copy-icon {
+  display: inline-block;
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  background-color: currentColor;
+  -webkit-mask: var(--vp-icon-copy) center / contain no-repeat;
+  mask: var(--vp-icon-copy) center / contain no-repeat;
+}
+
+.docs-theme .relay-code-actions .relay-code-copy[data-state='copied'] {
+  color: var(--syntax-string);
+}
+
+.docs-theme .relay-code-copy[data-state='copied'] .relay-code-copy-icon {
+  -webkit-mask-image: var(--vp-icon-copied);
+  mask-image: var(--vp-icon-copied);
+}
+
+.docs-theme .relay-code-actions .relay-code-copy[data-state='failed'] {
+  color: var(--syntax-danger);
+}
+
+.docs-theme .relay-code-snippet pre {
+  margin: 0;
+  padding: .875rem 1rem 1rem;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--code-border) var(--code-bg);
+  background: transparent;
+  color: var(--code-text);
+  border: 0;
+  border-radius: 0;
+  white-space: pre;
+  tab-size: 2;
+}
+
+.docs-theme .relay-code-snippet pre:focus-visible {
+  outline: 2px solid var(--accent-40);
+  outline-offset: -2px;
+}
+
+.docs-theme .relay-code-snippet pre code {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font-family: var(--vp-font-family-mono);
+  font-size: .875rem;
+  font-weight: 400;
+  line-height: 1.7;
+  font-variant-ligatures: none;
+  white-space: inherit;
+}
+
+.docs-theme .relay-code-snippet[data-wrapped='true'] pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.docs-theme .relay-code-snippet[data-wrapped='true'] pre code {
+  width: auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (pointer: coarse) {
+  .docs-theme .relay-code-actions button {
+    min-height: 2.5rem;
+  }
+}
+
+.docs-theme .vp-doc div[class*='language-'],
+.docs-theme .vp-doc .vp-block {
+  border: 1px solid var(--code-border);
+  border-radius: .5rem;
+  margin: 1.25rem 0;
+}
+
+.docs-theme .vp-doc [class*='language-'] pre {
+  padding: 2.25rem 0 1rem;
+}
+
+.docs-theme .vp-doc [class*='language-'] code {
+  color: var(--code-text);
+  background-color: transparent;
+  font-weight: 400;
+}
+
+.docs-theme .vp-doc .line-numbers-wrapper {
+  padding-top: 2.25rem;
+}
+
+.docs-theme .vp-doc [class*='language-'] > button.copy {
+  opacity: 1;
+  top: .375rem;
+  inset-inline-end: .5rem;
+  width: 1.75rem;
+  height: 1.75rem;
+  background-size: 1rem;
+}
+
+.docs-theme .vp-doc [class*='language-'] > button.copy.copied:before {
+  height: 1.75rem;
+}
+
+.docs-theme .vp-doc [class*='language-'] > button.copy.copy-failed:before {
+  content: 'Copy failed';
+  position: absolute;
+  inset-block-start: -1px;
+  inset-inline-end: 100%;
+  padding: .25rem .5rem;
+  border: 1px solid var(--code-border);
+  border-radius: .25rem;
+  background: var(--code-panel);
+  color: var(--syntax-danger);
+  font-size: .75rem;
+  line-height: 1.25rem;
+  white-space: nowrap;
+}
+
+.docs-theme .vp-doc [class*='language-'] > span.lang,
+.docs-theme .vp-doc [class*='language-']:hover > button.copy + span.lang,
+.docs-theme .vp-doc [class*='language-'] > button.copy:focus + span.lang {
+  opacity: 1;
+  top: .625rem;
+  inset-inline-end: 2.75rem;
+  font-family: var(--vp-font-family-mono);
+  font-size: .6875rem;
+}
+
+.docs-theme .vp-doc [class*='language-'] > button.copy.copied + span.lang,
+.docs-theme .vp-doc [class*='language-'] > button.copy.copy-failed + span.lang {
+  opacity: 0;
+}
+
+.docs-theme .vp-code-group .tabs,
+.docs-theme .vp-code-block-title-bar {
+  border: 1px solid var(--code-border);
+  border-bottom: 0;
+  border-radius: .5rem .5rem 0 0;
+  padding-inline: .75rem;
+  margin-inline: 0;
+}
+
+.docs-theme .vp-code-group .tabs label {
+  font-size: .8125rem;
+  line-height: 2.875rem;
+}
+
+.docs-theme .vp-code-group [data-title]:before,
+.docs-theme .vp-code-block-title [data-title]:before {
+  display: none;
+}
+
+.docs-theme .vp-code-block-title-bar {
+  background: var(--code-panel);
+}
+
+.docs-theme .vp-code-block-title-text {
+  font-family: var(--vp-font-family-mono);
+  font-size: .75rem;
+  line-height: 2.75rem;
+}
+
+.docs-theme .shiki span[style*='--shiki-light:#24292e' i] { color: var(--code-text); }
+.docs-theme .shiki span[style*='--shiki-light:#032f62' i],
+.docs-theme .shiki span[style*='--shiki-light:#11782a' i] { color: var(--syntax-string); }
+.docs-theme .shiki span[style*='--shiki-light:#005cc5' i] { color: var(--syntax-identifier); }
+.docs-theme .shiki span[style*='--shiki-light:#6f42c1' i] { color: var(--syntax-keyword); }
+.docs-theme .shiki span[style*='--shiki-light:#c62739' i] { color: var(--syntax-danger); }
+.docs-theme .shiki span[style*='--shiki-light:#62687b' i] { color: var(--syntax-comment); }
+.docs-theme .shiki span[style*='--shiki-light:#c13617' i] { color: var(--syntax-warning); }
+.docs-theme .vp-doc [class*='language-'] code .diff.remove { opacity: 1; }
+
+.docs-theme .VPDoc img:not(._badge_85oeu_2 img) {
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+  box-shadow: none;
+}
+
+/* Page navigation and search share the same elevated surfaces. */
+.docs-theme .VPDocFooter .pager-link {
+  background: var(--surface);
+  border-color: var(--line);
+  padding: 1rem;
+}
+
+.docs-theme .VPDocFooter .pager-link:hover {
+  background: var(--accent-soft);
+  border-color: var(--primary);
+}
+
+.docs-theme .VPLocalSearchBox .shell {
+  border: 1px solid var(--line);
+  border-radius: .875rem;
+  box-shadow: 0 16px 48px #11182430;
+  gap: .75rem;
+  padding: 1rem;
+}
+
+.docs-theme .VPLocalSearchBox .search-bar {
+  background-color: var(--doc-panel);
+  border-color: var(--line);
+  border-radius: .5rem;
+  min-height: 2.75rem;
+}
+
+.docs-theme .VPLocalSearchBox .search-bar:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.docs-theme .VPLocalSearchBox .result {
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+  background: var(--vp-local-search-result-bg);
+  color: var(--text);
+  line-height: 1.4;
+}
+
+.docs-theme .VPLocalSearchBox .result.selected {
+  border-color: var(--primary);
+  box-shadow: inset 2px 0 var(--primary);
+}
+
+.docs-theme .VPLocalSearchBox mark {
+  font-weight: 600;
+}
+
+.docs-theme .VPLocalSearchBox .search-keyboard-shortcuts {
+  color: var(--muted);
+  opacity: 1;
+}
+
+@media (max-width: 767px) {
+  .docs-theme .VPLocalSearchBox .shell {
+    border: 0;
+    border-radius: 0;
+  }
+  .docs-theme .vp-doc h2 {
+    font-size: 1.5rem;
+  }
+}

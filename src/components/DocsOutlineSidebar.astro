@@ -1,0 +1,37 @@
+---
+import { docsOutline } from '../data/docs-outline';
+
+interface Props { currentPath: string }
+const { currentPath } = Astro.props;
+---
+
+<aside class="VPSidebar" data-v-1e4443a3 data-v-859d907c>
+  <div class="curtain" data-v-859d907c></div>
+  <nav class="nav" id="VPSidebarNav" aria-labelledby="sidebar-aria-label" tabindex="-1" data-v-859d907c>
+    <span class="visually-hidden" id="sidebar-aria-label">Sidebar Navigation</span>
+    {docsOutline.map((group) => (
+      <div class="group" data-v-9bea108e>
+        <section class="VPSidebarItem level-0" data-v-9bea108e data-v-0b2ed497>
+          <div class="item" data-v-0b2ed497>
+            <div class="indicator" data-v-0b2ed497></div>
+            <h2 class="text" data-v-0b2ed497><bdi data-v-0b2ed497>{group.title}</bdi></h2>
+          </div>
+          <ul class="items" data-v-0b2ed497>
+            {group.pages.map((page) => (
+              <li data-v-0b2ed497>
+                <div class:list={['VPSidebarItem level-1 is-link', { 'is-active has-active': page.path === currentPath }]} data-v-0b2ed497>
+                  <div class="item" data-v-0b2ed497>
+                    <div class="indicator" data-v-0b2ed497></div>
+                    <a class="VPLink link link" href={page.path} aria-current={page.path === currentPath ? 'page' : undefined} data-v-0b2ed497 data-v-d0f05789>
+                      <p class="text" data-v-0b2ed497><bdi data-v-0b2ed497>{page.title}</bdi></p>
+                    </a>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    ))}
+  </nav>
+</aside>

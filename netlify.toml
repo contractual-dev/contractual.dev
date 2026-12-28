@@ -1,5 +1,7 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
 [build]
-  command = "pnpm exec playwright install chromium && pnpm run build"
+  command = "pnpm run build"
   publish = "dist"
 
 [build.environment]
