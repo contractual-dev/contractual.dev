@@ -18,7 +18,7 @@ Choose a new output directory whose parent exists.
 contractual package export payments-api --output ../payments-preview
 ```
 
-Open `../payments-preview/openapi.yaml` with your client generator. The preview includes the current contents of `components/Money.yaml` and the `common/Currency.yaml` file it references.
+Read `entrypoint` in `../payments-preview/contractual.json` and open that path under the export directory with your client generator. For the Getting Started service this is `../payments-preview/services/payments/openapi.yaml`. The preview includes the current contents of `components/Money.yaml` and the `common/Currency.yaml` file it references.
 
 | File | What to check |
 | --- | --- |

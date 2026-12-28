@@ -1,5 +1,9 @@
 Once your schema changes and their changesets have merged, you can review the next versions together. Start in a clean checkout of the release branch with a configured Git remote named `origin`.
 
+## First approval
+
+Registering a contract creates a dedicated `initial-<name>.md` changeset. Its `initial` request preserves the reviewed starting version. For example, Payments starts at `2.4.0` even if other contracts need patch or major increments in the same proposal. Review the original source and references, version metadata and initial changelog together. Keep the registered files unchanged until approval. Later edits use ordinary patch, minor or major changesets.
+
 ## Preview the versions
 
 ```sh

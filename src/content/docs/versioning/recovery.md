@@ -38,6 +38,6 @@ For a read-only verification, pin `approval-sha`, set `verify-only: 'true'` and 
 
 ## Recover multiple missed approvals
 
-Use a [dedicated manual workflow](https://github.com/contractual-dev/action/blob/7467fd1f0f11f33217f26eeec98180d0a4148119/publish/README.md#recover-all-pending-approvals) with `all-pending` explicitly selected in both the dispatch and the Action. Omit individual release selectors and first-publication grants. This mode checks each approval independently and can fill missing versions of known packages.
+Use a [dedicated manual workflow](https://github.com/contractual-dev/action/blob/34054e84b9072af97513bebc5d41758cc95f4c38/publish/README.md#recover-all-pending-approvals) with `all-pending` explicitly selected in both the dispatch and the Action. Omit individual release selectors and first-publication grants. This mode checks each approval independently and can fill missing versions of known packages.
 
 For GitHub Releases, attachments or PR comments, rerun Publish and Finalize together for the specific approval. Finalize needs that attempt's report and digest.

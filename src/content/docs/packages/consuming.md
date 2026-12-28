@@ -33,17 +33,17 @@ npm pack --ignore-scripts @acme/payments-api@3.0.0
 tar -xzf acme-payments-api-3.0.0.tgz
 ```
 
-Open `package/openapi.yaml`. Keep the extracted directory together so relative references resolve.
+Look up `entrypoint` in `package/contractual.json`. In this example the file is `package/services/payments/openapi.yaml`. Keep the extracted directory together so relative references resolve.
 
 ## Try an unpublished edit
 
-If the Payments repository is checked out next to Checkout and the contract has its own `package.json`, link the source directory from Checkout.
+From Payments, [export the working files](/packages/export/) to a new directory beside both checkouts. In Checkout, install the exported package locally.
 
 ```sh
-npm link --ignore-scripts ../payments/.contractual/contracts/payments-api
+npm install --offline --ignore-scripts --install-links --no-save ../payments-preview
 ```
 
-Editing `components/Money.yaml` in Payments now changes the file Checkout reads. Run `npm ci` in Checkout to replace the local link with the dependencies recorded in the lockfile.
+Use the installed `contractual.json` to locate the entrypoint and its components. The export captures the source at export time. Export again to try later edits. Run `npm ci` in Checkout to restore the locked dependencies.
 
 ## Declare a consumer
 

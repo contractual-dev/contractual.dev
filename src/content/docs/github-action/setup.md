@@ -1,6 +1,6 @@
 Start with a pull request check. It shows contributors what changed, identifies the minimum version increment and flags missing changesets. You can run it without giving Contractual permission to edit the repository.
 
-The upcoming beta needs an [approved baseline in Git](/recipes/git-only-contracts/) for each contract. Start with an edit to an existing contract. Adding or removing a contract changes the inventory and currently prevents the full comparison.
+You can start with the [registration PR](/getting-started/). Include each original source, its mapping, version metadata and the generated initial changeset. A new contract has no predecessor, so the report shows its selected version without a compatibility verdict. The Version Contracts proposal records that version without incrementing it. Once merged, subsequent changes are compared with the approved files in Git.
 
 ## Check a pull request
 
@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 env:
-  CORE_SHA: cca939ee9e9a798fe9fb9307c56aa6dc4ef6de8f
+  CORE_SHA: 4b794012abe4e8db6b890cef7217a223462fb673
 
 jobs:
   analyze:
@@ -48,7 +48,7 @@ jobs:
           test "$(git show -s --format=%P "$GITHUB_SHA")" = "$BASE $HEAD"
           git -c core.hooksPath=/dev/null switch --detach "$HEAD"
       - id: review
-        uses: contractual-dev/action/review@7467fd1f0f11f33217f26eeec98180d0a4148119
+        uses: contractual-dev/action/review@34054e84b9072af97513bebc5d41758cc95f4c38
         with:
           phase: analyze
           cli: ${{ runner.temp }}/contractual
@@ -70,7 +70,7 @@ jobs:
         with:
           name: review-${{ github.run_attempt }}
           path: ${{ runner.temp }}/evidence
-      - uses: contractual-dev/action/review@7467fd1f0f11f33217f26eeec98180d0a4148119
+      - uses: contractual-dev/action/review@34054e84b9072af97513bebc5d41758cc95f4c38
         with:
           phase: feedback
           core-sha: ${{ env.CORE_SHA }}
@@ -85,11 +85,11 @@ To allow an intentional break, set `fail-on-breaking: 'false'` in both review st
 
 ## Add PR comments
 
-The workflow above writes to the job summary. For comments on same-repository PRs, give only `feedback` the additional `pull-requests: write` permission, retain `contents: read` and pass `github-token: ${{ github.token }}` to its review step. [Serialize comment updates per PR](https://github.com/contractual-dev/action/blob/7467fd1f0f11f33217f26eeec98180d0a4148119/review/README.md). Keep fork reviews read-only.
+The workflow above writes to the job summary. For comments on same-repository PRs, give only `feedback` the additional `pull-requests: write` permission, retain `contents: read` and pass `github-token: ${{ github.token }}` to its review step. [Serialize comment updates per PR](https://github.com/contractual-dev/action/blob/34054e84b9072af97513bebc5d41758cc95f4c38/review/README.md). Keep fork reviews read-only.
 
 ## Automate the next step
 
-The workflow reserves the bot's `contractual/version-contracts` branch for [proposal verification](https://github.com/contractual-dev/action/blob/7467fd1f0f11f33217f26eeec98180d0a4148119/proposal/README.md). Set that up before enabling the proposal writer.
+The workflow reserves the bot's `contractual/version-contracts` branch for [proposal verification](https://github.com/contractual-dev/action/blob/34054e84b9072af97513bebc5d41758cc95f4c38/proposal/README.md). Set that up before enabling the proposal writer.
 
 1. On a default-branch push, run `proposal` with `phase: plan` and inspect the proposed versions.
 2. Let a separate job with write access run `phase: propose`. Enable GitHub Actions PR creation in the repository.

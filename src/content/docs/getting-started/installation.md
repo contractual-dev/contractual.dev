@@ -7,13 +7,13 @@ contractual --version
 contractual project init --help
 ```
 
-The second command should show `--name`, `--initial-version` and `--package-name`. It won't create any files.
+The second command should show `--path`, `--dry-run`, `--name`, `--initial-version` and `--package-name`. It won't create any files.
 
-> **Next beta preview.** The published `0.2.0-beta.0` CLI uses snapshots. These guides use contract directories and Git approvals. Check the command help as well as the version, since a source build may display the previous release number.
+> **Next beta preview.** The published `0.2.0-beta.0` CLI uses snapshots. These guides register existing schemas in place and use Git approvals. Check the command help as well as the version, since a source build may display the previous release number.
 
 ## Try the preview build
 
-For this preview, sign in to GitHub and download `native-ci-release-1` from the [CLI build for PR #144](https://github.com/contractual-dev/contractual/actions/runs/52145116764). The build contains a separate archive for each platform and a `checksums.txt` file.
+For this preview, sign in to GitHub and download `native-ci-release-1` from the [CLI build for PR #144](https://github.com/contractual-dev/contractual/actions/runs/52235801513). The build contains a separate archive for each platform and a `checksums.txt` file.
 
 | Platform | Archive suffix |
 | --- | --- |
@@ -41,13 +41,13 @@ contractual project init --help
 
 ## Build from source
 
-The preview download is temporary. You can also build the same CLI revision with the Go toolchain specified in [go.mod](https://github.com/contractual-dev/contractual/blob/cca939ee9e9a798fe9fb9307c56aa6dc4ef6de8f/go.mod).
+The preview download is temporary. You can also build the same CLI revision with the Go toolchain specified in [go.mod](https://github.com/contractual-dev/contractual/blob/0dc140936c923d683c3f7747ac7aee4cf0bd6471/go.mod).
 
 ```sh
 git clone https://github.com/contractual-dev/contractual.git contractual-src
 cd contractual-src
 git fetch origin refs/pull/144/head
-git switch --detach cca939ee9e9a798fe9fb9307c56aa6dc4ef6de8f
+git switch --detach 0dc140936c923d683c3f7747ac7aee4cf0bd6471
 go build -o ./bin/contractual ./cmd/contractual
 export PATH="$PWD/bin:$PATH"
 cd ..

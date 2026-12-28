@@ -8,15 +8,15 @@ Follow the change from the original OpenAPI files through review, approval, and 
 
 ## 1. Define your contracts
 
-Acme maintains a Payments API, an Order Created event, and an Inventory API. Each contract has a directory containing its original source files, local references, and version metadata.
+Acme maintains a Payments API, an Order Created event, and an Inventory API. Each schema stays with its service. Registration records where to find it.
 
-The Payments contract lives in `.contractual/contracts/payments-api/`.
+Payments stores its sources under `services/payments/` and version metadata under `.contractual/contracts/payments-api/`.
 
 | File | Purpose |
 | --- | --- |
-| `openapi.yaml` | The OpenAPI entrypoint |
-| `components/Money.yaml` | A schema referenced by the entrypoint |
-| `common/Currency.yaml` | A nested schema referenced by Money |
+| `services/payments/openapi.yaml` | The OpenAPI entrypoint |
+| `services/payments/components/Money.yaml` | A schema referenced by the entrypoint |
+| `services/payments/common/Currency.yaml` | A nested schema referenced by Money |
 | `version.json` | The contract's semantic version |
 | `package.json` | Optional configuration for npm publication |
 
@@ -25,6 +25,9 @@ The directory name identifies the contract. Its `version.json` determines its ve
 Acme also declares which services provide and consume the contract.
 
 ```yaml title="contractual.yaml"
+contracts:
+  payments-api:
+    source: services/payments/openapi.yaml
 services:
   - name: payments
     provides:

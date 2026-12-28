@@ -1,14 +1,14 @@
-The same repository can own an OpenAPI document for Payments and a JSON Schema for the Order Created event. Each gets its own directory, version and changelog.
+The same repository can own an OpenAPI document for Payments and a JSON Schema for the Order Created event. Each keeps its own source path, version and changelog.
 
 ## Add a JSON Schema
 
 Start in a workspace that already contains `payments-api`. From the repository root, create a directory for the event.
 
 ```sh
-mkdir -p .contractual/contracts/order-created
+mkdir -p schemas
 ```
 
-Save this file as `.contractual/contracts/order-created/schema.json`.
+Save this file as `schemas/order.schema.json`.
 
 ```json
 {
@@ -24,7 +24,7 @@ Save this file as `.contractual/contracts/order-created/schema.json`.
 Register the event and list the contracts.
 
 ```sh
-contractual contract add --name order-created --initial-version 1.8.2 --yes
+contractual contract add --name order-created --path schemas/order.schema.json --initial-version 1.8.2 --yes
 contractual contract lint order-created
 contractual contract list
 ```
@@ -35,6 +35,8 @@ If Payments is at `2.4.0` and neither contract has a package manifest, you'll se
 order-created 1.8.2 Git-only
 payments-api 2.4.0 Git-only
 ```
+
+Commit the registration and approve the initial version before proposing a new increment for this contract.
 
 ## Declare who uses each contract
 

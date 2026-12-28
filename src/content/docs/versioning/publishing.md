@@ -24,7 +24,7 @@ Commit the policy, manifests and changesets before approving the release. Merge 
 
 ## Deliver the approved versions
 
-The upcoming beta uses the [Publish action](https://github.com/contractual-dev/action/blob/7467fd1f0f11f33217f26eeec98180d0a4148119/publish/README.md) for stable versions on GitHub Packages. The standalone `contractual release publish` command cannot upload to that provider.
+The upcoming beta uses the [Publish action](https://github.com/contractual-dev/action/blob/34054e84b9072af97513bebc5d41758cc95f4c38/publish/README.md) for stable versions on GitHub Packages. The standalone `contractual release publish` command cannot upload to that provider.
 
 On a default-branch push, check out `github.sha` with full history and no persisted credentials. Give only the publishing job `packages: write` alongside `contents: read` and `pull-requests: read`. Queue publishers per repository.
 
@@ -32,7 +32,7 @@ This step assumes the job has downloaded the trusted executable to `runner.temp`
 
 ```yaml
 - id: publish
-  uses: contractual-dev/action/publish@7467fd1f0f11f33217f26eeec98180d0a4148119
+  uses: contractual-dev/action/publish@34054e84b9072af97513bebc5d41758cc95f4c38
   with:
     cli: ${{ runner.temp }}/contractual
     cli-sha256: ${{ needs.build.outputs.digest }}
@@ -46,4 +46,4 @@ Inspect `receipts` for both packages. `status=verified` means Contractual retrie
 
 ## Add a GitHub Release
 
-For a GitHub Release, approve `release.tag: true` and `release.github: true` in advance. Create a protected lightweight tag named after the release ID at the approved merge. Pass that name as `group-tag` to both Publish and [Finalize](https://github.com/contractual-dev/action/blob/7467fd1f0f11f33217f26eeec98180d0a4148119/finalize/README.md). Publish checks the existing tag. Finalize can then create the GitHub Release and attach verified archives for authorized readers.
+For a GitHub Release, approve `release.tag: true` and `release.github: true` in advance. Create a protected lightweight tag named after the release ID at the approved merge. Pass that name as `group-tag` to both Publish and [Finalize](https://github.com/contractual-dev/action/blob/34054e84b9072af97513bebc5d41758cc95f4c38/finalize/README.md). Publish checks the existing tag. Finalize can then create the GitHub Release and attach verified archives for authorized readers.

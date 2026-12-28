@@ -4,10 +4,10 @@ The upcoming beta provides four actions for a Contractual workspace on GitHub.co
 
 | Action | Trigger | Permissions |
 | --- | --- | --- |
-| [review](https://github.com/contractual-dev/action/blob/7467fd1f0f11f33217f26eeec98180d0a4148119/review/action.yml) | `pull_request` | Contents read. Add pull requests write to feedback for comments. |
-| [proposal](https://github.com/contractual-dev/action/blob/7467fd1f0f11f33217f26eeec98180d0a4148119/proposal/action.yml) | Default-branch push or manual run. Verification also accepts a proposal PR. | Contents and pull requests read for planning or verification. Both write for proposing. |
-| [publish](https://github.com/contractual-dev/action/blob/7467fd1f0f11f33217f26eeec98180d0a4148119/publish/action.yml) | Approved merge, approved tag creation or explicit recovery | Contents and pull requests read. Packages write for uploads, read for verification. |
-| [finalize](https://github.com/contractual-dev/action/blob/7467fd1f0f11f33217f26eeec98180d0a4148119/finalize/action.yml) | After a single approval's publication report is available | Read packages, contents and pull requests. Add contents write for GitHub Releases and pull requests write for comments. |
+| [review](https://github.com/contractual-dev/action/blob/34054e84b9072af97513bebc5d41758cc95f4c38/review/action.yml) | `pull_request` | Contents read. Add pull requests write to feedback for comments. |
+| [proposal](https://github.com/contractual-dev/action/blob/34054e84b9072af97513bebc5d41758cc95f4c38/proposal/action.yml) | Default-branch push or manual run. Verification also accepts a proposal PR. | Contents and pull requests read for planning or verification. Both write for proposing. |
+| [publish](https://github.com/contractual-dev/action/blob/34054e84b9072af97513bebc5d41758cc95f4c38/publish/action.yml) | Approved merge, approved tag creation or explicit recovery | Contents and pull requests read. Packages write for uploads, read for verification. |
+| [finalize](https://github.com/contractual-dev/action/blob/34054e84b9072af97513bebc5d41758cc95f4c38/finalize/action.yml) | After a single approval's publication report is available | Read packages, contents and pull requests. Add contents write for GitHub Releases and pull requests write for comments. |
 
 ## Supply the CLI
 
@@ -35,3 +35,7 @@ Use Linux runners and fetch the producer's full history with `persist-credential
 **Publish.** `status=verified` confirms the approved packages could be read back. `published=true` records at least one new, acknowledged and verified upload. `receipts` contains each package outcome. Save `report-path` even on failure when available.
 
 **Finalize.** GitHub updates are off by default. Pass the current attempt's report and its independent digest, the approval identity and a read-only `packages-token`. Enable `release`, `attachments` or `comments` explicitly. Attachments require a release. Confirm `same-audience` before exposing package data to repository readers. Inspect `release-url`, `attachments-verified` and `feedback` separately.
+
+## GitHub Release titles
+
+The finalizer keeps the approved group tag. For one contract the release title uses the contract ID and version, such as `payments-api@2.4.0`. For a group, the title uses the UTC approval date and the Version Contracts PR number, such as **Contracts · 2026-04-22 (#18)**. Each contract's notes retain the approved changeset summaries, source links and verified delivery status. Retries preserve existing nonempty titles and notes outside the generated block.

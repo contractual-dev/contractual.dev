@@ -31,10 +31,10 @@ Read the `entrypoint` field in the installed `contractual.json` to find the file
 node -p "require('./node_modules/@acme/payments-api/contractual.json').entrypoint"
 ```
 
-For Payments, the result is `openapi.yaml`. Give your OpenAPI generator this path.
+For the Payments example registered in place, the result is `services/payments/openapi.yaml`. Give your OpenAPI generator this path.
 
 ```text
-node_modules/@acme/payments-api/openapi.yaml
+node_modules/@acme/payments-api/services/payments/openapi.yaml
 ```
 
 The entrypoint references `components/Money.yaml`, which in turn references `../common/Currency.yaml`. Both files ship with the package. Pointing the generator at the installed entrypoint keeps those references working offline.

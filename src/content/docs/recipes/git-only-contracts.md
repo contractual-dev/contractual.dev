@@ -6,7 +6,7 @@ This exercise uses the local `payments.git` remote. In a shared repository, use 
 
 Leave `package.json` out of `.contractual/contracts/payments-api/`. The application's own package manifest can stay at the repository root.
 
-Save the following as `contractual.yaml` at the root of the working copy. This keeps release approvals on `main` and disables both tags and GitHub Releases.
+Add the following section to the existing `contractual.yaml`. Keep the `contracts` mapping that points to the original service document. This keeps release approvals on `main` and disables both tags and GitHub Releases.
 
 ```yaml
 release:
@@ -55,12 +55,12 @@ contractual release list
 contractual contract diff payments-api
 ```
 
-You should see one release group. The comparison now prints `Compatible true Suggested bump none` without `--since main`. Contractual can find the approval for Payments in Git.
+The release history now includes the initial approval and the major release. The comparison now prints `Compatible true Suggested bump none` without `--since main`. Contractual can find the approval for Payments in Git.
 
 To read the approved file from another checkout, use the full approval SHA from `contractual release list` in place of `APPROVAL_SHA`.
 
 ```sh
-git show APPROVAL_SHA:.contractual/contracts/payments-api/openapi.yaml
+git show APPROVAL_SHA:services/payments/openapi.yaml
 ```
 
-If the entrypoint has relative references, check out the entire contract directory at that revision. Mixing an approved entrypoint with newer components can change the schema Checkout sees.
+If the entrypoint has relative references, read the entrypoint and every referenced file at that revision. Mixing an approved entrypoint with newer components can change the schema Checkout sees.
